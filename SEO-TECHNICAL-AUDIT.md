@@ -101,7 +101,7 @@ HTML sayfası: **156**
 | `cerez-politikasi/index.html` | Çerez Politikası | Web Portal Faaliyetleri | 69 | https://www.webportalfaaliyetleri.com/cerez-politikasi/ | 1 | 1 | 0 | False | False |
 | `corum-google-ads/index.html` | Çorum Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 143 | https://www.webportalfaaliyetleri.com/corum-google-ads/ | 1 | 1 | 0 | False | False |
 | `denizli-google-ads/index.html` | Denizli Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 159 | https://www.webportalfaaliyetleri.com/denizli-google-ads/ | 1 | 1 | 0 | False | False |
-| `dijital-reklam/index.html` | Dijital Reklam Yönetimi | Web Portal Faaliyetleri | 119 | https://www.webportalfaaliyetleri.com/dijital-reklam/ | 1 | 2 | 0 | False | False |
+| `dijital-reklam/index.html` | Dijital Reklam Ajansı | Arama Motoru Reklamcılığı – Web Portal Faaliyetleri | 148 | https://www.webportalfaaliyetleri.com/dijital-reklam/ | 1 | 2 | 0 | False | False |
 | `diyarbakir-google-ads/index.html` | Diyarbakır Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 152 | https://www.webportalfaaliyetleri.com/diyarbakir-google-ads/ | 1 | 1 | 0 | False | False |
 | `duzce-google-ads/index.html` | Düzce Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 145 | https://www.webportalfaaliyetleri.com/duzce-google-ads/ | 1 | 1 | 0 | False | False |
 | `edirne-google-ads/index.html` | Edirne Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 146 | https://www.webportalfaaliyetleri.com/edirne-google-ads/ | 1 | 1 | 0 | False | False |
@@ -112,18 +112,18 @@ HTML sayfası: **156**
 | `gaziantep-google-ads/index.html` | Gaziantep Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 151 | https://www.webportalfaaliyetleri.com/gaziantep-google-ads/ | 1 | 1 | 0 | False | False |
 | `giresun-google-ads/index.html` | Giresun Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 155 | https://www.webportalfaaliyetleri.com/giresun-google-ads/ | 1 | 1 | 0 | False | False |
 | `gizlilik-politikasi/index.html` | Gizlilik Politikası | Web Portal Faaliyetleri | 105 | https://www.webportalfaaliyetleri.com/gizlilik-politikasi/ | 1 | 1 | 0 | False | False |
-| `google-ads/index.html` | Google Reklam Ajansı | Google Ads Yönetimi – Web Portal | 155 | https://www.webportalfaaliyetleri.com/google-ads/ | 1 | 2 | 0 | False | False |
+| `google-ads/index.html` | Google Ads Yönetimi | Google Reklam Ajansı Hizmeti – Web Portal | 159 | https://www.webportalfaaliyetleri.com/google-ads/ | 1 | 2 | 0 | False | False |
 | `google-ads-sehirleri/index.html` | 81 İlde Google Reklam Ajansı | Şehir Şehir Google Ads Rehberi | Web Portal Faaliyetleri | 158 | https://www.webportalfaaliyetleri.com/google-ads-sehirleri/ | 1 | 1 | 0 | False | False |
 | `gumushane-google-ads/index.html` | Gümüşhane Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 151 | https://www.webportalfaaliyetleri.com/gumushane-google-ads/ | 1 | 1 | 0 | False | False |
 | `hakkari-google-ads/index.html` | Hakkâri Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 161 | https://www.webportalfaaliyetleri.com/hakkari-google-ads/ | 1 | 1 | 0 | False | False |
-| `hakkimizda/index.html` | Hakkımızda | Web Portal Faaliyetleri | 139 | https://www.webportalfaaliyetleri.com/hakkimizda/ | 1 | 1 | 0 | False | False |
+| `hakkimizda/index.html` | Hakkımızda | Google Reklam Ajansı Web Portal Faaliyetleri | 158 | https://www.webportalfaaliyetleri.com/hakkimizda/ | 1 | 1 | 0 | False | False |
 | `harita-reklamlari/index.html` | Harita Reklamları | Yerel Google Reklamları | Web Portal Faaliyetleri | 123 | https://www.webportalfaaliyetleri.com/harita-reklamlari/ | 1 | 1 | 0 | False | False |
 | `hatay-google-ads/index.html` | Hatay Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 144 | https://www.webportalfaaliyetleri.com/hatay-google-ads/ | 1 | 1 | 0 | False | False |
-| `hizmetler/index.html` | Dijital Pazarlama Hizmetleri | Web Portal Faaliyetleri | 139 | https://www.webportalfaaliyetleri.com/hizmetler/ | 1 | 1 | 0 | False | False |
+| `hizmetler/index.html` | Dijital Reklam Ajansı Hizmetleri | Google Ads, SEO, Web Tasarım | 158 | https://www.webportalfaaliyetleri.com/hizmetler/ | 1 | 1 | 0 | False | False |
 | `iade-politikasi/index.html` | İade ve İptal Politikası | Web Portal Faaliyetleri | 91 | https://www.webportalfaaliyetleri.com/iade-politikasi/ | 1 | 1 | 0 | False | False |
 | `igdir-google-ads/index.html` | Iğdır Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 150 | https://www.webportalfaaliyetleri.com/igdir-google-ads/ | 1 | 1 | 0 | False | False |
-| `iletisim/index.html` | İletişim | Web Portal Faaliyetleri | 124 | https://www.webportalfaaliyetleri.com/iletisim/ | 1 | 1 | 0 | False | False |
-| `index.html` | Web Portal Faaliyetleri | Google Reklam Ajansı, Google Ads ve SEO | 169 | https://www.webportalfaaliyetleri.com/ | 1 | 4 | 0 | False | False |
+| `iletisim/index.html` | İletişim | Google Reklamcı ve Reklam Ajansı – Web Portal Faaliyetleri | 137 | https://www.webportalfaaliyetleri.com/iletisim/ | 1 | 1 | 0 | False | False |
+| `index.html` | Google Reklam Ajansı ve Google'da Reklam Verme | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/ | 1 | 4 | 0 | False | False |
 | `isparta-google-ads/index.html` | Isparta Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 159 | https://www.webportalfaaliyetleri.com/isparta-google-ads/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/atasehir/index.html` | Ataşehir Google Ads Ajansı 2026 | Google Reklam Yönetimi | 131 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/atasehir/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/bakirkoy/index.html` | Bakırköy Google Ads Ajansı 2026 | Google Reklam Yönetimi | 147 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/bakirkoy/ | 1 | 1 | 0 | False | False |
