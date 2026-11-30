@@ -27,14 +27,14 @@ YIL = "2026"
 
 EK_CSS = (
     ".kw-table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}"
-    ".kw-table th,.kw-table td{padding:12px 14px;border-bottom:1px solid #dce5e8;text-align:left;vertical-align:top}"
-    ".kw-table th{background:#101a20;color:#fff;font-size:12px;letter-spacing:.6px}"
-    ".kw-table td code{display:inline-block;margin:2px 4px 2px 0;background:#eef4f7;border-radius:6px;padding:2px 6px;font-size:13px}"
+    ".kw-table th,.kw-table td{padding:12px 14px;border-bottom:1px solid #E2E8F0;text-align:left;vertical-align:top}"
+    ".kw-table th{background:#F1F5F9;color:#0F172A;font-size:12px;letter-spacing:.6px}"
+    ".kw-table td code{display:inline-block;margin:2px 4px 2px 0;background:#F1F5F9;border-radius:6px;padding:2px 6px;font-size:13px}"
     ".neg-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.neg-list span{font-size:12px;border:1px solid #e3c8c8;color:#8a3b3b;background:#fdf5f5;border-radius:999px;padding:3px 9px}"
-    ".check-list{list-style:none;padding:0;margin:22px 0 0;max-width:900px}.check-list li{padding:14px 0 14px 34px;border-top:1px solid #d7e0e4;position:relative;color:#52616b;line-height:1.7}"
-    ".check-list li:before{content:'✓';position:absolute;left:4px;top:13px;font-weight:700;color:#0b5cad}.check-list strong{color:#17212b}"
-    ".near-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.near-links a{border:1px solid #c9d8e0;border-radius:999px;padding:8px 14px;background:#fff;text-decoration:none;font-weight:600;font-size:14px}"
-    ".city-final .city-btn.secondary{color:#17212b!important;border-color:#80909b}"
+    ".check-list{list-style:none;padding:0;margin:22px 0 0;max-width:900px}.check-list li{padding:14px 0 14px 34px;border-top:1px solid #E2E8F0;position:relative;color:#334155;line-height:1.7}"
+    ".check-list li:before{content:'✓';position:absolute;left:4px;top:13px;font-weight:700;color:#2563EB}.check-list strong{color:#0F172A}"
+    ".near-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.near-links a{border:1px solid #E2E8F0;border-radius:999px;padding:8px 14px;background:#fff;text-decoration:none;font-weight:600;font-size:14px}"
+    ".city-final .city-btn.secondary{color:#0F172A!important;border-color:#CBD5E1}"
     ".season{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:22px}"
     "@media(max-width:760px){.season{grid-template-columns:1fr}.kw-table{font-size:13px;table-layout:fixed}.kw-table th,.kw-table td{padding:10px 8px;word-break:break-word}.kw-table th:nth-child(3),.kw-table td:nth-child(3){display:none}}"
 )
@@ -226,7 +226,7 @@ def sayfa_uret(slug, veri, parcalar, tum_sehirler):
         for s in sektorler
     )
 
-    return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0f14"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="index,follow"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><link rel="stylesheet" href="/assets/css/style.css">{ld(schema_service)}{ld(schema_faq)}{ld(schema_bc)}
+    return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFFFFF"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="index,follow"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><link rel="stylesheet" href="/assets/css/style.css">{ld(schema_service)}{ld(schema_faq)}{ld(schema_bc)}
 <style>{stil}{EK_CSS}</style>
 {head_scripts}</head><body>
 {header}
