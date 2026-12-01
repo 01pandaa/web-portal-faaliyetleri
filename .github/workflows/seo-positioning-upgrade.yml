@@ -102,4 +102,8 @@ jobs:
           git add index.html google-ads/index.html adana-google-ads/index.html mersin-seo-ajansi/index.html blog/index.html
           if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
           git commit -m 'SEO: strengthen Google Ads and traffic analysis positioning'
-          git push
+          for deneme in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            sleep $((deneme * 5))
+          done
+          exit 1

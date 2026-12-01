@@ -59,4 +59,8 @@ jobs:
           git add index.html blog/*/index.html
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "SEO teknik metadata ve JSON-LD düzeltmeleri"
-          git push
+          for deneme in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            sleep $((deneme * 5))
+          done
+          exit 1

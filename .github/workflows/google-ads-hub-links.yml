@@ -53,4 +53,8 @@ jobs:
             exit 0
           fi
           git commit -m "Google Ads sayfasını içerik merkezi olarak güçlendir"
-          git push
+          for deneme in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            sleep $((deneme * 5))
+          done
+          exit 1
