@@ -72,4 +72,8 @@ jobs:
           rm -f .github/workflows/add-kayseri.yml
           git add .github/workflows/add-kayseri.yml
           git commit -m 'chore: remove one-time Kayseri workflow'
-          git push
+          for deneme in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            sleep $((deneme * 5))
+          done
+          exit 1
