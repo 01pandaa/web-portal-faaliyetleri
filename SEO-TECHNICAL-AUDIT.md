@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **156**
+HTML sayfası: **169**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **1**
-- Canonical kullanılan sayfa: **155**
+- Canonical kullanılan sayfa: **168**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -114,6 +114,18 @@ HTML sayfası: **156**
 | `gizlilik-politikasi/index.html` | Gizlilik Politikası | Web Portal Faaliyetleri | 105 | https://www.webportalfaaliyetleri.com/gizlilik-politikasi/ | 1 | 1 | 0 | False | False |
 | `google-ads/index.html` | Google Ads Yönetimi | Google Reklam Ajansı Hizmeti – Web Portal | 159 | https://www.webportalfaaliyetleri.com/google-ads/ | 1 | 2 | 0 | False | False |
 | `google-ads-sehirleri/index.html` | 81 İlde Google Reklam Ajansı | Şehir Şehir Google Ads Rehberi | Web Portal Faaliyetleri | 158 | https://www.webportalfaaliyetleri.com/google-ads-sehirleri/ | 1 | 1 | 0 | False | False |
+| `google-avukat-reklami-verme/index.html` | Google'a Avukat Reklamı Verme: Nasıl Verilir? Mevzuata Uygun Yönetim | 157 | https://www.webportalfaaliyetleri.com/google-avukat-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-cekici-reklami-verme/index.html` | Google'a Çekici Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 158 | https://www.webportalfaaliyetleri.com/google-cekici-reklami-verme/ | 1 | 7 | 0 | False | False |
+| `google-cicekci-reklami-verme/index.html` | Google'a Çiçekçi Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 137 | https://www.webportalfaaliyetleri.com/google-cicekci-reklami-verme/ | 1 | 9 | 0 | False | False |
+| `google-cilingir-reklami-verme/index.html` | Google'a Çilingir Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 156 | https://www.webportalfaaliyetleri.com/google-cilingir-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-dis-klinigi-reklami-verme/index.html` | Google'a Diş Kliniği Reklamı Verme: Nasıl Verilir? Mevzuata Uygun Yönetim | 153 | https://www.webportalfaaliyetleri.com/google-dis-klinigi-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-diyetisyen-reklami-verme/index.html` | Google'a Diyetisyen Reklamı Verme: Nasıl Verilir? Mevzuata Uygun Yönetim | 162 | https://www.webportalfaaliyetleri.com/google-diyetisyen-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-emlak-reklami-verme/index.html` | Google'a Emlak Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 152 | https://www.webportalfaaliyetleri.com/google-emlak-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-guzellik-merkezi-reklami-verme/index.html` | Google'a Güzellik Merkezi Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 156 | https://www.webportalfaaliyetleri.com/google-guzellik-merkezi-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-nakliyat-reklami-verme/index.html` | Google'a Nakliyat Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 148 | https://www.webportalfaaliyetleri.com/google-nakliyat-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-psikolog-reklami-verme/index.html` | Google'a Psikolog Reklamı Verme: Nasıl Verilir? Mevzuata Uygun Yönetim | 158 | https://www.webportalfaaliyetleri.com/google-psikolog-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-taksi-reklami-verme/index.html` | Google'a Taksi Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 156 | https://www.webportalfaaliyetleri.com/google-taksi-reklami-verme/ | 1 | 5 | 0 | False | False |
+| `google-tesisatci-reklami-verme/index.html` | Google'a Tesisatçı Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim | 150 | https://www.webportalfaaliyetleri.com/google-tesisatci-reklami-verme/ | 1 | 5 | 0 | False | False |
 | `gumushane-google-ads/index.html` | Gümüşhane Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 151 | https://www.webportalfaaliyetleri.com/gumushane-google-ads/ | 1 | 1 | 0 | False | False |
 | `hakkari-google-ads/index.html` | Hakkâri Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 161 | https://www.webportalfaaliyetleri.com/hakkari-google-ads/ | 1 | 1 | 0 | False | False |
 | `hakkimizda/index.html` | Hakkımızda | Google Reklam Ajansı Web Portal Faaliyetleri | 158 | https://www.webportalfaaliyetleri.com/hakkimizda/ | 1 | 1 | 0 | False | False |
@@ -123,7 +135,7 @@ HTML sayfası: **156**
 | `iade-politikasi/index.html` | İade ve İptal Politikası | Web Portal Faaliyetleri | 91 | https://www.webportalfaaliyetleri.com/iade-politikasi/ | 1 | 1 | 0 | False | False |
 | `igdir-google-ads/index.html` | Iğdır Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 150 | https://www.webportalfaaliyetleri.com/igdir-google-ads/ | 1 | 1 | 0 | False | False |
 | `iletisim/index.html` | İletişim | Google Reklamcı ve Reklam Ajansı – Web Portal Faaliyetleri | 137 | https://www.webportalfaaliyetleri.com/iletisim/ | 1 | 1 | 0 | False | False |
-| `index.html` | Google Reklam Ajansı ve Google'da Reklam Verme | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/ | 1 | 4 | 0 | False | False |
+| `index.html` | Google Reklam Ajansı ve Google'da Reklam Verme | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/ | 1 | 11 | 0 | False | False |
 | `isparta-google-ads/index.html` | Isparta Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 159 | https://www.webportalfaaliyetleri.com/isparta-google-ads/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/atasehir/index.html` | Ataşehir Google Ads Ajansı 2026 | Google Reklam Yönetimi | 131 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/atasehir/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/bakirkoy/index.html` | Bakırköy Google Ads Ajansı 2026 | Google Reklam Yönetimi | 147 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/bakirkoy/ | 1 | 1 | 0 | False | False |
@@ -164,6 +176,7 @@ HTML sayfası: **156**
 | `sakarya-google-ads/index.html` | Sakarya Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 149 | https://www.webportalfaaliyetleri.com/sakarya-google-ads/ | 1 | 1 | 0 | False | False |
 | `samsun-google-ads/index.html` | Samsun Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 146 | https://www.webportalfaaliyetleri.com/samsun-google-ads/ | 1 | 1 | 0 | False | False |
 | `sanliurfa-google-ads/index.html` | Şanlıurfa Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 155 | https://www.webportalfaaliyetleri.com/sanliurfa-google-ads/ | 1 | 1 | 0 | False | False |
+| `sektorler/index.html` | Sektörel Google Reklam Çözümleri | Mesleğe Göre Google Ads Rehberleri | 146 | https://www.webportalfaaliyetleri.com/sektorler/ | 1 | 5 | 0 | False | False |
 | `seo/index.html` | SEO Hizmeti | Teknik SEO, İçerik Mimarisi ve Yerel SEO | Web Portal Faaliyetleri | 154 | https://www.webportalfaaliyetleri.com/seo/ | 1 | 2 | 0 | False | False |
 | `siirt-google-ads/index.html` | Siirt Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 152 | https://www.webportalfaaliyetleri.com/siirt-google-ads/ | 1 | 1 | 0 | False | False |
 | `sikca-sorulan-sorular/index.html` | Google Reklam Ajansı: Sıkça Sorulan Sorular | Web Portal | 159 | https://www.webportalfaaliyetleri.com/sikca-sorulan-sorular/ | 1 | 1 | 0 | False | False |
