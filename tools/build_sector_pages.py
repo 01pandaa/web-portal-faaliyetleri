@@ -97,7 +97,8 @@ def bas(title, desc, url, ld, betikler):
             '<meta name="robots" content="index,follow"><link rel="canonical" href="%s">'
             '<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="%s">'
             '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
-            '<meta property="og:image" content="%s/assets/google-ads-arama-reklamlari.webp">'
+            '<meta property="og:site_name" content="Web Portal Faaliyetleri"><meta property="og:image" content="%s/assets/google-ads-arama-reklamlari.webp">'
+            '<meta property="og:image:alt" content="Google Ads arama reklamları yönetim ekranı"><meta name="twitter:card" content="summary_large_image">'
             '<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/sektor.css">%s\n%s</head>'
             % (e(title), e(desc), url, e(title), e(desc), url, ALAN,
                "".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in ld), betikler))
@@ -111,12 +112,24 @@ SAGLAYICI = {"@type": "ProfessionalService", "@id": ALAN + "/#organization", "na
 def sektor_sayfasi(sk, header, footer, betikler):
     url = "%s/%s/" % (ALAN, sk["slug"])
     kisitli = sk.get("kisitli", False)
+    ek = "nasil" in sk
+    sss = list(sk["sss"])
+    if ek:
+        buyuk = sk["ad_kucuk"][0].upper() + sk["ad_kucuk"][1:]
+        nasil_b = "Google'a %s reklamı nasıl verilir?" % sk["ad_kucuk"]
+        yonetim_b = "%s için Google Ads kampanya yönetimi" % buyuk
+        kimler_b = "%s işletmeleri için dijital reklam ve müşteri bulma" % buyuk
+        sss.insert(0, (nasil_b, "Beş adımda: " + " ".join("%d) %s: %s" % (i + 1, b, m) for i, (b, m) in enumerate(sk["nasil"]))))
+        icindekiler = [("aramalar", "Arama örnekleri"), ("nasil-verilir", "Nasıl verilir?"), ("strateji", "Strateji"), ("kampanya-yonetimi", "Kampanya yönetimi"),
+                       ("butce", "Bütçe"), ("isletmeler", "İşletmeler için"), ("sss", "Sık sorulanlar")]
+    else:
+        icindekiler = [("aramalar", "Arama örnekleri"), ("strateji", "Uygun adımlar"), ("butce", "Bütçe"), ("sss", "Sık sorulanlar")]
     ld = [
         {"@context": "https://schema.org", "@type": "Service", "name": duz(sk["h1"]),
          "serviceType": ("Mevzuata uygun dijital görünürlük danışmanlığı" if kisitli else "Google Ads reklam yönetimi") + " – " + sk["ad"],
          "provider": SAGLAYICI, "areaServed": {"@type": "Country", "name": "Türkiye"}, "url": url, "description": sk["desc"]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in sk["sss"]]},
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in sss]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": ALAN + "/"},
             {"@type": "ListItem", "position": 2, "name": "Sektörler", "item": ALAN + "/sektorler/"},
@@ -135,28 +148,42 @@ def sektor_sayfasi(sk, header, footer, betikler):
              '<div class="sector-badges">%s</div></header>'
              % (e(sk["eyebrow"]), h1, sk["lead"], wa_link, "bilgi alın" if kisitli else "teklif alın", TEL,
                 "Hemen arayın" if kisitli else "Ücretsiz Teklif Al", "".join("<span>%s</span>" % e(r) for r in sk["rozetler"])))
+    p.append('<nav class="sector-toc" aria-label="Sayfa içeriği"><span>Bu sayfada:</span>%s</nav>'
+             % "".join('<a href="#%s">%s</a>' % (a, e(b)) for a, b in icindekiler))
     if sk.get("uyari"):
         p.append('<aside class="sector-notice" aria-label="Mevzuat uyarısı"><h2>%s</h2><p>%s</p><ul>%s</ul>'
                  '<small>Bu bölüm genel bilgilendirme amaçlıdır, hukuki görüş değildir. Mevzuat değişebilir; güncel metni ve kendi durumunuzu ilgili meslek kuruluşu veya resmî kurumla teyit edin.</small></aside>'
                  % (e(sk["uyari_baslik"]), sk["uyari"], "".join("<li>%s</li>" % e(x) for x in sk["uyari_liste"])))
-    p.append('<section class="sector-wrap"><h2>%s</h2><p>%s</p>'
+    p.append('<section class="sector-wrap" id="aramalar"><h2>%s</h2><p>%s</p>'
              '<div class="sector-table-wrap"><table class="sector-table"><thead><tr><th scope="col">Örnek arama</th><th scope="col">Arama niyeti</th><th scope="col">%s</th></tr></thead><tbody>%s</tbody></table></div></section>'
              % (e("%s arayanlar Google'da ne yazıyor?" % sk["kisa"]), e(sk["niyet"]),
                 "Uygun yaklaşım" if kisitli else "Reklamda nasıl ele alınır",
                 "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(a), e(b), e(c)) for a, b, c in sk["aramalar"])))
-    p.append('<section class="sector-wrap alt"><h2>%s</h2><div class="sector-grid">%s</div>%s</section>'
+    if ek:
+        p.append('<section class="sector-wrap alt" id="nasil-verilir"><h2>%s</h2><p>%s</p><ol class="sector-steps">%s</ol></section>'
+                 % (e(nasil_b), e("Google'da %s reklamı verme süreci beş adımda özetlenebilir. Sıra önemlidir: ölçüm kurulmadan yayına alınan reklamın işe yarayıp yaramadığı anlaşılamaz." % sk["ad_kucuk"]),
+                    "".join("<li><h3>%s</h3>%s</li>" % (e(b), e(m)) for b, m in sk["nasil"])))
+    p.append('<section class="sector-wrap%s" id="strateji"><h2>%%s</h2><div class="sector-grid">%%s</div>%%s</section>' % ("" if ek else " alt")
              % (e(("%s için mevzuata uygun görünürlük adımları" if kisitli else "%s reklamında sektöre özel strateji") % sk["kisa"]),
                 "".join('<article class="sector-card"><b>%02d</b><h3>%s</h3><p>%s</p></article>' % (i + 1, e(b), e(m)) for i, (b, m) in enumerate(sk["strateji"])),
                 ('<h3 style="margin-top:34px;font-size:20px">Başlangıç için negatif anahtar kelime örnekleri</h3><div class="sector-chips">%s</div>'
                  % "".join("<span>-%s</span>" % e(x) for x in sk["negatif"])) if sk["negatif"] else ""))
-    p.append('<section class="sector-wrap"><h2>%s</h2><p>%s</p><ol class="sector-steps">%s</ol>'
-             '<h2 style="margin-top:48px">Ne ölçülür?</h2><p>%s</p></section>'
+    if ek:
+        p.append('<section class="sector-wrap alt" id="kampanya-yonetimi"><h2>%s</h2><p>%s</p>'
+                 '<p>Kampanya tek başına çalışmaz: <a class="text-link" href="/google-ads/">Google Ads yönetimi</a> hizmetimiz, <a class="text-link" href="/harita-reklamlari/">Google Haritalar reklamları</a> ve '
+                 '<a class="text-link" href="/blog/google-ads-donusum-takibi-2026/">telefon ve WhatsApp dönüşüm takibi</a> ile birlikte kurulur; şüpheli tıklamalar için <a class="text-link" href="/bot-tiklama-onleme/">bot tıklama önleme</a> devreye alınır. '
+                 'Şehrinize özel hedefleme için <a class="text-link" href="/google-ads-sehirleri/">Google Ads şehir rehberlerine</a> bakabilirsiniz.</p>'
+                 '<h2 id="odak" style="margin-top:48px">%s</h2><p>%s</p></section>'
+                 % (e(yonetim_b), e(sk["yonetim"]), e(sk["odak"][0]), e(sk["odak"][1])))
+    p.append('<section class="sector-wrap" id="butce"><h2>%s</h2><p>%s</p><ol class="sector-steps">%s</ol>'
+             '<h2 style="margin-top:48px">Ne ölçülür?</h2><p>%s</p>%s</section>'
              % ("Bütçe nereye ayrılır?" if kisitli else "Bütçe mantığı: ne kadar harcamalı?", sk["butce"],
-                "".join("<li>%s</li>" % e(x) for x in sk["butce_adim"]), e(sk["olcum"])))
-    p.append('<section class="sector-wrap alt"><h2>%s</h2><div class="sector-faq">%s</div></section>'
+                "".join("<li>%s</li>" % e(x) for x in sk["butce_adim"]), e(sk["olcum"]),
+                ('<h2 id="isletmeler" style="margin-top:48px">%s</h2><p>%s</p>' % (e(kimler_b), e(sk["kimler"]))) if ek else ""))
+    p.append('<section class="sector-wrap alt" id="sss"><h2>%s</h2><div class="sector-faq">%s</div></section>'
              % (e("%s reklamı hakkında sıkça sorulan sorular" % sk["kisa"]),
-                "".join("<details%s><summary>%s</summary><p>%s</p></details>" % (" open" if i == 0 else "", e(q), e(a)) for i, (q, a) in enumerate(sk["sss"]))))
-    p.append('<section class="sector-wrap"><h2>Diğer sektörel reklam çözümlerimiz</h2><p>Her sektörün arama davranışı ve kuralları farklıdır. Diğer rehberlerimize göz atın veya <a class="text-link" href="/sektorler/">tüm sektörleri</a> tek sayfada görün.</p>%s</section>'
+                "".join("<details%s><summary><h3>%s</h3></summary><p>%s</p></details>" % (" open" if i == 0 else "", e(q), e(a)) for i, (q, a) in enumerate(sss))))
+    p.append('<section class="sector-wrap" id="diger-sektorler"><h2>Diğer sektörel reklam çözümlerimiz</h2><p>Her sektörün arama davranışı ve kuralları farklıdır. Diğer rehberlerimize göz atın veya <a class="text-link" href="/sektorler/">tüm sektörleri</a> tek sayfada görün.</p>%s</section>'
              % kartlar(haric=sk["slug"], sinif="sector-links compact"))
     p.append('<section class="sector-cta"><div><h2>%s</h2><p>İşletmenizi ve bölgenizi anlatın; size uygun yolu ücretsiz ön görüşmede birlikte netleştirelim.</p></div>'
              '<div class="actions"><a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan yazın</a><a class="btn btn-secondary" href="tel:%s">%s</a></div></section>'
@@ -169,7 +196,7 @@ def sektor_sayfasi(sk, header, footer, betikler):
 def dizin_sayfasi(header, footer, betikler):
     url = ALAN + "/sektorler/"
     title = "Sektörel Google Reklam Çözümleri | Mesleğe Göre Google Ads Rehberleri"
-    desc = "Çekici, taksi, nakliyat, çilingir, emlak, güzellik merkezi ve mevzuatı kısıtlı meslekler için sektöre özel Google'a reklam verme rehberleri."
+    desc = "Çekici, taksi, nakliyat, çilingir, tesisatçı, emlak ve güzellik merkezi için sektöre özel Google'a reklam verme ve Google Ads kampanya yönetimi rehberleri."
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "description": desc,
            "mainEntity": {"@type": "ItemList", "itemListElement": [
                {"@type": "ListItem", "position": i + 1, "name": s["ad"], "url": "%s/%s/" % (ALAN, s["slug"])} for i, s in enumerate(SEKTORLER)]}},
