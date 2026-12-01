@@ -725,3 +725,87 @@ for _s in SEKTORLER:
         _s["galeri"] = GALERI[_s["slug"]]
     if _s["slug"] in GORSEL:
         _s["gorsel"], _s["gorsel_alt"], _s["gorsel_yazi"] = GORSEL[_s["slug"]]
+
+# ---------------------------------------------------------------------------
+# "Sık yapılan hatalar ve doğru yaklaşım": her sektör için (hata, doğrusu) çiftleri
+# ---------------------------------------------------------------------------
+HATALAR = {
+    "google-cekici-reklami-verme": [
+        ("Tüm ili hedeflemek", "Yalnızca aracın kısa sürede ulaşabildiği ilçe ve güzergâhları, “burada bulunanlar” ayarıyla hedeflemek."),
+        ("Reklamı 7/24 açık bırakıp gece telefonu açmamak", "Yayını, aracın ve sürücünün gerçekten hazır olduğu saatlerle sınırlamak."),
+        ("Tıklama sayısına bakıp memnun olmak", "Cevaplanan ve işe dönen arama sayısını ölçmek; kısa süren aramaları saymamak."),
+    ],
+    "google-taksi-reklami-verme": [
+        ("Taksi çağrısı ile transferi tek kampanyada toplamak", "Anlık çağrı ve planlı transfer için ayrı kampanya, bütçe ve dönüşüm tanımı kullanmak."),
+        ("Taksi uygulamalarının adına gelen aramalara para ödemek", "Marka ve uygulama adlarını negatif anahtar kelime listesine eklemek."),
+        ("Turist bölgesinde yalnızca Türkçe reklam vermek", "Arama hacmi olan yabancı diller için ayrı reklam metni ve açılış sayfası hazırlamak."),
+    ],
+    "google-nakliyat-reklami-verme": [
+        ("Şehir içi ve şehirler arası işi aynı reklamla karşılamak", "İki iş kolunu ayrı kampanyalarda, kendi teklif ve metinleriyle yönetmek."),
+        ("Uzun ve yorucu bir teklif formu kullanmak", "Dört-beş alanlık kısa form ve fotoğraf gönderilebilen WhatsApp bağlantısı sunmak."),
+        ("Taleplere saatler sonra dönmek", "Reklamı, mesajlara dakikalar içinde dönebildiğiniz saatlerde yayınlamak."),
+    ],
+    "google-cilingir-reklami-verme": [
+        ("Yarım saatte varılamayacak mahallelerde görünmek", "Hedeflemeyi gerçek hizmet yarıçapıyla sınırlamak."),
+        ("Gece ve gündüz için aynı teklifi kullanmak", "Gece aramaları için ayrı teklif ve “şu an açık” bilgisini veren ayrı metin yazmak."),
+        ("Telefonda fiyat söylememek", "Başlangıç ücretini veya fiyatı etkileyen etkenleri sayfada açıkça belirtmek."),
+    ],
+    "google-tesisatci-reklami-verme": [
+        ("Yalnızca “tesisatçı” kelimesine reklam vermek", "Su kaçağı tespiti, tıkanıklık açma gibi her hizmet için ayrı reklam grubu kurmak."),
+        ("Acil arıza ile tesisat yenilemeyi karıştırmak", "Acil işte telefonu, planlı işte teklif ve WhatsApp'ı hedefleyen iki ayrı kampanya açmak."),
+        ("“Nasıl yapılır” aramalarına bütçe harcamak", "Kendi yapmak isteyenlerin sorgularını negatif kelimelerle ayıklamak."),
+    ],
+    "google-cicekci-reklami-verme": [
+        ("Mağaza çevresini hedeflemek", "Teslimat yapılan ilçeleri ve o ilçeleri arayan kişileri hedeflemek."),
+        ("Kapanış saatinden sonra “bugün teslim” reklamı göstermek", "Aynı gün teslimat reklamını kapanış saatinde duraklatmak veya metni değiştirmek."),
+        ("Özel günlere hazırlıksız girmek", "Bütçeyi, reklam metinlerini ve ürün sayfalarını günler öncesinden hazırlamak."),
+    ],
+    "google-emlak-reklami-verme": [
+        ("Alıcı ve mülk sahibine aynı reklamı göstermek", "Portföy kazanımı ve alıcı bulma için ayrı kampanya ve ayrı sayfa kullanmak."),
+        ("İlan sitesi adlarını içeren aramalara para ödemek", "Portal adlarını negatif anahtar kelimelere eklemek."),
+        ("Başarıyı form sayısıyla ölçmek", "Görüşmeye ve satışa dönen talepleri işaretleyip reklam hesabına geri aktarmak."),
+    ],
+    "google-guzellik-merkezi-reklami-verme": [
+        ("Tek bir “güzellik merkezi” reklamıyla yetinmek", "Her hizmet için ayrı reklam grubu ve o hizmeti anlatan sayfa bölümü hazırlamak."),
+        ("WhatsApp randevularını ölçmemek", "WhatsApp tıklamasını dönüşüm olarak tanımlamak; hizmet bazında randevu maliyetini izlemek."),
+        ("Tıbbi estetik işlemleri reklama dahil etmek", "Yalnızca reklamı serbest olan güzellik hizmetlerini tanıtmak."),
+    ],
+    "google-diyetisyen-reklami-verme": [
+        ("Mevzuatı bilmeden ücretli reklam açmak", "Önce yönetmeliğin izin verdiği çerçeveyi öğrenmek; şüphede meslek kuruluşuna danışmak."),
+        ("Sitede “garantili kilo verme” gibi vaatler kullanmak", "Sonuç vaadi içermeyen, kaynağı belli bilgilendirme metinleri yazmak."),
+        ("Danışan yorumlarını ve fiyat kampanyalarını öne çıkarmak", "Bu içerikleri kaldırıp unvan, hizmet alanı ve iletişim bilgisine odaklanmak."),
+    ],
+    "google-psikolog-reklami-verme": [
+        ("Site ziyaretçilerine yeniden pazarlama reklamı göstermek", "Ruh sağlığı alanında yeniden pazarlama listesi oluşturmamak."),
+        ("Sahip olunmayan unvan veya uzmanlığı yazmak", "Yalnızca resmî unvanı ve yetki kapsamındaki hizmetleri belirtmek."),
+        ("İletişim formunda sağlık bilgisi istemek", "Yalnızca ad ve iletişim bilgisi isteyip ayrıntıyı görüşmeye bırakmak."),
+    ],
+    "google-avukat-reklami-verme": [
+        ("“Bir kere denemekten bir şey olmaz” diye reklam açmak", "Çevrim içi reklamın yasak olduğunu bilmek; var olan reklam hesaplarını kapatmak."),
+        ("Siteyi “en iyi avukat” gibi ifadelerle doldurmak", "Üstünlük iddialarını ve tekrarlanan anahtar kelime bloklarını kaldırmak."),
+        ("Ajansa sınır koymadan iş vermek", "Hesap adına reklam açılmayacağını ve arama motoru amaçlı içerik eklenmeyeceğini yazılı belirlemek."),
+    ],
+    "google-dis-klinigi-reklami-verme": [
+        ("Türkçe sayfalara sponsorlu trafik göndermek", "Sağlık turizmi tanıtımını ayrı platformda ve yalnızca yabancı dilde yürütmek."),
+        ("Yurt içi tanıtımda fiyat ve kampanya duyurmak", "Ücret, indirim ve promosyon bilgisini yurt içi içeriklerden kaldırmak."),
+        ("Açılış ayındaki sponsorlu tanıtım hakkını hazırlıksız geçirmek", "Siteyi, ölçümü ve metinleri açılıştan önce hazır etmek."),
+    ],
+}
+# İlgili sektörler: sayfa altında kart olarak gösterilecek en yakın dört sektör
+ILGILI = {
+    "google-cekici-reklami-verme": ["google-cilingir-reklami-verme", "google-tesisatci-reklami-verme", "google-taksi-reklami-verme", "google-nakliyat-reklami-verme"],
+    "google-taksi-reklami-verme": ["google-cekici-reklami-verme", "google-nakliyat-reklami-verme", "google-cilingir-reklami-verme", "google-emlak-reklami-verme"],
+    "google-nakliyat-reklami-verme": ["google-emlak-reklami-verme", "google-cekici-reklami-verme", "google-tesisatci-reklami-verme", "google-taksi-reklami-verme"],
+    "google-cilingir-reklami-verme": ["google-tesisatci-reklami-verme", "google-cekici-reklami-verme", "google-taksi-reklami-verme", "google-nakliyat-reklami-verme"],
+    "google-tesisatci-reklami-verme": ["google-cilingir-reklami-verme", "google-cekici-reklami-verme", "google-nakliyat-reklami-verme", "google-emlak-reklami-verme"],
+    "google-cicekci-reklami-verme": ["google-guzellik-merkezi-reklami-verme", "google-emlak-reklami-verme", "google-taksi-reklami-verme", "google-nakliyat-reklami-verme"],
+    "google-emlak-reklami-verme": ["google-nakliyat-reklami-verme", "google-guzellik-merkezi-reklami-verme", "google-cicekci-reklami-verme", "google-tesisatci-reklami-verme"],
+    "google-guzellik-merkezi-reklami-verme": ["google-cicekci-reklami-verme", "google-emlak-reklami-verme", "google-diyetisyen-reklami-verme", "google-dis-klinigi-reklami-verme"],
+    "google-diyetisyen-reklami-verme": ["google-psikolog-reklami-verme", "google-dis-klinigi-reklami-verme", "google-guzellik-merkezi-reklami-verme", "google-avukat-reklami-verme"],
+    "google-psikolog-reklami-verme": ["google-diyetisyen-reklami-verme", "google-dis-klinigi-reklami-verme", "google-avukat-reklami-verme", "google-guzellik-merkezi-reklami-verme"],
+    "google-avukat-reklami-verme": ["google-psikolog-reklami-verme", "google-diyetisyen-reklami-verme", "google-dis-klinigi-reklami-verme", "google-emlak-reklami-verme"],
+    "google-dis-klinigi-reklami-verme": ["google-diyetisyen-reklami-verme", "google-psikolog-reklami-verme", "google-guzellik-merkezi-reklami-verme", "google-avukat-reklami-verme"],
+}
+for _s in SEKTORLER:
+    _s["hatalar"] = HATALAR[_s["slug"]]
+    _s["ilgili"] = ILGILI[_s["slug"]]

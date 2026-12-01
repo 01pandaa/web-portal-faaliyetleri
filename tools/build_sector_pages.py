@@ -115,22 +115,38 @@ SAGLAYICI = {"@type": "ProfessionalService", "@id": ALAN + "/#organization", "na
              "url": ALAN + "/", "telephone": TEL}
 
 
+NASIL_CALISIYORUZ = (
+    '<div class="work-steps">'
+    '<article><b>1</b><h3>Analiz</h3><p>İşletmenizi, bölgenizi ve müşterinizin Google\'da ne aradığını birlikte inceliyoruz. Mevcut hesabınız varsa ücretsiz ön değerlendirme yapıyoruz.</p></article>'
+    '<article><b>2</b><h3>Kampanya ve sayfa kurulumu</h3><p>Reklam hesabını, açılış sayfasını ve telefon ile WhatsApp dönüşüm takibini kuruyoruz. Hesap sizin adınıza açılır.</p></article>'
+    '<article><b>3</b><h3>Ölçüm ve optimizasyon</h3><p>Her hafta arama terimlerini ve teklifleri gözden geçiriyor, ay sonunda neyin işe yaradığını açık bir raporla paylaşıyoruz.</p></article>'
+    '</div>')
+
+
+def cta_bandi(baslik, metin, wa_link, kisitli=False):
+    return ('<aside class="cta-inline"><div><strong>%s</strong><span>%s</span></div><div class="actions">'
+            '<a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan yazın</a>'
+            '<a class="btn btn-primary" href="tel:%s">%s</a></div></aside>'
+            % (e(baslik), e(metin), wa_link, TEL, "Hemen arayın" if kisitli else "Hemen Teklif Al"))
+
+
 # ------------------------------------------------------------ sektör sayfası
 def sektor_sayfasi(sk, header, footer, betikler):
     url = "%s/%s/" % (ALAN, sk["slug"])
     kisitli = sk.get("kisitli", False)
     ek = "nasil" in sk
     sss = list(sk["sss"])
+    hata_b = ("%s tanıtımında sık yapılan hatalar ve doğru yaklaşım" if kisitli else "%s reklamında sık yapılan hatalar ve doğru yaklaşım") % sk["kisa"]
     if ek:
         buyuk = sk["ad_kucuk"][0].upper() + sk["ad_kucuk"][1:]
         nasil_b = "Google'a %s reklamı nasıl verilir?" % sk["ad_kucuk"]
         yonetim_b = "%s için Google Ads kampanya yönetimi" % buyuk
         kimler_b = "%s işletmeleri için dijital reklam ve müşteri bulma" % buyuk
         sss.insert(0, (nasil_b, "Beş adımda: " + " ".join("%d) %s: %s" % (i + 1, b, m) for i, (b, m) in enumerate(sk["nasil"]))))
-        icindekiler = [("aramalar", "Arama örnekleri"), ("nasil-verilir", "Nasıl verilir?"), ("strateji", "Strateji"), ("kampanya-yonetimi", "Kampanya yönetimi"),
+        icindekiler = [("aramalar", "Arama örnekleri"), ("nasil-verilir", "Nasıl verilir?"), ("strateji", "Strateji"), ("hatalar", "Sık hatalar"), ("kampanya-yonetimi", "Kampanya yönetimi"),
                        ("butce", "Bütçe"), ("isletmeler", "İşletmeler için"), ("sss", "Sık sorulanlar")]
     else:
-        icindekiler = [("aramalar", "Arama örnekleri"), ("strateji", "Uygun adımlar"), ("butce", "Bütçe"), ("sss", "Sık sorulanlar")]
+        icindekiler = [("aramalar", "Arama örnekleri"), ("strateji", "Uygun adımlar"), ("hatalar", "Sık hatalar"), ("butce", "Bütçe"), ("sss", "Sık sorulanlar")]
     ld = [
         {"@context": "https://schema.org", "@type": "Service", "name": duz(sk["h1"]),
          "serviceType": ("Mevzuata uygun dijital görünürlük danışmanlığı" if kisitli else "Google Ads reklam yönetimi") + " – " + sk["ad"],
@@ -179,6 +195,11 @@ def sektor_sayfasi(sk, header, footer, betikler):
                 "".join('<article class="sector-card"><b>%02d</b><h3>%s</h3><p>%s</p></article>' % (i + 1, e(b), e(m)) for i, (b, m) in enumerate(sk["strateji"])),
                 ('<h3 style="margin-top:34px;font-size:20px">Başlangıç için negatif anahtar kelime örnekleri</h3><div class="sector-chips">%s</div>'
                  % "".join("<span>-%s</span>" % e(x) for x in sk["negatif"])) if sk["negatif"] else ""))
+    p.append('<section class="sector-wrap" id="hatalar"><h2>%s</h2><p>%s</p><div class="mistakes">%s</div>%s</section>'
+             % (e(hata_b), e("Aşağıdaki üç hata bu alanda en sık karşılaştıklarımızdır; her birinin yanında doğru yaklaşım yer alıyor."),
+                "".join('<div class="mistake-row"><div class="yanlis"><b>Sık yapılan hata</b><h3>%s</h3></div><div class="dogru"><b>Doğru yaklaşım</b><p>%s</p></div></div>' % (e(h), e(d)) for h, d in sk["hatalar"]),
+                cta_bandi("Sitenizi ve profilinizi birlikte gözden geçirelim" if kisitli else "Hesabınızda bu hatalar var mı? Ücretsiz bakalım",
+                          "Kısa bir ön görüşmede durumunuzu değerlendirip size uygun yolu söyleyelim.", wa_link, kisitli)))
     if sk.get("galeri"):
         gb, gm, go = sk["galeri"]
         p.append('<section class="sector-wrap" id="gorseller"><h2>%s</h2><p>%s</p><div class="sector-gallery n%d">%s</div></section>'
@@ -197,11 +218,15 @@ def sektor_sayfasi(sk, header, footer, betikler):
              % ("Bütçe nereye ayrılır?" if kisitli else "Bütçe mantığı: ne kadar harcamalı?", sk["butce"],
                 "".join("<li>%s</li>" % e(x) for x in sk["butce_adim"]), e(sk["olcum"]),
                 ('<h2 id="isletmeler" style="margin-top:48px">%s</h2><p>%s</p>' % (e(kimler_b), e(sk["kimler"]))) if ek else ""))
+    p.append('<section class="sector-wrap" id="nasil-calisiyoruz"><h2>Nasıl çalışıyoruz?</h2><p>Üç adımlı, şeffaf bir süreç izliyoruz.</p>%s</section>' % NASIL_CALISIYORUZ)
     p.append('<section class="sector-wrap alt" id="sss"><h2>%s</h2><div class="sector-faq">%s</div></section>'
              % (e("%s reklamı hakkında sıkça sorulan sorular" % sk["kisa"]),
                 "".join("<details%s><summary><h3>%s</h3></summary><p>%s</p></details>" % (" open" if i == 0 else "", e(q), e(a)) for i, (q, a) in enumerate(sss))))
-    p.append('<section class="sector-wrap" id="diger-sektorler"><h2>Diğer sektörel reklam çözümlerimiz</h2><p>Her sektörün arama davranışı ve kuralları farklıdır. Diğer rehberlerimize göz atın veya <a class="text-link" href="/sektorler/">tüm sektörleri</a> tek sayfada görün.</p>%s</section>'
-             % kartlar(haric=sk["slug"], sinif="sector-links compact"))
+    ilgili = [s2 for slug in sk["ilgili"] for s2 in SEKTORLER if s2["slug"] == slug]
+    diger = [s2 for s2 in SEKTORLER if s2["slug"] != sk["slug"] and s2 not in ilgili]
+    p.append('<section class="sector-wrap" id="diger-sektorler"><h2>Diğer sektörel reklam çözümlerimiz</h2><p>Size en yakın dört rehber aşağıda.</p>'
+             '<div class="sector-links compact">%s</div><p class="sector-more">Diğer rehberler: %s · <a class="text-link" href="/sektorler/">Tüm sektörler</a></p></section>'
+             % ("".join(kart(s2) for s2 in ilgili), " · ".join('<a href="/%s/">%s</a>' % (s2["slug"], e(s2["kisa"])) for s2 in diger)))
     p.append('<section class="sector-cta"><div><h2>%s</h2><p>İşletmenizi ve bölgenizi anlatın; size uygun yolu ücretsiz ön görüşmede birlikte netleştirelim.</p></div>'
              '<div class="actions"><a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan yazın</a><a class="btn btn-secondary" href="tel:%s">%s</a></div></section>'
              % (e(sk["cta"]), wa_link, TEL, TEL_GORUNEN))
@@ -242,6 +267,7 @@ def dizin_sayfasi(header, footer, betikler):
 
 # ------------------------------------------------------------ ana sayfa bölümü
 BAS_IS, SON_IS = "<!-- WPF-SEKTORLER -->", "<!-- /WPF-SEKTORLER -->"
+BAS_NC, SON_NC = "<!-- WPF-NASIL-CALISIYORUZ -->", "<!-- /WPF-NASIL-CALISIYORUZ -->"
 
 
 def ana_sayfa_bolumu():
@@ -256,6 +282,14 @@ def ana_sayfa_bolumu():
         capa = '<section class="section dark"><div class="split"><div><div class="eyebrow">03 / HİZMETLER</div>'
         assert s.count(capa) == 1, "ana sayfa çapası bulunamadı"
         s = s.replace(capa, bolum + capa)
+    nc = (BAS_NC + '<section class="section" id="nasil-calisiyoruz" aria-labelledby="nc-baslik"><div class="section-heading"><span>★</span>'
+          '<h2 id="nc-baslik">Nasıl Çalışıyoruz?</h2></div>' + NASIL_CALISIYORUZ
+          + cta_bandi("Google reklamlarınız için hemen teklif alın", "İşletmenizi anlatın; ücretsiz ön görüşmede size uygun planı çıkaralım.",
+                      wa("Merhaba, Google reklamları için teklif almak istiyorum.")) + '</section>' + SON_NC)
+    if BAS_NC in s:
+        s = re.sub(re.escape(BAS_NC) + ".*?" + re.escape(SON_NC), lambda m: nc, s, flags=re.S)
+    else:
+        s = s.replace(SON_IS, SON_IS + nc, 1)
     if "/assets/css/sektor.css" not in s:
         s = re.sub(r'(<link[^>]*href="/?assets/css/style\.css[^"]*"[^>]*>)', r'\1<link rel="stylesheet" href="/assets/css/sektor.css">', s, count=1)
         assert "/assets/css/sektor.css" in s, "ana sayfaya sektor.css eklenemedi"
