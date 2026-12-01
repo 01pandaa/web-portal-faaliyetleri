@@ -179,6 +179,12 @@ def sektor_sayfasi(sk, header, footer, betikler):
                 "".join('<article class="sector-card"><b>%02d</b><h3>%s</h3><p>%s</p></article>' % (i + 1, e(b), e(m)) for i, (b, m) in enumerate(sk["strateji"])),
                 ('<h3 style="margin-top:34px;font-size:20px">Başlangıç için negatif anahtar kelime örnekleri</h3><div class="sector-chips">%s</div>'
                  % "".join("<span>-%s</span>" % e(x) for x in sk["negatif"])) if sk["negatif"] else ""))
+    if sk.get("galeri"):
+        gb, gm, go = sk["galeri"]
+        p.append('<section class="sector-wrap" id="gorseller"><h2>%s</h2><p>%s</p><div class="sector-gallery n%d">%s</div></section>'
+                 % (e(gb), e(gm), len(go), "".join(
+                     '<figure class="sector-figure"><img src="/assets/images/%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>'
+                     % (d, e(al), w, h, e(y)) for d, al, y, w, h in go)))
     if ek:
         p.append('<section class="sector-wrap alt" id="kampanya-yonetimi"><h2>%s</h2><p>%s</p>'
                  '<p>Kampanya tek başına çalışmaz: <a class="text-link" href="/google-ads/">Google Ads yönetimi</a> hizmetimiz, <a class="text-link" href="/harita-reklamlari/">Google Haritalar reklamları</a> ve '

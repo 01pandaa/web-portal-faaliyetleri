@@ -699,12 +699,29 @@ EK["google-cicekci-reklami-verme"] = {
 }
 # Mesleğe özel görseller: dosya assets/images/ altında, 1200x800 (3:2) WebP.
 GORSEL = {
-    "google-cekici-reklami-verme": ("cekici-reklami.webp", "Google'da çekici reklamı verme: yol yardım için oto kurtarma aracı", "Çekici reklamı verme: acil aramayı hizmet bölgenizdeki araca yönlendirin."),
-    "google-taksi-reklami-verme": ("taksi-reklami.webp", "Google'da taksi reklamı: şehir içinde taksi ve VIP transfer aracı", "Google'da taksi reklamı: durağınızın çevresindeki yolcuya görünün."),
+    "google-cekici-reklami-verme": ("cekici-reklami.webp", "Google'da çekici reklamı verme: oto kurtarma aracının kasasında taşınan otomobil", "Çekici reklamı verme: acil aramayı hizmet bölgenizdeki araca yönlendirin."),
+    "google-taksi-reklami-verme": ("taksi-reklami.webp", "Google'da taksi reklamı: gün batımında yol kenarında bekleyen sarı taksi", "Google'da taksi reklamı: durağınızın çevresindeki yolcuya görünün."),
     "google-tesisatci-reklami-verme": ("tesisatci-reklami.webp", "Tesisatçı reklamı verme: su tesisatçısının lavabo altı tesisat tamiri", "Tesisatçı reklamı verme: su kaçağı aramasını dakikalar içinde telefona çevirin."),
-    "google-cicekci-reklami-verme": ("cicekci-reklami.webp", "Çiçekçiler için Google'da reklam verme ve online çiçek siparişi artırma", "Google'da çiçekçi reklamı: aynı gün teslimat aramalarını siparişe çevirin."),
+    "google-cicekci-reklami-verme": ("cicekci-reklami.webp", "Çiçekçiler için Google'da reklam verme ve online çiçek siparişi artırma: lilyumlu mevsim buketi", "Google'da çiçekçi reklamı: aynı gün teslimat aramalarını siparişe çevirin."),
+}
+# Sayfa içi görsel galerileri: (başlık, metin, [(dosya, alt, alt yazı, genişlik, yükseklik)])
+GALERI = {
+    "google-cekici-reklami-verme": (
+        "Çekici reklamında gerçek araç fotoğrafı kullanın",
+        "Yolda kalan sürücü, reklamdaki firmanın gerçekten aracı olup olmadığına bakar. Açılış sayfanızda ve Google İşletme Profilinizde kendi çekicinizin, taşıdığınız araçların ve yol yardım hizmetinizin fotoğraflarına yer vermek, tıklamanın aramaya dönme oranını artırır.",
+        [("cekici-oto-kurtarma-arac-tasima.webp", "Oto kurtarma Google reklamı için kayar kasalı çekicide araç taşıma", "Kayar kasalı çekiciyle araç taşıma: “oto kurtarma” ve “araç taşıma” aramalarının karşılığı.", 1200, 800),
+         ("cekici-yol-yardim-aku-kontrol.webp", "Yol yardım reklamı: ustanın multimetre ile akü kontrolü yapması", "Akü takviye ve yol yardım: çekici gerektirmeyen arızalar için ayrı reklam grubu.", 1200, 800)]),
+    "google-cicekci-reklami-verme": (
+        "Çiçekçi reklamında ürün fotoğrafı siparişi belirler",
+        "Online çiçek gönderimi reklamına tıklayan kişi, önce ürünü görmek ister. Her ürün grubu için gerçek fotoğraf, fiyat ve teslimat bilgisi olan ayrı bir sayfa hazırlanır; reklam o sayfaya yönlendirilir. Aşağıdaki gibi ürün grupları, Google'da çiçekçi reklamı kurulurken ayrı reklam gruplarına dönüşür.",
+        [("cicekci-gul-buketi.webp", "Google'da çiçekçi reklamı için kalp şeklinde kırmızı ve beyaz gül buketi", "Gül buketleri: yıl dönümü ve Sevgililer Günü aramaları.", 800, 800),
+         ("cicekci-mevsim-buketi.webp", "Online çiçek siparişi reklamı için pembe tonlarda mevsim çiçekleri buketi", "Mevsim buketleri: doğum günü ve “geçmiş olsun” aramaları.", 800, 800),
+         ("cicekci-cikolata-buketi.webp", "Çiçekçi reklamı verme: kalp şeklinde çikolata buketi", "Çikolata buketleri: hediye arayanlar için ayrı ürün grubu.", 800, 800),
+         ("cicekci-lilyum-aranjman.webp", "Aynı gün çiçek gönderimi reklamı için lilyum ve papatya aranjmanı", "Aranjmanlar: açılış ve kurumsal siparişler.", 800, 800)]),
 }
 for _s in SEKTORLER:
     _s.update(EK.get(_s["slug"], {}))
+    if _s["slug"] in GALERI:
+        _s["galeri"] = GALERI[_s["slug"]]
     if _s["slug"] in GORSEL:
         _s["gorsel"], _s["gorsel_alt"], _s["gorsel_yazi"] = GORSEL[_s["slug"]]
