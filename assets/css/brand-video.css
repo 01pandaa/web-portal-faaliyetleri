@@ -11,8 +11,8 @@
 .wpf-video-services a{display:block;padding:8px 13px;border:1px solid #E2E8F0;border-radius:999px;color:#334155;font-size:13px;line-height:1.5;background:#F1F5F9}
 .wpf-video-services a:hover{border-color:#2563EB;color:#2563EB}
 .wpf-video-actions{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
-.wpf-video-card .wpf-video-button{display:inline-flex;justify-content:center;padding:13px 20px;border:1px solid #F97316;border-radius:10px;background:#F97316;color:#0F172A;font-size:15px;font-weight:800;line-height:1.5;text-align:center}
-.wpf-video-card .wpf-video-button:hover{background:#FB923C}
+.wpf-video-card .wpf-video-button{display:inline-flex;justify-content:center;padding:13px 20px;border:1px solid #10B981;border-radius:10px;background:#10B981;color:#0F172A;font-size:15px;font-weight:800;line-height:1.5;text-align:center}
+.wpf-video-card .wpf-video-button:hover{background:#34D399}
 .wpf-video-card .wpf-video-link{color:#2563EB;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .wpf-video-card a:focus-visible,.wpf-video-media video:focus-visible{outline:3px solid #2563EB;outline-offset:5px}
 main.wpf-video-page{width:100%;max-width:1120px;margin:0 auto;padding:28px 24px 60px}
