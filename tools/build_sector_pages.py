@@ -82,8 +82,12 @@ def kalip_parcalari():
 
 def kart(sk, kisa=False):
     etiket = '<span class="etiket">Mevzuat kısıtlı</span>' if sk.get("kisitli") else ""
-    return ('<a class="sector-link" href="/%s/"><span class="ikon" aria-hidden="true">%s</span>%s<strong>%s</strong><small>%s</small><em>%s →</em></a>'
-            % (sk["slug"], sk["ikon"], etiket, e(sk["ad"]), e(sk["kart"]),
+    if sk.get("gorsel"):
+        ust = '<img class="kucuk-gorsel" src="/assets/images/%s" alt="%s" loading="lazy" decoding="async" width="1200" height="800">' % (sk["gorsel"], e(sk["gorsel_alt"]))
+    else:
+        ust = '<span class="ikon" aria-hidden="true">%s</span>' % sk["ikon"]
+    return ('<a class="sector-link%s" href="/%s/">%s%s<strong>%s</strong><small>%s</small><em>%s →</em></a>'
+            % (" gorselli" if sk.get("gorsel") else "", sk["slug"], ust, etiket, e(sk["ad"]), e(sk["kart"]),
                "Rehberi oku" if sk.get("kisitli") else "Reklam rehberi"))
 
 
@@ -91,16 +95,19 @@ def kartlar(haric=None, sinif="sector-links"):
     return '<div class="%s">%s</div>' % (sinif, "".join(kart(s) for s in SEKTORLER if s["slug"] != haric))
 
 
-def bas(title, desc, url, ld, betikler):
+def bas(title, desc, url, ld, betikler, gorsel=None, gorsel_alt=None):
     return ('<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta name="theme-color" content="#FFFFFF"><title>%s</title><meta name="description" content="%s">'
             '<meta name="robots" content="index,follow"><link rel="canonical" href="%s">'
             '<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:title" content="%s">'
             '<meta property="og:description" content="%s"><meta property="og:url" content="%s">'
-            '<meta property="og:site_name" content="Web Portal Faaliyetleri"><meta property="og:image" content="%s/assets/google-ads-arama-reklamlari.webp">'
-            '<meta property="og:image:alt" content="Google Ads arama reklamları yönetim ekranı"><meta name="twitter:card" content="summary_large_image">'
+            '<meta property="og:site_name" content="Web Portal Faaliyetleri"><meta property="og:image" content="%s">'
+            '<meta property="og:image:alt" content="%s"><meta name="twitter:card" content="summary_large_image">%s'
             '<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/sektor.css">%s\n%s</head>'
-            % (e(title), e(desc), url, e(title), e(desc), url, ALAN,
+            % (e(title), e(desc), url, e(title), e(desc), url,
+               ALAN + ("/assets/images/" + gorsel if gorsel else "/assets/google-ads-arama-reklamlari.webp"),
+               e(gorsel_alt or "Google Ads arama reklamları yönetim ekranı"),
+               ('<link rel="preload" as="image" href="/assets/images/%s" type="image/webp">' % gorsel) if gorsel else "",
                "".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in ld), betikler))
 
 
@@ -140,14 +147,18 @@ def sektor_sayfasi(sk, header, footer, betikler):
         on, arka = sk["h1"].split(": ", 1)
         h1 = "%s: <em>%s</em>" % (e(on), e(arka))
     wa_link = wa(sk["wa"])
-    p = [bas(sk["title"], sk["desc"], url, ld, betikler), "<body>", header, '<main class="sector-page">']
+    if sk.get("gorsel"):
+        ld[0]["image"] = {"@type": "ImageObject", "url": "%s/assets/images/%s" % (ALAN, sk["gorsel"]), "width": 1200, "height": 800, "caption": sk["gorsel_alt"]}
+    p = [bas(sk["title"], sk["desc"], url, ld, betikler, sk.get("gorsel"), sk.get("gorsel_alt")), "<body>", header, '<main class="sector-page">']
     p.append('<nav class="sector-crumbs" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a> / <a href="/sektorler/">Sektörler</a> / %s</nav>' % e(sk["ad"]))
-    p.append('<header class="sector-hero"><div class="eyebrow">%s</div><h1>%s</h1><p class="sector-lead">%s</p>'
+    p.append('<header class="sector-hero%s"><div class="sector-hero-text"><div class="eyebrow">%s</div><h1>%s</h1><p class="sector-lead">%s</p>'
              '<div class="actions"><a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan %s</a>'
              '<a class="btn btn-primary" href="tel:%s">%s</a><a class="btn btn-secondary" href="/iletisim/">Teklif formu</a></div>'
-             '<div class="sector-badges">%s</div></header>'
-             % (e(sk["eyebrow"]), h1, sk["lead"], wa_link, "bilgi alın" if kisitli else "teklif alın", TEL,
-                "Hemen arayın" if kisitli else "Ücretsiz Teklif Al", "".join("<span>%s</span>" % e(r) for r in sk["rozetler"])))
+             '<div class="sector-badges">%s</div></div>%s</header>'
+             % (" gorselli" if sk.get("gorsel") else "", e(sk["eyebrow"]), h1, sk["lead"], wa_link, "bilgi alın" if kisitli else "teklif alın", TEL,
+                "Hemen arayın" if kisitli else "Ücretsiz Teklif Al", "".join("<span>%s</span>" % e(r) for r in sk["rozetler"]),
+                ('<figure class="sector-figure"><img src="/assets/images/%s" alt="%s" width="1200" height="800" fetchpriority="high" decoding="async"><figcaption>%s</figcaption></figure>'
+                 % (sk["gorsel"], e(sk["gorsel_alt"]), e(sk["gorsel_yazi"]))) if sk.get("gorsel") else ""))
     p.append('<nav class="sector-toc" aria-label="Sayfa içeriği"><span>Bu sayfada:</span>%s</nav>'
              % "".join('<a href="#%s">%s</a>' % (a, e(b)) for a, b in icindekiler))
     if sk.get("uyari"):
@@ -196,7 +207,7 @@ def sektor_sayfasi(sk, header, footer, betikler):
 def dizin_sayfasi(header, footer, betikler):
     url = ALAN + "/sektorler/"
     title = "Sektörel Google Reklam Çözümleri | Mesleğe Göre Google Ads Rehberleri"
-    desc = "Çekici, taksi, nakliyat, çilingir, tesisatçı, emlak ve güzellik merkezi için sektöre özel Google'a reklam verme ve Google Ads kampanya yönetimi rehberleri."
+    desc = "Çekici, taksi, nakliyat, çilingir, tesisatçı, çiçekçi ve emlak için sektöre özel Google'a reklam verme ve Google Ads kampanya yönetimi rehberleri."
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "description": desc,
            "mainEntity": {"@type": "ItemList", "itemListElement": [
                {"@type": "ListItem", "position": i + 1, "name": s["ad"], "url": "%s/%s/" % (ALAN, s["slug"])} for i, s in enumerate(SEKTORLER)]}},

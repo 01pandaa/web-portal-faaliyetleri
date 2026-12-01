@@ -639,5 +639,72 @@ EK = {
         "kimler": "Tek kişilik güzellik salonu, birkaç uzmanın çalıştığı merkez ve şubeli kurumsal zincir farklı ölçekte reklam verir. Küçük salon iki-üç hizmet ve dar bir yarıçapla başlar. Şubeli işletme her şube için ayrı bölge ve ayrı bütçe kullanır. Güzellik merkezi işletmeleri için dijital reklam ve müşteri bulma çalışmasında tıbbi estetik işlemler kapsam dışında tutulur; yalnızca reklamı serbest olan güzellik hizmetleri tanıtılır.",
     },
 }
+
+# ------------------------------------------------------------------ 12
+SEKTORLER.insert(9, {
+    "slug": "google-cicekci-reklami-verme",
+    "ad": "Çiçekçi & Çiçek Gönderimi",
+    "kisa": "Çiçekçi",
+    "ikon": "💐",
+    "kart": "Aynı gün teslimat ve özel gün aramalarını siparişe çeviren yerel ve online kampanyalar.",
+    "eyebrow": "ÇİÇEKÇİ • ONLINE ÇİÇEK SİPARİŞİ • AYNI GÜN TESLİMAT",
+    "h1": "Google'a Çiçekçi Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim",
+    "title": "Google'a Çiçekçi Reklamı Verme: Nasıl Verilir? Profesyonel Yönetim",
+    "desc": "Google'da çiçekçi reklamı verme rehberi: online çiçek gönderimi reklamı, aynı gün teslimat aramaları, özel gün bütçesi ve sipariş takibi.",
+    "lead": "Çiçek çoğu zaman son dakikada alınır: kişi “bugün teslim” yazar ve ilk güvendiği çiçekçiden sipariş verir. Google'da çiçekçi reklamı bu yüzden <strong>teslimat bölgesi, teslimat saati ve özel günler</strong> üzerine kurulur.",
+    "rozetler": ["Aynı gün teslimat", "Özel gün bütçesi", "Online sipariş takibi", "Teslimat bölgesi hedefleme"],
+    "niyet": "Çiçek aramalarında iki konum vardır: siparişi veren kişinin bulunduğu yer ve çiçeğin gideceği yer. Başka şehirdeki annesine çiçek gönderen kişi, teslimat ilçesinin adını yazar. Aramaların büyük bölümü belirli bir güne veya duruma bağlıdır: doğum günü, yıl dönümü, geçmiş olsun, açılış, cenaze. Kurumsal müşteriler ise düzenli sipariş için fiyat ve fatura koşullarını sorar.",
+    "aramalar": [
+        ("çiçekçi [ilçe adı]", "Yerel, hızlı sipariş", "Teslimat yaptığınız ilçeler için ayrı reklam grupları"),
+        ("online çiçek siparişi", "Site üzerinden sipariş", "Ürün sayfasına yönlendirme; sepet ve ödeme takibi"),
+        ("aynı gün çiçek gönderimi", "Acil", "Sipariş kapanış saatini yazan reklam metni; saat sonrası duraklatma"),
+        ("cenaze çelengi siparişi", "Acil, özel ürün", "Ayrı reklam grubu; telefon ve WhatsApp öne alınır"),
+        ("açılış çiçeği", "Kurumsal", "Fatura ve toplu sipariş bilgisi veren sayfa bölümü"),
+    ],
+    "strateji": [
+        ("Teslimat bölgesini hedefleyin, mağaza çevresini değil", "Çiçekçide önemli olan çiçeğin gideceği adrestir. Konum ayarında bölgenizde bulunanların yanı sıra bölgenizi arayanlar da dahil edilir; böylece başka şehirden sizin ilçenize çiçek göndermek isteyen kişiye de ulaşırsınız."),
+        ("Sipariş kapanış saatine göre yayın yapın", "“Bugün teslim” vaadi, yetiştirebildiğiniz saate kadar geçerlidir. Aynı gün teslimat reklamları kapanış saatinden sonra duraklatılır veya metin “yarın teslim” olarak değiştirilir; aksi halde karşılanamayan siparişe para ödenir."),
+        ("Özel günleri önceden planlayın", "Sevgililer Günü, Anneler Günü ve Öğretmenler Günü gibi dönemlerde arama ve rekabet birlikte artar. Kampanyalar ve ürün sayfaları günler öncesinden hazırlanır; o günlerde bütçe ve teklifler ayrıca yönetilir."),
+        ("Ürünü ve fiyatı gösterin", "Çiçek alan kişi görmeden karar vermez. Reklamın yönlendirdiği sayfada gerçek ürün fotoğrafı, fiyat ve teslimat ücreti açıkça yer almalıdır. Online satış yapıyorsanız ürün görselli alışveriş reklamları da değerlendirilir."),
+    ],
+    "negatif": ["çiçek bakımı nasıl yapılır", "çiçek tohumu", "çiçek resimleri", "çiçekçilik kursu", "çiçekçi iş ilanı", "yapay çiçek toptan"],
+    "butce": "Çiçekçide bütçe <strong>sipariş başına maliyet</strong> ile yönetilir. Ortalama sepet tutarınızdan ürün ve teslimat maliyeti düşüldüğünde kalan tutar, bir sipariş için reklama ayırabileceğiniz üst sınırı gösterir.",
+    "butce_adim": [
+        "Olağan günlerde küçük ve sabit bir bütçeyle açık kalın; özel günlerde bütçeyi önceden artırın.",
+        "Kazancı yüksek ürün gruplarını (buket, aranjman, çelenk) ayrı izleyin.",
+        "Düzenli kurumsal siparişler için ayrı ve küçük bir kampanya açık tutun.",
+    ],
+    "olcum": "Online siparişler tutarıyla birlikte, telefon ve WhatsApp siparişleri ise ayrı dönüşüm olarak ölçülür. Hangi ürün grubunun ve hangi ilçenin sipariş getirdiği raporlanır.",
+    "sss": [
+        ("Google'da çiçekçi reklamı ile online çiçek siparişi artar mı?", "Bölgenizde çiçek siparişi için arama yapılıyorsa reklam bu aramaların karşısına çıkmanızı sağlar. Siparişe dönüşmesi; ürün fotoğraflarına, fiyata, teslimat saatine ve sitenizin sipariş adımlarının kolaylığına bağlıdır."),
+        ("Online çiçek gönderimi reklamı için web sitesi şart mı?", "Online sipariş alacaksanız evet; ürün, fiyat ve ödeme adımı olan bir site gerekir. Yalnızca telefon ve WhatsApp ile sipariş alıyorsanız, ürünlerinizi ve teslimat bölgenizi gösteren sade bir sayfa yeterlidir."),
+        ("Özel günlerde reklam maliyeti artar mı?", "Evet, rekabet arttığı için tıklama maliyeti yükselir; ancak sipariş sayısı ve sepet tutarı da artar. Önemli olan, o günlerde sipariş başına maliyeti izlemek ve stok ile teslimat kapasitenizi aşmamaktır."),
+        ("Reklam belirli sayıda sipariş garanti eder mi?", "Hayır. Sonuç bölgedeki talebe, rekabete, ürün ve fiyatınıza bağlıdır. Hedef, hangi ürün ve bölgenin sipariş getirdiğini ölçüp bütçeyi ona yönlendirmektir."),
+    ],
+    "wa": "Merhaba, çiçekçi işletmem için Google reklamı hakkında bilgi almak istiyorum.",
+    "cta": "Çiçekçi reklamınızı sipariş odaklı kuralım",
+})
+EK["google-cicekci-reklami-verme"] = {
+    "ad_kucuk": "çiçekçi",
+    "nasil": [
+        ("Hesabı işletme adına açın", "Hesap ve fatura bilgileri çiçekçinizin unvanıyla kurulur."),
+        ("Teslimat bölgenizi tanımlayın", "Teslimat yaptığınız ilçeler ve bu ilçeleri arayan kişiler hedeflenir."),
+        ("Ürün gruplarını ayırın", "Buket, aranjman, çelenk ve kurumsal siparişler için ayrı reklam grupları açılır."),
+        ("Reklamı ve ürün sayfasını eşleştirin", "Her reklam, o ürünün fotoğrafı ve fiyatının bulunduğu sayfaya gider."),
+        ("Sipariş takibini kurun", "Online sipariş, telefon ve WhatsApp ayrı dönüşüm olarak ölçülür."),
+    ],
+    "yonetim": "Çiçekçi için Google Ads kampanya yönetimi takvimle birlikte yürür. Özel günlerden önce bütçe ve reklam metinleri hazırlanır, gün içinde sipariş kapanış saatine göre yayın ayarlanır. Arama terimleri düzenli okunur; bakım, tohum ve kurs gibi satın alma niyeti taşımayan sorgular ayıklanır. Ürün grubu bazında sipariş başına maliyet her ay raporlanır.",
+    "odak": ("Bölgesel görünürlük ve maliyet / dönüşüm dengesi", "Çiçekçinin görünürlüğü teslimat yapabildiği ilçelerle sınırlıdır; daha uzağa reklam vermek karşılanamayan sipariş demektir. Tek bir buketin kazancı sınırlı olduğu için tıklama maliyeti sıkı izlenir. Denge, sipariş başına reklam maliyeti ile ortalama sepet kazancı yan yana konarak kurulur; özel günlerde maliyet artsa da sepet tutarı yükseldiği için denge çoğu zaman korunur."),
+    "kimler": "Mahalle çiçekçisi, online satış yapan çiçek mağazası ve kurumsal müşterilere düzenli hizmet veren işletme farklı kurguya ihtiyaç duyar. Mahalle çiçekçisi birkaç ilçe ve telefon ile WhatsApp siparişiyle başlar. Online mağaza ürün bazlı kampanyalar ve sepet takibi kullanır. Kurumsal siparişler için açılış, kutlama ve düzenli ofis çiçeği aramaları ayrı yönetilir. Çiçekçi işletmeleri için dijital reklam ve müşteri bulma çalışmasının ortak şartı, vaat edilen saatte teslimattır.",
+}
+# Mesleğe özel görseller: dosya assets/images/ altında, 1200x800 (3:2) WebP.
+GORSEL = {
+    "google-cekici-reklami-verme": ("cekici-reklami.webp", "Google'da çekici reklamı verme: yol yardım için oto kurtarma aracı", "Çekici reklamı verme: acil aramayı hizmet bölgenizdeki araca yönlendirin."),
+    "google-taksi-reklami-verme": ("taksi-reklami.webp", "Google'da taksi reklamı: şehir içinde taksi ve VIP transfer aracı", "Google'da taksi reklamı: durağınızın çevresindeki yolcuya görünün."),
+    "google-tesisatci-reklami-verme": ("tesisatci-reklami.webp", "Tesisatçı reklamı verme: su tesisatçısının lavabo altı tesisat tamiri", "Tesisatçı reklamı verme: su kaçağı aramasını dakikalar içinde telefona çevirin."),
+    "google-cicekci-reklami-verme": ("cicekci-reklami.webp", "Çiçekçiler için Google'da reklam verme ve online çiçek siparişi artırma", "Google'da çiçekçi reklamı: aynı gün teslimat aramalarını siparişe çevirin."),
+}
 for _s in SEKTORLER:
     _s.update(EK.get(_s["slug"], {}))
+    if _s["slug"] in GORSEL:
+        _s["gorsel"], _s["gorsel_alt"], _s["gorsel_yazi"] = GORSEL[_s["slug"]]
