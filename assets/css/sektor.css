@@ -41,3 +41,4 @@
 .cta-inline{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px;padding:24px 28px;border:1px solid #BFDBFE;border-radius:18px;background:#EFF6FF}.cta-inline strong{display:block;font-size:20px;line-height:1.3;color:#0F172A}.cta-inline span{display:block;margin-top:4px;font-size:15px;color:#334155}
 .sector-more{margin-top:20px!important;font-size:14px!important;color:#475569}.sector-more a{color:#2563EB;font-weight:600}
 @media(max-width:800px){.work-steps{grid-template-columns:1fr}.mistake-row{grid-template-columns:1fr}.mistake-row .yanlis{border-right:0;border-bottom:1px solid #FECACA}.cta-inline{padding:20px}.cta-inline .actions{width:100%}.cta-inline .btn{flex:1;text-align:center}}
+.legal-page .btn-primary,.legal-page .whatsapp-cta{color:#0F172A}.legal-page .sector-toc a{font-weight:600;color:#334155}.legal-page .sector-faq details p{font-size:16px;margin:0}
