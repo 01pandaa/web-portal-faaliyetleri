@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **169**
+HTML sayfası: **171**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **1**
-- Canonical kullanılan sayfa: **168**
+- Canonical kullanılan sayfa: **170**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -71,8 +71,10 @@ HTML sayfası: **169**
 | `blog/google-ads-tiklama-saldirisi/index.html` | Google Ads Tıklama Saldırısı: Belirtiler ve Ads Saldırı Tespiti | 161 | https://www.webportalfaaliyetleri.com/blog/google-ads-tiklama-saldirisi/ | 1 | 1 | 0 | False | False |
 | `blog/google-ads-yonetimi-2026/index.html` | Google Ads Yönetimi 2026 | Kampanya Optimizasyonu Rehberi | 138 | https://www.webportalfaaliyetleri.com/blog/google-ads-yonetimi-2026/ | 1 | 1 | 0 | False | False |
 | `blog/google-haritalar-reklamlari-2026/index.html` | 2026 Google Haritalar Reklamları ve Yerel Görünürlük Rehberi | Web Portal Faaliyetleri | 146 | https://www.webportalfaaliyetleri.com/blog/google-haritalar-reklamlari-2026/ | 1 | 1 | 0 | False | False |
+| `blog/google-isletme-profili-yorum-artirma/index.html` | Google Yorumları Nasıl Artırılır? İşletme Profili için 6 Dürüst Yol | 158 | https://www.webportalfaaliyetleri.com/blog/google-isletme-profili-yorum-artirma/ | 1 | 2 | 0 | False | False |
 | `blog/google-reklam-ajansi-raporu-2026/index.html` | Google Reklam Ajansı Raporu Nasıl Okunur? 2026 Rehberi | 148 | https://www.webportalfaaliyetleri.com/blog/google-reklam-ajansi-raporu-2026/ | 1 | 2 | 0 | False | False |
 | `blog/google-reklam-verme/index.html` | Google'da Reklam Verme Nasıl Yapılır? 2026 Google Ads Rehberi | 194 | https://www.webportalfaaliyetleri.com/blog/google-reklam-verme/ | 1 | 1 | 0 | False | False |
+| `blog/google-reklami-verdim-telefon-gelmiyor/index.html` | Google Reklamı Verdim Ama Telefon Gelmiyor: 7 Neden ve Çözümü | 155 | https://www.webportalfaaliyetleri.com/blog/google-reklami-verdim-telefon-gelmiyor/ | 1 | 2 | 0 | False | False |
 | `blog/gorsel-seo-rehberi/index.html` | Görsel SEO: Alt Metin, Boyut ve Site Haritası | Web Portal | 126 | https://www.webportalfaaliyetleri.com/blog/gorsel-seo-rehberi/ | 1 | 2 | 0 | False | False |
 | `blog/index.html` | Google Ads, SEO ve Dijital Reklam Blogu | Web Portal Faaliyetleri | 141 | https://www.webportalfaaliyetleri.com/blog/ | 1 | 5 | 0 | False | False |
 | `blog/programatik-seo-2026/index.html` | Programatik SEO 2026: Çok Sayfalı SEO Mimarisi Nasıl Kurulur? | Web Portal Faaliyetleri | 165 | https://www.webportalfaaliyetleri.com/blog/programatik-seo-2026/ | 1 | 1 | 0 | False | False |
