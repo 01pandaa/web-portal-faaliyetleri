@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="assets/panel.css">
+</head>
+<body hidden>
+<header class="app-header" id="app-header"></header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Reklam güvenliği / Kontrol paneli</div>
+      <h1>Sahte tıklama <em>takibi</em></h1>
+      <p>Reklam tıklamalarını izleyin, şüpheli IP adreslerini Google Ads kampanyalarından hariç tutun.</p>
+    </div>
+    <div class="toolbar">
+      <span class="live" title="Yeni tıklamalar sayfayı yenilemeden görünür">Canlı</span>
+      <select class="input input-inline" id="f-account" aria-label="Müşteri hesabı"></select>
+      <div class="seg" id="f-period" role="group" aria-label="Dönem">
+        <button type="button" data-period="today">Bugün</button>
+        <button type="button" data-period="7d" aria-pressed="true">7 gün</button>
+        <button type="button" data-period="30d">30 gün</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Özet kartları -->
+  <section class="stats" aria-label="Özet">
+    <div class="card stat"><small>Toplam tıklama</small><strong id="s-total">—</strong><span>Takip kodunun kaydettiği reklam tıklamaları</span></div>
+    <div class="card stat warn"><small>Şüpheli / bot tıklama</small><strong id="s-susp">—</strong><span id="s-susp-rate">&nbsp;</span></div>
+    <div class="card stat bad"><small>Engellenen IP</small><strong id="s-blocked">—</strong><span>Şu an hariç tutulan adres sayısı</span></div>
+    <div class="card stat good"><small>Kurtarılan tahmini bütçe<span class="info-dot" tabindex="0" title="Engellenen IP'lerin tespit edilen şüpheli tıklama sayısı × hesabın ortalama tıklama başı maliyeti (TBM). Bu adreslerin aynı sıklıkta tıklamayı sürdüreceği varsayımına dayanan bir tahmindir; Google'ın kendi geçersiz tıklama iadelerini içermez.">?</span></small><strong id="s-saved">—</strong><span>Tahmindir; kesin tutar değildir</span></div>
+  </section>
+
+  <!-- Bağlı Google Ads hesapları -->
+  <section class="card section" aria-labelledby="h-accounts">
+    <div class="section-head">
+      <div><h2 id="h-accounts">Bağlı Google Ads hesapları</h2><p>Müşteri hesapları, Müşteri Kimlikleri ve API bağlantı durumu</p></div>
+      <button class="btn btn-primary" type="button" id="add-account" data-agency hidden>+ Yeni müşteri hesabı</button>
+    </div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>Müşteri</th><th>Müşteri Kimliği</th><th>API bağlantısı</th><th>Takip kodu</th><th>Hariç tutulan IP</th><th>Koruma</th><th class="actions"><span data-agency hidden>İşlemler</span></th></tr></thead>
+        <tbody id="accounts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Canlı tıklama akışı -->
+  <section class="card section" aria-labelledby="h-clicks">
+    <div class="section-head">
+      <div><h2 id="h-clicks">Canlı tıklama akışı</h2><p>En yeni tıklama en üstte. Durum, tanımlı kurallara göre hesaplanan risk puanına dayanır.</p></div>
+      <div class="toolbar">
+        <input class="input input-inline" type="search" id="f-ip" placeholder="IP ara…" aria-label="IP adresine göre ara" style="width:150px">
+        <div class="seg" id="f-status" role="group" aria-label="Durum">
+          <button type="button" data-status="" aria-pressed="true">Tümü</button>
+          <button type="button" data-status="clean">Temiz</button>
+          <button type="button" data-status="suspicious">Şüpheli</button>
+          <button type="button" data-status="blocked">Engellendi</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>Tarih / Saat</th><th>Müşteri / Kampanya</th><th>Ziyaretçi IP adresi</th><th>Cihaz / Tarayıcı</th><th>GCLID</th><th class="num">Tıklama</th><th>Durum</th><th class="actions">İşlem</th></tr></thead>
+        <tbody id="clicks"></tbody>
+      </table>
+    </div>
+    <div class="table-foot"><span id="clicks-count"></span><button class="btn btn-secondary btn-sm" type="button" id="more" hidden>Daha eski kayıtları yükle</button></div>
+  </section>
+
+  <!-- Engellenen IP'ler -->
+  <section class="card section" aria-labelledby="h-blocked">
+    <div class="section-head">
+      <div><h2 id="h-blocked">Engellenen IP adresleri</h2><p>Google Ads'te “Hariç tutulan IP adresleri” listesine eklenen adresler. Kampanya başına sınır 500'dür; sınır dolduğunda en eski ve en uzun süredir görülmeyen adres otomatik çıkarılır.</p></div>
+      <button class="btn btn-secondary" type="button" id="add-ip">+ IP engelle</button>
+    </div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>IP adresi</th><th>Müşteri</th><th>Kampanya</th><th>Kaynak / Neden</th><th>Engellenme</th><th>Google Ads durumu</th><th class="actions">İşlem</th></tr></thead>
+        <tbody id="blocked"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="app-foot"><span>© Web Portal Faaliyetleri — Ads Takip Paneli</span><span><a href="/gizlilik-politikasi/">Gizlilik</a> · <a href="https://wa.me/905451944026" target="_blank" rel="noopener">WhatsApp destek</a></span></footer>
+
+<!-- Yeni müşteri / hesap penceresi -->
+<dialog class="modal" id="account-modal" aria-labelledby="am-title">
+  <form id="account-form" novalidate>
+    <div class="modal-head">
+      <div><h2 id="am-title">Yeni müşteri hesabı</h2><p id="am-sub">Müşteriye panel girişi açın ve Google Ads hesabını tanımlayın.</p></div>
+      <button class="x-btn" type="button" data-close aria-label="Kapat">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="am-owner">
+        <div class="seg" id="am-mode" role="group" aria-label="Müşteri" style="margin-bottom:16px">
+          <button type="button" data-mode="new" aria-pressed="true">Yeni müşteri</button>
+          <button type="button" data-mode="existing">Kayıtlı müşteri</button>
+        </div>
+        <div class="form-grid" id="am-new">
+          <label class="field"><span>Ad Soyad</span><input class="input" name="full_name" autocomplete="off"></label>
+          <label class="field"><span>Firma</span><input class="input" name="company" autocomplete="off"></label>
+          <label class="field"><span>Giriş e-postası</span><input class="input" type="email" name="email" autocomplete="off" placeholder="musteri@firma.com"></label>
+          <label class="field"><span>Geçici şifre</span><input class="input" name="password" autocomplete="off" minlength="8" placeholder="En az 8 karakter"></label>
+        </div>
+        <label class="field" id="am-existing" hidden><span>Müşteri</span><select class="input" name="user_id"></select></label>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>Hesap adı</span><input class="input" name="name" required placeholder="Örn. Yıldız Çilingir"></label>
+        <label class="field"><span>Web sitesi</span><input class="input" name="website" placeholder="ornek.com"></label>
+        <label class="field"><span>Google Ads Müşteri Kimliği</span><input class="input mono" name="customer_id" required inputmode="numeric" placeholder="XXX-XXX-XXXX" maxlength="12" data-cid>
+          <small>Google Ads'te sağ üstte, hesap adının yanında yazar.</small></label>
+        <label class="field"><span>Yönetici (MCC) Kimliği <em style="font-weight:400;color:var(--muted)">— isteğe bağlı</em></span><input class="input mono" name="login_customer_id" inputmode="numeric" placeholder="XXX-XXX-XXXX" maxlength="12" data-cid>
+          <small>Hesaba ajans yönetici hesabı üzerinden erişiyorsanız doldurun.</small></label>
+        <label class="field full"><span>Ortalama TBM (₺) <em style="font-weight:400;color:var(--muted)">— isteğe bağlı</em></span><input class="input" name="avg_cpc" type="number" min="0" step="0.01" placeholder="Boş bırakılırsa Google Ads'ten son 30 günün ortalaması alınır" style="max-width:100%">
+          <small>“Kurtarılan tahmini bütçe” hesabında kullanılır.</small></label>
+      </div>
+      <p class="form-error" id="am-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" type="button" data-close>Vazgeç</button>
+      <button class="btn btn-primary" type="submit" id="am-submit">Hesabı oluştur</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Elle IP engelleme penceresi -->
+<dialog class="modal" id="ip-modal" aria-labelledby="im-title" style="width:min(480px,calc(100vw - 32px))">
+  <form id="ip-form" novalidate>
+    <div class="modal-head">
+      <div><h2 id="im-title">IP adresi engelle</h2><p>Adres, seçilen hesabın kampanyalarında hariç tutulur.</p></div>
+      <button class="x-btn" type="button" data-close aria-label="Kapat">×</button>
+    </div>
+    <div class="modal-body" style="display:grid;gap:16px">
+      <label class="field"><span>Müşteri hesabı</span><select class="input" name="account_id" required></select></label>
+      <label class="field"><span>IP adresi</span><input class="input mono" name="ip" required placeholder="Örn. 85.105.12.34" autocomplete="off"></label>
+      <p class="form-error" id="im-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" type="button" data-close>Vazgeç</button>
+      <button class="btn btn-danger" type="submit" id="im-submit">Engelle</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="assets/config.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/panel.js"></script>
+</body>
+</html>

@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /panel/
+Disallow: /ads-takip/
 Sitemap: https://www.webportalfaaliyetleri.com/sitemap.xml

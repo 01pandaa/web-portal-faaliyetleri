@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giriş | Ads Takip Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="assets/panel.css">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-hero">
+    <a class="logo" href="/" aria-label="Web Portal Faaliyetleri ana sayfa">
+      <img src="/assets/webportal-logo.png" alt="" width="44" height="44">
+      <span class="brand-wordmark">WEB PORTAL<span>FAALİYETLERİ</span></span>
+    </a>
+    <div>
+      <div class="eyebrow">Reklam güvenliği / Ads Takip Paneli</div>
+      <h1>Sahte tıklamayı<br><em>bütçenizden önce</em> durdurun.</h1>
+      <p>Google Ads reklamlarınıza gelen tekrarlı, bot ve VPN kaynaklı tıklamaları izleyin; şüpheli IP adreslerini kampanyalarınızdan otomatik olarak hariç tutun.</p>
+    </div>
+    <ul class="feature-list">
+      <li><i>01</i><span><b>Canlı tıklama akışı.</b> Her reklam tıklaması IP, cihaz ve kampanya bilgisiyle anında panelde.</span></li>
+      <li><i>02</i><span><b>Otomatik IP engelleme.</b> Kural eşiğini aşan adresler Google Ads'te hariç tutulur.</span></li>
+      <li><i>03</i><span><b>KVKK'ya uygun kayıt.</b> IP maskeleme ve ayarlanabilir saklama süresi.</span></li>
+    </ul>
+  </section>
+
+  <section class="login-side">
+    <form class="login-card" id="login" novalidate>
+      <h2>Panele giriş</h2>
+      <p>Müşteri ve ajans yöneticisi hesapları aynı ekrandan giriş yapar.</p>
+      <div class="notice warn" id="demo-note" hidden>
+        <div><b>Demo modu.</b> Sunucu bağlantısı henüz ayarlanmadı. Herhangi bir e-posta ve şifreyle örnek verili paneli açabilirsiniz.</div>
+      </div>
+      <label class="field"><span>E-posta</span>
+        <input class="input" type="email" id="email" autocomplete="username" required placeholder="ad@firma.com">
+      </label>
+      <label class="field"><span>Şifre</span>
+        <input class="input" type="password" id="password" autocomplete="current-password" required placeholder="••••••••">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit" id="submit">Giriş yap</button>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <div class="login-foot">
+        <span>Şifrenizi mi unuttunuz? <a href="https://wa.me/905451944026" target="_blank" rel="noopener">Ajansa yazın</a></span>
+        <a href="/bot-tiklama-onleme/">Sistem hakkında</a>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('login'), error = document.getElementById('error'), submit = document.getElementById('submit');
+  if (WPF.DEMO) {
+    document.getElementById('demo-note').hidden = false;
+    document.getElementById('email').value = 'ajans@webportalfaaliyetleri.com';
+    document.getElementById('password').value = 'demo-sifre';
+  }
+  // Zaten oturum açıksa doğrudan panele
+  WPF.session().then(function (p) { if (p) location.replace('panel.html'); }).catch(function () {});
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim(), password = document.getElementById('password').value;
+    error.hidden = true;
+    if (!email || !password) { error.textContent = 'E-posta ve şifrenizi girin.'; error.hidden = false; return; }
+    submit.disabled = true; submit.textContent = 'Giriş yapılıyor…';
+    WPF.signIn(email, password).then(function () { location.href = 'panel.html'; }).catch(function (err) {
+      error.textContent = err.message || 'Giriş yapılamadı.'; error.hidden = false;
+      submit.disabled = false; submit.textContent = 'Giriş yap';
+    });
+  });
+})();
+</script>
+</body>
+</html>

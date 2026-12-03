@@ -1,0 +1,469 @@
+// Web Portal Faaliyetleri — Ads Takip API (Cloudflare Worker)
+//
+//  Herkese açık : POST /api/track                 (müşteri sitelerindeki tracker.js)
+//                 GET  /api/oauth/callback        (Google OAuth dönüşü)
+//                 GET  /api/health
+//  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
+//                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
+//                 PATCH  /api/accounts/:id        (ajans)
+//                 DELETE /api/accounts/:id        (ajans)
+//                 POST   /api/accounts/:id/oauth-url | /test | /disconnect   (ajans)
+//                 POST   /api/block  |  POST /api/unblock   (ajans + hesabın sahibi müşteri)
+//  Zamanlanmış  : her dakika kuyruk, saat başı kampanya eşitleme, günde bir log temizliği
+
+import { db } from './db.js';
+import { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } from './util.js';
+import { parseUA, botSignals, isDatacenter, evaluate } from './risk.js';
+import * as gads from './googleads.js';
+import { loadAccount, syncAccount, blockIp, unblockIp, processQueue } from './blocker.js';
+
+const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '');
+    const isTrack = path === '/api/track';
+    const cors = isTrack ? trackCors() : panelCors(request, env);
+
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    try {
+      const res = await route(request, env, ctx, url, path);
+      for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+      return res;
+    } catch (e) {
+      if (isTrack) { console.error('track', e.message); return new Response(null, { status: 204, headers: cors }); }
+      const status = e instanceof HttpError ? e.status : e instanceof gads.GoogleAdsError ? 502 : 500;
+      if (status >= 500) console.error(path, e.stack || e.message);
+      return json({ error: e.message || 'Beklenmeyen hata' }, status, cors);
+    }
+  },
+
+  async scheduled(event, env, ctx) {
+    const t = new Date(event.scheduledTime);
+    ctx.waitUntil((async () => {
+      try { await processQueue(env); } catch (e) { console.error('queue', e.message); }
+      if (t.getUTCMinutes() === 0) await refreshAccounts(env).catch((e) => console.error('sync', e.message));
+      if (t.getUTCHours() === 0 && t.getUTCMinutes() === 30) {
+        await db.rpc(env, 'wpf_purge_old_logs').catch((e) => console.error('purge', e.message));
+      }
+    })());
+  },
+};
+
+// ------------------------------------------------------------------ yönlendirme
+
+async function route(request, env, ctx, url, path) {
+  const m = request.method;
+  if (path === '/api/health') return json({ ok: true, version: env.GOOGLE_ADS_API_VERSION || 'v26' });
+  if (path === '/api/track' && m === 'POST') return track(request, env, ctx);
+  if (path === '/api/oauth/callback' && m === 'GET') return oauthCallback(url, env);
+
+  const user = await requireUser(request, env);
+  const body = m === 'GET' || m === 'DELETE' ? {} : await request.json().catch(() => ({}));
+
+  if (path === '/api/block' && m === 'POST') return manualBlock(env, user, body);
+  if (path === '/api/unblock' && m === 'POST') return manualUnblock(env, user, body);
+
+  requireAgency(user);
+  if (path === '/api/customers' && m === 'POST') return createCustomer(env, body);
+  if (path === '/api/accounts' && m === 'POST') return json(await createAccount(env, body), 201);
+
+  const acc = /^\/api\/accounts\/([0-9a-f-]{36})(?:\/(oauth-url|test|disconnect))?$/.exec(path);
+  if (acc) {
+    const [, id, action] = acc;
+    if (!action && m === 'PATCH') return updateAccount(env, id, body);
+    if (!action && m === 'DELETE') { await db.remove(env, 'ads_accounts', { id: `eq.${id}` }); return json({ ok: true }); }
+    if (m === 'POST') {
+      const account = await loadAccount(env, { id: `eq.${id}` });
+      if (!account) throw new HttpError(404, 'Hesap bulunamadı');
+      if (action === 'oauth-url') {
+        gads.assertConfigured(env);
+        return json({ url: gads.oauthUrl(env, await signState(env.APP_SECRET, { a: id, u: user.id })) });
+      }
+      if (action === 'test') {
+        const a = await syncAccount(env, account);
+        return json({ api_status: a.api_status, api_status_detail: a.api_status_detail, campaigns: a.campaigns || [] });
+      }
+      if (action === 'disconnect') {
+        gads.forgetToken(id);
+        await db.update(env, 'ads_accounts', { id: `eq.${id}` }, {
+          oauth_refresh_token_enc: null, oauth_email: null, oauth_connected_at: null,
+          api_status: 'pending', api_status_detail: 'Bağlantı kaldırıldı',
+        });
+        return json({ ok: true });
+      }
+    }
+  }
+  throw new HttpError(404, 'Bulunamadı');
+}
+
+// ------------------------------------------------------------------ CORS
+
+const trackCors = () => ({
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+});
+
+function panelCors(request, env) {
+  const origin = request.headers.get('Origin');
+  const allowed = String(env.PANEL_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!origin || !allowed.includes(origin)) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+
+// ------------------------------------------------------------------ oturum
+
+async function requireUser(request, env) {
+  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!token) throw new HttpError(401, 'Oturum gerekli');
+  const authUser = await db.authUser(env, token);
+  if (!authUser?.id) throw new HttpError(401, 'Oturum geçersiz veya süresi dolmuş');
+  const profile = await db.one(env, 'users', { id: `eq.${authUser.id}`, select: '*' });
+  if (!profile || !profile.is_active) throw new HttpError(403, 'Bu kullanıcı için panel yetkisi yok');
+  return profile;
+}
+
+function requireAgency(user) {
+  if (user.role !== 'agency_admin') throw new HttpError(403, 'Bu işlem yalnızca ajans yöneticisine açıktır');
+}
+
+async function accountFor(env, user, accountId) {
+  if (!/^[0-9a-f-]{36}$/.test(String(accountId || ''))) throw new HttpError(400, 'Geçersiz hesap');
+  const account = await loadAccount(env, { id: `eq.${accountId}` });
+  if (!account) throw new HttpError(404, 'Hesap bulunamadı');
+  if (user.role !== 'agency_admin' && account.user_id !== user.id) throw new HttpError(403, 'Bu hesaba erişiminiz yok');
+  return account;
+}
+
+// ------------------------------------------------------------------ /api/track
+
+const accountCache = new Map(); // site_key → { account, exp }
+const rate = new Map();         // ip → { n, reset }
+
+async function accountBySiteKey(env, key) {
+  if (!/^[0-9a-f]{16,64}$/.test(String(key || ''))) return null;
+  const hit = accountCache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.account;
+  const account = await loadAccount(env, { site_key: `eq.${key}` });
+  accountCache.set(key, { account, exp: Date.now() + 60_000 });
+  if (accountCache.size > 500) accountCache.delete(accountCache.keys().next().value);
+  return account;
+}
+
+/** Aynı IP'den 10 sn'de 30'dan fazla isteği yok say (izolat başına, kaba koruma) */
+function rateOk(ip) {
+  const now = Date.now();
+  const r = rate.get(ip);
+  if (!r || r.reset < now) {
+    rate.set(ip, { n: 1, reset: now + 10_000 });
+    if (rate.size > 5000) rate.clear();
+    return true;
+  }
+  return ++r.n <= 30;
+}
+
+const clip = (v, n) => (v === null || v === undefined || v === '' ? null : String(v).slice(0, n));
+const noContent = () => new Response(null, { status: 204 });
+
+async function track(request, env, ctx) {
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (!isIP(ip) || !rateOk(ip)) return noContent();
+
+  const raw = await request.text();
+  if (raw.length > 4096) return noContent();
+  let b;
+  try { b = JSON.parse(raw); } catch { return noContent(); }
+
+  const account = await accountBySiteKey(env, b.k);
+  if (!account || !account.protection_enabled || !account.rules) return noContent();
+  const rules = account.rules;
+
+  const cf = request.cf || {};
+  if (cf.verifiedBotCategory) return noContent(); // doğrulanmış arama motoru / izleme botları kaydedilmez
+
+  const ua = clip(request.headers.get('User-Agent'), 400) || '';
+  const ipHash = await hashIp(env, account.id, ip);
+
+  if (b.t === 'leave') return trackLeave(env, ctx, account, ip, ipHash, b);
+
+  const clickId = clip(b.cid, 255);
+  if (!clickId && !rules.log_non_ad_visits) return noContent();
+
+  const history = await db.rpc(env, 'wpf_click_context', {
+    p_account: account.id, p_ip_hash: ipHash, p_gclid: clickId,
+    p_window_minutes: rules.freq_window_minutes, p_bounce_seconds: rules.bounce_max_seconds,
+  });
+
+  const gclidStatus = !clickId ? 'none' : history.dup_gclid ? 'duplicate' : 'new';
+  // Aynı gclid'in tekrarı yeni bir ücretli tıklama değildir; sayıma katılmaz
+  const clicksInWindow = history.clicks_in_window + (gclidStatus === 'new' ? 1 : 0);
+  const whitelisted = ipInList(ip, rules.ip_whitelist);
+
+  const verdict = whitelisted
+    ? { score: 0, reasons: ['whitelist'], status: 'clean', shouldBlock: false }
+    : evaluate(rules, {
+        clicksInWindow,
+        bounces24h: history.bounces_24h,
+        botReasons: botSignals(ua, b),
+        datacenter: isDatacenter(cf.asn, cf.asOrganization),
+        dupGclid: gclidStatus === 'duplicate',
+      });
+
+  const campaignId = digits(b.camp).slice(0, 20) || null;
+  const { device, browser, os } = parseUA(ua);
+  const row = {
+    account_id: account.id,
+    ip: rules.ip_masking ? maskIp(ip) : ip,
+    ip_hash: ipHash,
+    ip_enc: rules.ip_masking ? await encrypt(env.APP_SECRET, ip) : null,
+    ip_masked: !!rules.ip_masking,
+    gclid: clickId,
+    click_id_type: clickId ? (['gclid', 'gbraid', 'wbraid'].includes(b.ct) ? b.ct : 'gclid') : null,
+    gclid_status: gclidStatus,
+    campaign_id: campaignId,
+    campaign_name: (account.campaigns || []).find((c) => c.id === campaignId)?.name || null,
+    ad_group_id: digits(b.adg).slice(0, 20) || null,
+    keyword: clip(b.kw, 120),
+    landing_url: clip(b.url, 500),
+    referrer: clip(b.ref, 500),
+    user_agent: ua,
+    device, browser, os,
+    country: clip(cf.country, 2),
+    asn: Number(cf.asn) || null,
+    as_org: clip(cf.asOrganization, 120),
+    click_count: Math.max(1, clicksInWindow),
+    risk_score: verdict.score,
+    risk_reasons: verdict.reasons,
+    status: history.blocked || verdict.shouldBlock ? 'blocked' : verdict.status,
+  };
+  const [saved] = await db.insert(env, 'click_logs', row);
+
+  ctx.waitUntil((async () => {
+    try {
+      if (history.blocked) {
+        // Engelli IP yeniden görüldü: FIFO sırasında "pasif" sayılmasın
+        await db.update(env, 'blocked_ips',
+          { account_id: `eq.${account.id}`, ip_hash: `eq.${ipHash}`, status: 'in.(pending,active,failed)' },
+          { last_seen_at: new Date().toISOString() });
+      } else if (verdict.shouldBlock) {
+        await blockIp(env, account, { ip, campaignId, source: 'auto', reason: verdict.reasons.join(', '), score: verdict.score });
+      }
+      const last = account.last_hit_at ? Date.parse(account.last_hit_at) : 0;
+      if (Date.now() - last > 10 * 60_000) {
+        account.last_hit_at = new Date().toISOString();
+        await db.update(env, 'ads_accounts', { id: `eq.${account.id}` }, { last_hit_at: account.last_hit_at });
+      }
+    } catch (e) { console.error('track-after', e.message); }
+  })());
+
+  return json({ ok: true, h: saved.id });
+}
+
+/** Ziyaretçi sayfadan ayrıldı: kalma süresini yaz, hemen çıkma kuralını yeniden değerlendir */
+async function trackLeave(env, ctx, account, ip, ipHash, b) {
+  const id = Number(b.h);
+  const dwell = Math.round(Number(b.d));
+  if (!Number.isSafeInteger(id) || !(dwell >= 0)) return noContent();
+  const rules = account.rules;
+  const interactions = Math.min(Math.max(0, Math.round(Number(b.i) || 0)), 100000);
+  const isBounce = dwell <= rules.bounce_max_seconds * 1000 && interactions === 0;
+
+  // ip_hash eşleşmesi: başkasının kaydını güncellemeyi engeller
+  const updated = await db.update(env, 'click_logs',
+    { id: `eq.${id}`, account_id: `eq.${account.id}`, ip_hash: `eq.${ipHash}`, dwell_ms: 'is.null' },
+    { dwell_ms: Math.min(dwell, 86_400_000), interactions, is_bounce: isBounce }, { returning: true });
+  const row = updated && updated[0];
+  if (!row || !isBounce || row.gclid_status !== 'new' || rules.bounce_action === 'off'
+      || row.status === 'blocked' || ipInList(ip, rules.ip_whitelist)) return noContent();
+
+  ctx.waitUntil((async () => {
+    try {
+      const history = await db.rpc(env, 'wpf_click_context', {
+        p_account: account.id, p_ip_hash: ipHash, p_gclid: null,
+        p_window_minutes: rules.freq_window_minutes, p_bounce_seconds: rules.bounce_max_seconds,
+      });
+      if (history.bounces_24h < rules.bounce_repeat_count) return;
+      const verdict = evaluate(rules, {
+        clicksInWindow: row.click_count,
+        bounces24h: history.bounces_24h,
+        botReasons: row.risk_reasons.filter((r) => r.startsWith('bot:')).map((r) => r.slice(4)),
+        datacenter: row.risk_reasons.includes('vpn_datacenter'),
+        dupGclid: false,
+      });
+      await db.update(env, 'click_logs', { id: `eq.${id}` }, {
+        risk_score: verdict.score, risk_reasons: verdict.reasons,
+        status: verdict.shouldBlock ? 'blocked' : verdict.status,
+      });
+      if (verdict.shouldBlock && !history.blocked) {
+        await blockIp(env, account, { ip, campaignId: row.campaign_id, source: 'auto', reason: verdict.reasons.join(', '), score: verdict.score });
+      }
+    } catch (e) { console.error('leave-after', e.message); }
+  })());
+  return noContent();
+}
+
+// ------------------------------------------------------------------ elle engelle / kaldır
+
+/** İstekten gerçek IP'yi çözer: { click_id } (maskeli kayıtlar için) ya da { ip } */
+async function resolveIp(env, account, body) {
+  if (body.click_id) {
+    const log = await db.one(env, 'click_logs', {
+      id: `eq.${Number(body.click_id)}`, account_id: `eq.${account.id}`, select: 'ip,ip_enc,ip_hash,campaign_id,risk_score',
+    });
+    if (!log) throw new HttpError(404, 'Tıklama kaydı bulunamadı');
+    return { ip: log.ip_enc ? await decrypt(env.APP_SECRET, log.ip_enc) : log.ip, log };
+  }
+  const ip = String(body.ip || '').trim();
+  if (!isIP(ip)) throw new HttpError(400, 'Geçerli bir IP adresi girin');
+  return { ip, log: null };
+}
+
+async function manualBlock(env, user, body) {
+  const account = await accountFor(env, user, body.account_id);
+  const { ip, log } = await resolveIp(env, account, body);
+  const result = await blockIp(env, account, {
+    ip, campaignId: body.campaign_id || log?.campaign_id || null,
+    source: 'manual', reason: clip(body.reason, 200) || 'Elle engellendi', score: log?.risk_score ?? null, userId: user.id,
+  });
+  if (result.skipped === 'whitelist') throw new HttpError(409, 'Bu IP beyaz listede; önce Kurallar sayfasından çıkarın.');
+  return json(result);
+}
+
+async function manualUnblock(env, user, body) {
+  const account = await accountFor(env, user, body.account_id);
+  let ipHash = /^[0-9a-f]{40}$/.test(String(body.ip_hash || '')) ? body.ip_hash : null;
+  if (!ipHash) ipHash = await hashIp(env, account.id, (await resolveIp(env, account, body)).ip);
+  return json(await unblockIp(env, account, { ipHash }));
+}
+
+// ------------------------------------------------------------------ müşteri / hesap yönetimi
+
+function accountFields(body, { partial = false } = {}) {
+  const out = {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(body, k);
+  if (!partial || has('name')) {
+    out.name = clip(body.name, 120);
+    if (!out.name) throw new HttpError(400, 'Hesap adı gerekli');
+  }
+  if (!partial || has('customer_id')) {
+    out.customer_id = String(body.customer_id || '').trim();
+    if (!CUSTOMER_ID.test(out.customer_id)) throw new HttpError(400, 'Müşteri Kimliği XXX-XXX-XXXX biçiminde olmalı');
+  }
+  if (!partial || has('login_customer_id')) {
+    out.login_customer_id = String(body.login_customer_id || '').trim() || null;
+    if (out.login_customer_id && !CUSTOMER_ID.test(out.login_customer_id)) {
+      throw new HttpError(400, 'Yönetici (MCC) Kimliği XXX-XXX-XXXX biçiminde olmalı');
+    }
+  }
+  if (!partial || has('website')) out.website = clip(body.website, 200);
+  if (has('avg_cpc') && body.avg_cpc !== '' && body.avg_cpc !== null) {
+    const v = Number(body.avg_cpc);
+    if (!(v >= 0 && v < 100000)) throw new HttpError(400, 'Ortalama TBM geçersiz');
+    out.avg_cpc = v;
+    out.avg_cpc_manual = v > 0;
+  }
+  if (has('protection_enabled')) out.protection_enabled = !!body.protection_enabled;
+  return out;
+}
+
+async function insertAccount(env, userId, fields) {
+  try {
+    const [row] = await db.insert(env, 'ads_accounts', { ...fields, user_id: userId });
+    delete row.oauth_refresh_token_enc;
+    return row;
+  } catch (e) {
+    if (e.status === 409) throw new HttpError(409, 'Bu Google Ads Müşteri Kimliği zaten kayıtlı');
+    throw e;
+  }
+}
+
+async function createAccount(env, body) {
+  const owner = await db.one(env, 'users', { id: `eq.${body.user_id}`, select: 'id' });
+  if (!owner) throw new HttpError(400, 'Müşteri bulunamadı');
+  return insertAccount(env, owner.id, accountFields(body));
+}
+
+async function createCustomer(env, body) {
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  if (!EMAIL.test(email)) throw new HttpError(400, 'Geçerli bir e-posta girin');
+  if (password.length < 8) throw new HttpError(400, 'Şifre en az 8 karakter olmalı');
+  const fields = body.account ? accountFields(body.account) : null; // önce doğrula
+
+  let authUser;
+  try { authUser = await db.createAuthUser(env, email, password); }
+  catch (e) { throw new HttpError(409, `Kullanıcı oluşturulamadı: ${e.message.replace('Veritabanı hatası: ', '')}`); }
+
+  try {
+    const [user] = await db.insert(env, 'users', {
+      id: authUser.id, email, full_name: clip(body.full_name, 120), company: clip(body.company, 120), role: 'client',
+    });
+    const account = fields ? await insertAccount(env, user.id, fields) : null;
+    return json({ user, account }, 201);
+  } catch (e) {
+    await db.deleteAuthUser(env, authUser.id).catch(() => {}); // yarım kalan kaydı geri al
+    throw e;
+  }
+}
+
+async function updateAccount(env, id, body) {
+  const patch = accountFields(body, { partial: true });
+  if (!Object.keys(patch).length) throw new HttpError(400, 'Değişiklik yok');
+  try {
+    await db.update(env, 'ads_accounts', { id: `eq.${id}` }, patch);
+  } catch (e) {
+    if (e.status === 409) throw new HttpError(409, 'Bu Google Ads Müşteri Kimliği zaten kayıtlı');
+    throw e;
+  }
+  for (const [key, v] of accountCache) if (v.account?.id === id) accountCache.delete(key);
+  return json({ ok: true });
+}
+
+// ------------------------------------------------------------------ Google OAuth dönüşü
+
+async function oauthCallback(url, env) {
+  const back = (status, msg) => new Response(null, {
+    status: 302,
+    headers: { Location: `${env.PANEL_URL}/panel.html?oauth=${status}${msg ? `&msg=${encodeURIComponent(msg)}` : ''}` },
+  });
+
+  const state = await verifyState(env.APP_SECRET, url.searchParams.get('state'));
+  if (!state) return back('error', 'Bağlantı isteğinin süresi dolmuş; yeniden deneyin.');
+  if (url.searchParams.get('error')) return back('error', 'Google izni verilmedi.');
+  try {
+    const { refreshToken, email } = await gads.exchangeCode(env, url.searchParams.get('code'));
+    if (!refreshToken) return back('error', 'Google yenileme belirteci döndürmedi; yeniden deneyin.');
+    await db.update(env, 'ads_accounts', { id: `eq.${state.a}` }, {
+      oauth_refresh_token_enc: await encrypt(env.APP_SECRET, refreshToken),
+      oauth_email: email, oauth_connected_at: new Date().toISOString(),
+    });
+    gads.forgetToken(state.a);
+    const account = await syncAccount(env, await loadAccount(env, { id: `eq.${state.a}` }));
+    return account.api_status === 'connected' ? back('ok') : back('error', account.api_status_detail);
+  } catch (e) {
+    return back('error', e.message);
+  }
+}
+
+// ------------------------------------------------------------------ zamanlanmış eşitleme
+
+/** Saat başı: en uzun süredir denetlenmemiş bağlı hesapların kampanya listesini yeniler */
+async function refreshAccounts(env) {
+  const rows = await db.select(env, 'ads_accounts', {
+    api_status: 'in.(connected,error)', select: 'id', order: 'api_checked_at.asc.nullsfirst', limit: 3,
+  });
+  for (const r of rows) {
+    const account = await loadAccount(env, { id: `eq.${r.id}` });
+    if (account && gads.hasCredentials(env, account)) await syncAccount(env, account);
+  }
+}
