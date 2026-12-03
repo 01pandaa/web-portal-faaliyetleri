@@ -94,7 +94,8 @@ async function loadSecrets(env) {
         if (r.key === 'cron_key') stored.cronKey = r.value;
       }
       stored.ok = !!stored.appSecret;
-    } catch (e) { console.error('ayarlar okunamadı', e.message); }
+      stored.error = stored.ok ? null : 'wpf_settings tablosunda app_secret yok';
+    } catch (e) { stored.error = e.message; console.error('ayarlar okunamadı', e.message); }
   }
   env.APP_SECRET = env.APP_SECRET || stored.appSecret;
   env.__db = stored.ok;
@@ -153,6 +154,7 @@ async function route(request, env, ctx, url, path) {
       config: {
         supabase_keys: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
         database: !!env.__db,
+        database_error: env.__db ? undefined : stored.error,
         google_oauth: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
         google_developer_token: !!env.GOOGLE_ADS_DEVELOPER_TOKEN,
         ip_lookup: !!env.IPINFO_TOKEN,

@@ -348,6 +348,13 @@ revoke all on public.users, public.ads_accounts, public.protection_rules,
               public.click_logs, public.blocked_ips, public.wpf_settings
   from anon, authenticated;
 
+-- API işlevi (service_role) tüm tablolara erişir. Yeni Supabase projelerinde bu yetki
+-- kendiliğinden verilmediği için açıkça tanımlanır.
+grant usage on schema public to authenticated, service_role;
+grant all on public.users, public.ads_accounts, public.protection_rules,
+             public.click_logs, public.blocked_ips, public.wpf_settings to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 grant select on public.users, public.protection_rules, public.blocked_ips to authenticated;
 grant update on public.protection_rules to authenticated;
 
