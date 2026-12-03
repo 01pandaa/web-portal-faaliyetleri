@@ -231,11 +231,10 @@ export async function unblockIp(env, account, o, finalStatus = 'removed') {
 
 /**
  * Cron: bekleyen / hatalı engelleri yeniden dener, süresi dolanları kaldırır.
- * Ücretsiz Workers planındaki alt istek limitine (50) takılmamak için çalıştırma
- * başına sınırlı sayıda hesap işlenir; kalanlar bir sonraki dakikada ele alınır.
+ * Çalıştırma başına sınırlı sayıda hesap işlenir; kalanlar bir sonraki dakikada ele alınır.
  */
 export async function processQueue(env) {
-  const maxAccounts = Number(env.MAX_ACCOUNTS_PER_RUN || 2);
+  const maxAccounts = Number(env.MAX_ACCOUNTS_PER_RUN || 10);
   const summary = { accounts: 0, pushed: 0, expired: 0 };
 
   // 1) Süresi dolan engeller

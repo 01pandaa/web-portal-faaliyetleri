@@ -8,7 +8,7 @@
 --  Erişim modeli
 --   * Tarayıcı (panel)  : Supabase Auth ile giriş yapar, yalnızca OKUR (RLS).
 --                          Tek istisna: ajans admini protection_rules günceller.
---   * Cloudflare Worker : service_role anahtarıyla yazar (RLS'i aşar).
+--   * Edge Function     : service_role anahtarıyla yazar (RLS'i aşar).
 --   * OAuth token ve şifreli IP sütunları tarayıcıya HİÇ açılmaz
 --     (sütun bazlı yetki ile).
 -- =====================================================================
@@ -55,7 +55,7 @@ create table if not exists public.ads_accounts (
   oauth_email             text,
   oauth_connected_at      timestamptz,
 
-  -- Worker'ın Google Ads'ten çektiği önbellek
+  -- API'nin Google Ads'ten çektiği önbellek
   campaigns               jsonb not null default '[]'::jsonb,  -- [{id, name}]
   avg_cpc                 numeric(12,2) not null default 0,    -- tahmini bütçe hesabı için
   avg_cpc_manual          boolean not null default false,      -- true ise API ile ezilmez
@@ -162,7 +162,7 @@ create index if not exists click_logs_time_idx         on public.click_logs (cre
 --            failed   = API hatası (cron tekrar dener)
 --            removed  = elle kaldırıldı      rotated = 500 limiti için FIFO ile çıkarıldı
 --            expired  = engel süresi doldu
---    campaign_id = '*' : kampanya listesi henüz bilinmiyor, Worker sonra açar
+--    campaign_id = '*' : kampanya listesi henüz bilinmiyor, API sonra açar
 -- ---------------------------------------------------------------------
 create table if not exists public.blocked_ips (
   id                 uuid primary key default gen_random_uuid(),
@@ -193,6 +193,18 @@ create index if not exists blocked_ips_account_idx on public.blocked_ips (accoun
 create index if not exists blocked_ips_fifo_idx    on public.blocked_ips (account_id, campaign_id, last_seen_at)
   where status = 'active';
 create index if not exists blocked_ips_hash_idx    on public.blocked_ips (account_id, ip_hash);
+
+-- ---------------------------------------------------------------------
+-- 6) wpf_settings — sunucu içi ayarlar (tarayıcıya tamamen kapalı)
+--    cron_key: zamanlanmış işin API'yi çağırırken kullandığı anahtar
+-- ---------------------------------------------------------------------
+create table if not exists public.wpf_settings (
+  key   text primary key,
+  value text not null
+);
+insert into public.wpf_settings (key, value)
+values ('cron_key', encode(gen_random_bytes(24), 'hex'))
+on conflict (key) do nothing;
 
 -- =====================================================================
 --  Tetikleyiciler
@@ -239,7 +251,7 @@ language sql stable security definer set search_path = public as $$
     where a.id = p_account and a.user_id = auth.uid() and u.is_active);
 $$;
 
--- Worker: tıklama puanlanmadan önce IP'nin geçmişini tek sorguda getirir
+-- API: tıklama puanlanmadan önce IP'nin geçmişini tek sorguda getirir
 create or replace function public.wpf_click_context(
   p_account uuid, p_ip_hash text, p_gclid text,
   p_window_minutes int, p_bounce_seconds int
@@ -298,7 +310,7 @@ language sql stable security invoker set search_path = public as $$
   );
 $$;
 
--- Worker cron: saklama süresi dolan logları siler (KVKK)
+-- Zamanlanmış iş: saklama süresi dolan logları siler (KVKK)
 create or replace function public.wpf_purge_old_logs() returns bigint
 language plpgsql security definer set search_path = public as $$
 declare n bigint;
@@ -324,10 +336,11 @@ alter table public.ads_accounts     enable row level security;
 alter table public.protection_rules enable row level security;
 alter table public.click_logs       enable row level security;
 alter table public.blocked_ips      enable row level security;
+alter table public.wpf_settings     enable row level security;  -- kural yok: yalnızca service_role okur
 
 -- Supabase varsayılan olarak anon/authenticated rollerine geniş yetki verir; kapat.
 revoke all on public.users, public.ads_accounts, public.protection_rules,
-              public.click_logs, public.blocked_ips
+              public.click_logs, public.blocked_ips, public.wpf_settings
   from anon, authenticated;
 
 grant select on public.users, public.protection_rules, public.blocked_ips to authenticated;

@@ -30,20 +30,24 @@
   <section class="login-side">
     <form class="login-card" id="login" novalidate>
       <h2>Panele giriş</h2>
-      <p>Müşteri ve ajans yöneticisi hesapları aynı ekrandan giriş yapar.</p>
+      <p id="lead">E-postanızı yazın; size tek kullanımlık bir giriş bağlantısı gönderelim.</p>
       <div class="notice warn" id="demo-note" hidden>
-        <div><b>Demo modu.</b> Sunucu bağlantısı henüz ayarlanmadı. Herhangi bir e-posta ve şifreyle örnek verili paneli açabilirsiniz.</div>
+        <div><b>Demo modu.</b> Sunucu bağlantısı henüz ayarlanmadı. “Şifreyle giriş yap” düğmesiyle örnek verili paneli açabilirsiniz.</div>
+      </div>
+      <div class="notice" id="sent" role="status" hidden>
+        <div><b>Bağlantı gönderildi.</b> <span id="sent-to"></span> adresine gelen e-postadaki bağlantıya tıklayın. Gelmediyse spam klasörüne bakın.</div>
       </div>
       <label class="field"><span>E-posta</span>
         <input class="input" type="email" id="email" autocomplete="username" required placeholder="ad@firma.com">
       </label>
-      <label class="field"><span>Şifre</span>
-        <input class="input" type="password" id="password" autocomplete="current-password" required placeholder="••••••••">
+      <label class="field" id="pw-field" hidden><span>Şifre</span>
+        <input class="input" type="password" id="password" autocomplete="current-password" placeholder="••••••••">
       </label>
-      <button class="btn btn-primary btn-block" type="submit" id="submit">Giriş yap</button>
+      <button class="btn btn-primary btn-block" type="submit" id="submit">Giriş bağlantısı gönder</button>
+      <button class="btn btn-ghost btn-block" type="button" id="toggle" style="margin-top:8px">Şifreyle giriş yap</button>
       <p class="form-error" id="error" role="alert" hidden></p>
       <div class="login-foot">
-        <span>Şifrenizi mi unuttunuz? <a href="https://wa.me/905451944026" target="_blank" rel="noopener">Ajansa yazın</a></span>
+        <span>Giriş yapamıyor musunuz? <a href="https://wa.me/905451944026" target="_blank" rel="noopener">Ajansa yazın</a></span>
         <a href="/bot-tiklama-onleme/">Sistem hakkında</a>
       </div>
     </form>
@@ -56,25 +60,43 @@
 <script>
 (function () {
   'use strict';
-  var form = document.getElementById('login'), error = document.getElementById('error'), submit = document.getElementById('submit');
-  if (WPF.DEMO) {
-    document.getElementById('demo-note').hidden = false;
-    document.getElementById('email').value = 'ajans@webportalfaaliyetleri.com';
-    document.getElementById('password').value = 'demo-sifre';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('login'), error = $('error'), submit = $('submit'), toggle = $('toggle');
+  var mode = 'link'; // 'link' = e-postaya bağlantı, 'password' = şifreyle
+
+  function setMode(m) {
+    mode = m;
+    $('pw-field').hidden = m !== 'password';
+    submit.textContent = m === 'password' ? 'Giriş yap' : 'Giriş bağlantısı gönder';
+    toggle.textContent = m === 'password' ? 'Şifresiz giriş (e-postama bağlantı gönder)' : 'Şifreyle giriş yap';
+    $('lead').textContent = m === 'password' ? 'E-postanız ve şifrenizle giriş yapın.' : 'E-postanızı yazın; size tek kullanımlık bir giriş bağlantısı gönderelim.';
+    error.hidden = true;
   }
-  // Zaten oturum açıksa doğrudan panele
+  function fail(msg) { error.textContent = msg; error.hidden = false; }
+  toggle.addEventListener('click', function () { setMode(mode === 'link' ? 'password' : 'link'); });
+
+  if (WPF.DEMO) {
+    $('demo-note').hidden = false;
+    $('email').value = 'ajans@webportalfaaliyetleri.com';
+    setMode('password');
+    $('password').value = 'demo-sifre';
+  }
+  // Zaten oturum açıksa (ya da e-postadaki bağlantıdan gelindiyse) doğrudan panele
   WPF.session().then(function (p) { if (p) location.replace('panel.html'); }).catch(function () {});
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var email = document.getElementById('email').value.trim(), password = document.getElementById('password').value;
-    error.hidden = true;
-    if (!email || !password) { error.textContent = 'E-posta ve şifrenizi girin.'; error.hidden = false; return; }
-    submit.disabled = true; submit.textContent = 'Giriş yapılıyor…';
-    WPF.signIn(email, password).then(function () { location.href = 'panel.html'; }).catch(function (err) {
-      error.textContent = err.message || 'Giriş yapılamadı.'; error.hidden = false;
-      submit.disabled = false; submit.textContent = 'Giriş yap';
-    });
+    var email = $('email').value.trim(), password = $('password').value;
+    error.hidden = true; $('sent').hidden = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Geçerli bir e-posta adresi girin.');
+    if (mode === 'password' && !password) return fail('Şifrenizi girin.');
+    var label = submit.textContent;
+    submit.disabled = true; submit.textContent = 'Lütfen bekleyin…';
+    var job = mode === 'password'
+      ? WPF.signIn(email, password).then(function () { location.href = 'panel.html'; })
+      : WPF.sendLink(email).then(function () { $('sent-to').textContent = email; $('sent').hidden = false; });
+    job.catch(function (err) { fail(err.message || 'Giriş yapılamadı.'); })
+       .then(function () { submit.disabled = false; submit.textContent = label; });
   });
 })();
 </script>

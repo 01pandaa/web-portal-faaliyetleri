@@ -140,7 +140,7 @@
     createCustomer: function (b) {
       var s = load();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email || '')) return fail('Geçerli bir e-posta girin');
-      if ((b.password || '').length < 8) return fail('Şifre en az 8 karakter olmalı');
+      if (b.password && b.password.length < 8) return fail('Şifre en az 8 karakter olmalı');
       if (s.users.some(function (u) { return u.email === b.email; })) return fail('Bu e-posta zaten kayıtlı');
       try {
         var u = { id: 'u-' + (s.seq++), email: b.email, full_name: b.full_name, company: b.company, role: 'client' };

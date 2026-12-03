@@ -348,7 +348,7 @@
     else if (ownerMode === 'existing') job = W.store.createAccount(Object.assign({ user_id: f.user_id.value }, acc));
     else {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) return fail('Müşterinin giriş e-postasını girin.');
-      if (f.password.value.length < 8) return fail('Geçici şifre en az 8 karakter olmalı.');
+      if (f.password.value && f.password.value.length < 8) return fail('Şifre en az 8 karakter olmalı (ya da boş bırakın).');
       job = W.store.createCustomer({ email: f.email.value.trim(), password: f.password.value, full_name: f.full_name.value.trim(), company: f.company.value.trim(), account: acc });
     }
     var btn = $('am-submit'); btn.disabled = true;

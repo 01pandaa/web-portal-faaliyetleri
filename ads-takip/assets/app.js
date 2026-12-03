@@ -1,11 +1,11 @@
 /* Ads Takip Paneli — ortak katman: oturum, veri erişimi, biçimlendirme, üst çubuk.
-   Canlı modda Supabase (okuma, RLS ile) + Cloudflare Worker (işlemler) kullanılır.
+   Canlı modda Supabase kullanılır: okuma RLS ile doğrudan, işlemler "ads-takip" Edge Function üzerinden.
    config.js boşsa demo.js devreye girer. */
 (function () {
   'use strict';
   var cfg = window.WPF_CONFIG || {};
-  var DEMO = !(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && cfg.API_BASE);
-  var API = String(cfg.API_BASE || '').replace(/\/+$/, '');
+  var DEMO = !(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  var API = String(cfg.API_BASE || (DEMO ? '' : String(cfg.SUPABASE_URL).replace(/\/+$/, '') + '/functions/v1/ads-takip')).replace(/\/+$/, '');
   var sb = null, profile = null;
 
   // ------------------------------------------------------------ yardımcılar
@@ -160,6 +160,21 @@
         return loadProfile(r.data.user.id);
       });
   }
+  /** Şifresiz giriş: e-postaya tek kullanımlık giriş bağlantısı gönderir */
+  function sendLink(email) {
+    if (DEMO) return Promise.reject(new Error('Demo modunda e-posta gönderilmez; şifreyle giriş düğmesini kullanın.'));
+    return client().then(function () {
+      return sb.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'panel.html' }
+      });
+    }).then(function (r) {
+      if (!r.error) return;
+      if (/signups? not allowed|not found|otp_disabled/i.test(r.error.message + ' ' + (r.error.code || ''))) throw new Error('Bu e-posta ile kayıtlı bir panel hesabı bulunamadı.');
+      if (/rate|seconds|too many/i.test(r.error.message)) throw new Error('Çok sık denediniz; birkaç dakika sonra yeniden deneyin.');
+      throw new Error(r.error.message);
+    });
+  }
   function loadProfile(id) {
     return q(sb.from('users').select('id,email,full_name,company,role,is_active').eq('id', id).maybeSingle()).then(function (p) {
       if (!p || !p.is_active) return sb.auth.signOut().then(function () { throw new Error('Bu hesap için panel yetkisi tanımlı değil. Ajansınızla iletişime geçin.'); });
@@ -220,6 +235,6 @@
     get store() { return DEMO ? window.WPF_DEMO : live; },
     esc: esc, num: num, money: money, dateTime: dateTime, ago: ago, reason: reason,
     toast: toast, copy: copy, busy: busy,
-    signIn: signIn, signOut: signOut, session: session, boot: boot
+    signIn: signIn, sendLink: sendLink, signOut: signOut, apiBase: API, session: session, boot: boot
   };
 })();
