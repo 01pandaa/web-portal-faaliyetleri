@@ -1,10 +1,10 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **171**
+HTML sayfası: **174**
 
 ## Özet
 - JSON-LD parse hatası: **0**
-- Eksik/şüpheli temel metadata sayfası: **1**
+- Eksik/şüpheli temel metadata sayfası: **4**
 - Canonical kullanılan sayfa: **170**
 - Kasıtlı yönlendirme sayfası: **1**
 
@@ -15,6 +15,9 @@ HTML sayfası: **171**
 | Sayfa | Title | Desc karakter | Canonical | H1 | IMG | Alt eksik | Noindex |
 |---|---|---:|---|---:|---:|---:|---|
 | `404.html` | Sayfa Bulunamadı | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
+| `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
+| `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
+| `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
 
 ## Duplicate canonical kontrolü
 - Duplicate canonical bulunamadı
@@ -29,6 +32,9 @@ HTML sayfası: **171**
 | `adana-google-ads/index.html` | Adana Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 191 | https://www.webportalfaaliyetleri.com/adana-google-ads/ | 1 | 1 | 0 | False | False |
 | `adana-seo-ajansi/index.html` | Adana SEO Ajansı 2026 | Yerel SEO ve Google Görünürlüğü | Web Portal Faaliyetleri | 176 | https://www.webportalfaaliyetleri.com/adana-seo-ajansi/ | 1 | 2 | 0 | False | False |
 | `adiyaman-google-ads/index.html` | Adıyaman Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 145 | https://www.webportalfaaliyetleri.com/adiyaman-google-ads/ | 1 | 1 | 0 | False | False |
+| `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True | False |
+| `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
+| `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
 | `afyonkarahisar-google-ads/index.html` | Afyonkarahisar Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/afyonkarahisar-google-ads/ | 1 | 1 | 0 | False | False |
 | `agri-google-ads/index.html` | Ağrı Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 149 | https://www.webportalfaaliyetleri.com/agri-google-ads/ | 1 | 1 | 0 | False | False |
 | `aksaray-google-ads/index.html` | Aksaray Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 143 | https://www.webportalfaaliyetleri.com/aksaray-google-ads/ | 1 | 1 | 0 | False | False |
