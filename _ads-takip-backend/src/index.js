@@ -24,6 +24,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const module = {
   async fetch(request, rawEnv, ctx) {
     const env = resolveEnv(rawEnv);
+    await loadSecrets(env);
     const url = new URL(request.url);
     // Supabase'de yol /ads-takip/api/... biçiminde gelir; /api/ öncesini at
     const at = url.pathname.indexOf('/api/');
@@ -47,6 +48,7 @@ const module = {
   /** Dakikalık iş: engelleme kuyruğu; saat başı kampanya eşitleme */
   async scheduled(event, rawEnv) {
     const env = resolveEnv(rawEnv);
+    await loadSecrets(env);
     const t = new Date(event.scheduledTime);
     const out = { queue: null, synced: false };
     try { out.queue = await processQueue(env); } catch (e) { console.error('queue', e.message); out.error = e.message; }
@@ -61,16 +63,41 @@ const module = {
 function resolveEnv(e) {
   if (e.__resolved) return e;
   const base = String(e.SUPABASE_URL || '').replace(/\/+$/, '');
+  // Yeni anahtar sistemi: SUPABASE_SECRET_KEYS = {"default":"sb_secret_..."}; yoksa eski service_role
+  let secretKey = e.SUPABASE_SECRET_KEY || '';
+  try {
+    const keys = JSON.parse(e.SUPABASE_SECRET_KEYS || '{}');
+    secretKey = keys.default || Object.values(keys)[0] || secretKey;
+  } catch { /* yoksay */ }
   return {
     ...e,
     __resolved: true,
     SUPABASE_URL: base,
-    // Ayrı bir gizli anahtar verilmediyse şifreleme anahtarı service_role anahtarından türetilir
-    APP_SECRET: e.APP_SECRET || e.SUPABASE_SERVICE_ROLE_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: secretKey || e.SUPABASE_SERVICE_ROLE_KEY,
     API_BASE_URL: e.API_BASE_URL || `${base}/functions/v1/ads-takip`,
     PANEL_URL: e.PANEL_URL || 'https://www.webportalfaaliyetleri.com/ads-takip',
     PANEL_ORIGINS: e.PANEL_ORIGINS || 'https://www.webportalfaaliyetleri.com,https://webportalfaaliyetleri.com',
   };
+}
+
+const stored = { appSecret: null, cronKey: null, ok: false };
+/**
+ * Şifreleme ve cron anahtarlarını veritabanından (wpf_settings) okur; izolat başına bir kez.
+ * Anahtarlar API anahtarlarından bağımsızdır: Supabase anahtarları yenilense de bozulmaz.
+ */
+async function loadSecrets(env) {
+  if (!stored.ok) {
+    try {
+      const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key)', select: 'key,value' });
+      for (const r of rows || []) {
+        if (r.key === 'app_secret') stored.appSecret = r.value;
+        if (r.key === 'cron_key') stored.cronKey = r.value;
+      }
+      stored.ok = !!stored.appSecret;
+    } catch (e) { console.error('ayarlar okunamadı', e.message); }
+  }
+  env.APP_SECRET = env.APP_SECRET || stored.appSecret;
+  env.__db = stored.ok;
 }
 
 /** İstemcinin IP adresi ve hangi başlıktan okunduğu */
@@ -109,10 +136,8 @@ async function netInfo(request, env, ip) {
   return info;
 }
 
-let cronKey = null;
 async function cron(request, env) {
-  if (!cronKey) cronKey = (await db.one(env, 'wpf_settings', { key: 'eq.cron_key', select: 'value' }))?.value || null;
-  if (!cronKey || request.headers.get('x-cron-key') !== cronKey) throw new HttpError(401, 'Yetkisiz');
+  if (!stored.cronKey || request.headers.get('x-cron-key') !== stored.cronKey) throw new HttpError(401, 'Yetkisiz');
   return json(await module.scheduled({ scheduledTime: Date.now() }, env));
 }
 
@@ -126,7 +151,8 @@ async function route(request, env, ctx, url, path) {
       ok: true,
       google_ads_api: env.GOOGLE_ADS_API_VERSION || 'v26',
       config: {
-        supabase: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY && env.SUPABASE_ANON_KEY),
+        supabase_keys: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+        database: !!env.__db,
         google_oauth: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
         google_developer_token: !!env.GOOGLE_ADS_DEVELOPER_TOKEN,
         ip_lookup: !!env.IPINFO_TOKEN,
@@ -135,6 +161,7 @@ async function route(request, env, ctx, url, path) {
     });
   }
   if (path === '/api/whoami') return json(clientIp(request));
+  if (!env.APP_SECRET) throw new HttpError(503, 'Veritabanı kurulumu tamamlanmamış (kurulum.sql çalıştırılmalı)');
   if (path === '/api/cron' && m === 'POST') return cron(request, env);
   if (path === '/api/track' && m === 'POST') return track(request, env, ctx);
   if (path === '/api/oauth/callback' && m === 'GET') return oauthCallback(url, env);

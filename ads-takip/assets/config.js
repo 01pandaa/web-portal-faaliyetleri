@@ -8,8 +8,8 @@
  *                        secret / service_role anahtarını ASLA buraya yazmayın.)
  */
 window.WPF_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://uabeahpwhlujxzrsfgfq.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_AnN5Vk6zSyBimAfS8v8DvQ_eCw1O6VB',
   // Boş bırakılırsa SUPABASE_URL + '/functions/v1/ads-takip' kullanılır
   API_BASE: '',
   // Müşteri sitelerine verilecek takip dosyasının adresi

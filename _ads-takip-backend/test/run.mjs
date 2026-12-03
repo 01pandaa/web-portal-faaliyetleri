@@ -6,14 +6,14 @@ import { maskIp, exclusionTarget, ipInList, encrypt, decrypt } from '../src/util
 import { parseUA, botSignals, isDatacenter, evaluate } from '../src/risk.js';
 
 const env = {
-  SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service', SUPABASE_ANON_KEY: 'anon',
-  APP_SECRET: 'test-secret-test-secret-test-secret', API_BASE_URL: 'https://api.test', IPINFO_TOKEN: 'tok',
+  SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEYS: '{"default":"service"}',
+  API_BASE_URL: 'https://api.test', IPINFO_TOKEN: 'tok',
   PANEL_URL: 'https://panel.test/ads-takip', PANEL_ORIGINS: 'https://panel.test',
   GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'cs', GOOGLE_ADS_DEVELOPER_TOKEN: 'dev', MAX_ACCOUNTS_PER_RUN: '5',
 };
 
 // ---------------------------------------------------------------- sahte Supabase
-const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'cron_key', value: 'cronkey' }] };
+const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
 let seq = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`;
 const RULE_DEFAULTS = {
@@ -297,7 +297,7 @@ await test('OAuth bağlantısı: token şifreli saklanır, kampanyalar ve TBM ç
   assert.equal(a.campaigns.length, 2);
   assert.equal(a.avg_cpc, 12.5);
   assert.ok(a.oauth_refresh_token_enc && a.oauth_refresh_token_enc !== 'rt');
-  assert.equal(await decrypt(env.APP_SECRET, a.oauth_refresh_token_enc), 'rt');
+  assert.equal(await decrypt('test-secret-test-secret-test-secret', a.oauth_refresh_token_enc), 'rt');
 });
 await test('cron bekleyen engeli Google Ads\'e yazar', async () => {
   await runCron();
@@ -401,7 +401,7 @@ await test('cron anahtarsız çağrılamaz; health ve whoami çalışır', async
   assert.equal(bad.status, 401);
   const h = await (await worker.fetch(new Request('https://api.test/functions/v1/ads-takip/api/health'), env, ctx)).json();
   assert.equal(h.oauth_redirect_uri, 'https://api.test/api/oauth/callback');
-  assert.deepEqual(h.config, { supabase: true, google_oauth: true, google_developer_token: true, ip_lookup: true });
+  assert.deepEqual(h.config, { supabase_keys: true, database: true, google_oauth: true, google_developer_token: true, ip_lookup: true });
   const w = await (await worker.fetch(new Request('https://api.test/api/whoami', { headers: { 'x-forwarded-for': '85.1.2.3, 10.0.0.1' } }), env, ctx)).json();
   assert.deepEqual(w, { ip: '85.1.2.3', source: 'x-forwarded-for' });
 });

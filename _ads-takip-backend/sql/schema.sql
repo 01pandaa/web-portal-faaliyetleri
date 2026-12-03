@@ -197,13 +197,15 @@ create index if not exists blocked_ips_hash_idx    on public.blocked_ips (accoun
 -- ---------------------------------------------------------------------
 -- 6) wpf_settings — sunucu içi ayarlar (tarayıcıya tamamen kapalı)
 --    cron_key: zamanlanmış işin API'yi çağırırken kullandığı anahtar
+--    app_secret: OAuth belirteçlerini ve maskeli IP'leri şifreleyen anahtar
 -- ---------------------------------------------------------------------
 create table if not exists public.wpf_settings (
   key   text primary key,
   value text not null
 );
 insert into public.wpf_settings (key, value)
-values ('cron_key', encode(gen_random_bytes(24), 'hex'))
+values ('cron_key',   encode(gen_random_bytes(24), 'hex')),
+       ('app_secret', encode(gen_random_bytes(32), 'hex'))
 on conflict (key) do nothing;
 
 -- =====================================================================
