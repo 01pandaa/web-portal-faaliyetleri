@@ -29,6 +29,7 @@ jobs:
               shutil.copyfile(src,dst)
           for path in Path('.').rglob('*.html'):
               if '.git' in path.parts: continue
+              if path.parts[0] in ('ads-takip', '_ads-takip-backend'): continue  # panel sayfalarına site takip kodu eklenmez
               s=path.read_text(encoding='utf-8'); changed=False
               tracker_re=re.compile(r'<script\b(?=[^>]*bot-tiklama-engelleme/tracker/tracker\.js)[^>]*></script>', re.I)
               if tracker_re.search(s):

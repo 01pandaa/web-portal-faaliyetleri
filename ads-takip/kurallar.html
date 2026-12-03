@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="assets/panel.css">
+</head>
+<body hidden>
+<header class="app-header" id="app-header"></header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Reklam güvenliği / Kurallar</div>
+      <h1>Otomatik engelleme <em>kuralları</em></h1>
+      <p>Hangi tıklamanın şüpheli sayılacağını ve ne zaman engelleneceğini hesap bazında belirleyin.</p>
+    </div>
+    <div class="toolbar">
+      <label class="field" style="min-width:260px"><span>Müşteri hesabı</span><select class="input" id="account"></select></label>
+    </div>
+  </div>
+
+  <div class="card empty" id="no-account" hidden><b>Henüz hesap yok</b>Kural tanımlamak için önce <a href="panel.html" style="color:var(--brand);font-weight:700">Kontrol Paneli</a>'nden bir müşteri hesabı ekleyin.</div>
+
+  <form id="rules-form" novalidate hidden>
+    <div class="notice" id="readonly-note" hidden><div><b>Salt okunur.</b> Kurallar ajansınız tarafından yönetilir; değişiklik için ajansınıza yazabilirsiniz.</div></div>
+
+    <!-- 1. Eşik değerleri -->
+    <section class="card section" style="margin-top:0" aria-labelledby="h-rules">
+      <div class="section-head">
+        <div><h2 id="h-rules">Eşik değer ayarları</h2><p>Her kural “Kapalı”, “Şüpheli işaretle” (40 puan) veya “Engelle” (100 puan) olarak ayarlanır. Puanlar toplanır.</p></div>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:700;color:var(--heading)">
+          <span>Otomatik engelleme</span>
+          <span class="switch"><input type="checkbox" name="auto_block_enabled"><i></i></span>
+        </label>
+      </div>
+      <div class="section-body">
+        <div class="rules">
+          <div class="rule" data-rule="freq">
+            <div class="rule-no">01</div>
+            <div>
+              <h3>Tekrarlı tıklama</h3>
+              <div class="rule-sentence">Aynı IP'den
+                <input class="input input-num" type="number" name="freq_window_minutes" min="1" max="1440" aria-label="Dakika"> dakika içinde
+                <input class="input input-num" type="number" name="freq_max_clicks" min="1" max="100" aria-label="Tıklama sayısı">'den fazla tıklama gelirse</div>
+              <p>Yalnızca farklı reklam tıklamaları sayılır; aynı tıklamanın sayfa yenilemesi sayıya katılmaz.</p>
+            </div>
+            <label class="field rule-action"><span>Yapılacak işlem</span><select class="input" name="freq_action"></select></label>
+          </div>
+
+          <div class="rule" data-rule="vpn">
+            <div class="rule-no">02</div>
+            <div>
+              <h3>VPN / proxy / veri merkezi</h3>
+              <div class="rule-sentence">Tıklama bir VPN, proxy veya sunucu ağından geliyorsa</div>
+              <p>IP'nin ait olduğu ağ (ASN) bilinen barındırma ve VPN sağlayıcılarıyla karşılaştırılır. Kurumsal VPN kullanan gerçek müşteriler de bu kurala takılabilir; bu yüzden varsayılan “şüpheli işaretle”dir.</p>
+            </div>
+            <label class="field rule-action"><span>Yapılacak işlem</span><select class="input" name="vpn_action"></select></label>
+          </div>
+
+          <div class="rule" data-rule="bot">
+            <div class="rule-no">03</div>
+            <div>
+              <h3>Bot User-Agent ve otomasyon</h3>
+              <div class="rule-sentence">Tarayıcı kimliği bot / otomasyon aracı gösteriyorsa</div>
+              <p>Headless Chrome, Selenium, Puppeteer, betik istemcileri (curl, python-requests…) ve eksik tarayıcı sinyalleri. Doğrulanmış arama motoru botları zaten kayda alınmaz.</p>
+            </div>
+            <label class="field rule-action"><span>Yapılacak işlem</span><select class="input" name="bot_action"></select></label>
+          </div>
+
+          <div class="rule" data-rule="bounce">
+            <div class="rule-no">04</div>
+            <div>
+              <h3>Hemen çıkma tekrarı</h3>
+              <div class="rule-sentence">Aynı IP 24 saat içinde
+                <input class="input input-num" type="number" name="bounce_repeat_count" min="1" max="50" aria-label="Tekrar sayısı"> kez, sayfada
+                <input class="input input-num" type="number" name="bounce_max_seconds" min="0" max="30" aria-label="Saniye"> saniye veya daha az kalıp hiç etkileşim yapmadan çıkarsa</div>
+              <p>Kalma süresi ziyaretçi sayfadan ayrılırken ölçülür (0–2 sn tipik bot davranışıdır).</p>
+            </div>
+            <label class="field rule-action"><span>Yapılacak işlem</span><select class="input" name="bounce_action"></select></label>
+          </div>
+        </div>
+
+        <div class="setting-row" style="margin-top:8px">
+          <div><b>Engelleme eşiği (risk puanı)</b><small>Toplam puan bu değere ulaştığında IP engellenir. 40 ve üzeri “şüpheli” sayılır. Varsayılan 70'te tek bir “Engelle” kuralı ya da iki “Şüpheli işaretle” kuralı birlikte engeller.</small></div>
+          <input class="input input-num" type="number" name="block_threshold" min="40" max="100" step="5" aria-label="Engelleme eşiği">
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Engelleme davranışı -->
+    <section class="card section" aria-labelledby="h-block">
+      <div class="section-head"><div><h2 id="h-block">Google Ads engelleme davranışı</h2><p>Eşiği aşan IP'ler Google Ads API ile kampanyanın “Hariç tutulan IP adresleri” listesine eklenir.</p></div></div>
+      <div class="section-body">
+        <div class="settings-grid">
+          <div>
+            <div class="setting-row">
+              <div><b>Engelleme kapsamı</b><small>IP yalnızca tıkladığı kampanyada mı, hesaptaki tüm etkin kampanyalarda mı hariç tutulsun? Kampanya bilinmiyorsa her durumda tümüne uygulanır.</small></div>
+              <select class="input input-inline" name="block_scope" style="width:215px"><option value="campaign">Tıklanan kampanya</option><option value="account">Tüm kampanyalar</option></select>
+            </div>
+            <div class="setting-row">
+              <div><b>Engel süresi</b><small>Süre dolunca IP Google Ads'ten otomatik çıkarılır. Dinamik IP kullanan internet sağlayıcılarında adresler el değiştirdiği için süreli engel önerilir.</small></div>
+              <select class="input input-inline" name="block_duration_days" style="width:215px"><option value="0">Süresiz</option><option value="7">7 gün</option><option value="30">30 gün</option><option value="90">90 gün</option><option value="180">180 gün</option></select>
+            </div>
+            <div class="setting-row">
+              <div><b>IPv6'da /64 bloğunu engelle</b><small>IPv6 adresleri cihazda sık sık değişir; tek adres yerine abonenin ağ bloğu hariç tutulur.</small></div>
+              <span class="switch"><input type="checkbox" name="ipv6_block_prefix64" aria-label="IPv6 /64 bloğu"><i></i></span>
+            </div>
+          </div>
+          <div>
+            <div class="setting-row">
+              <div><b>Kampanya başına en çok IP</b><small>Google Ads kampanya başına en fazla 500 IP hariç tutmaya izin verir. Sınıra ulaşıldığında panelin eklediği <b style="display:inline;font-size:inherit">en eski ve en uzun süredir görülmeyen</b> adres çıkarılıp yenisi eklenir (FIFO). Google Ads'e elle eklediğiniz adreslere dokunulmaz.</small></div>
+              <input class="input input-num" type="number" name="max_ips_per_campaign" min="10" max="500" aria-label="Kampanya başına en çok IP">
+            </div>
+            <div style="padding-top:14px">
+              <label class="field"><span>Beyaz liste — asla engellenmeyecek IP'ler</span>
+                <textarea class="input" name="ip_whitelist" rows="4" placeholder="Her satıra bir IP veya CIDR&#10;85.105.12.34&#10;212.156.0.0/24"></textarea>
+                <small>Müşterinin ofis ve mağaza IP'lerini, kendi ajans IP'nizi buraya ekleyin.</small></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. KVKK -->
+    <section class="card section" aria-labelledby="h-kvkk">
+      <div class="section-head"><div><h2 id="h-kvkk">KVKK ve gizlilik</h2><p>IP adresi kişisel veridir. Aşağıdaki ayarlar veri minimizasyonu ve saklama süresi yükümlülüklerini karşılamanıza yardımcı olur.</p></div></div>
+      <div class="section-body">
+        <div class="settings-grid">
+          <div>
+            <div class="setting-row">
+              <div><b>IP maskeleme</b><small>Tıklama kayıtlarında IP'nin son bölümü gizlenir (85.105.12.xxx). Tam adres şifreli tutulur ve yalnızca engelleme anında Google Ads'e gönderilir. Engellenen adresler, Google Ads'te de açık göründüğü için engel listesinde tam yazılır.</small></div>
+              <span class="switch"><input type="checkbox" name="ip_masking" aria-label="IP maskeleme"><i></i></span>
+            </div>
+            <div class="setting-row">
+              <div><b>Reklamsız ziyaretleri de kaydet</b><small>Kapalıyken yalnızca reklam tıklamaları (gclid taşıyan ziyaretler) kaydedilir. Açmak için müşteri sitesindeki kodda <code>data-all="1"</code> de bulunmalıdır.</small></div>
+              <span class="switch"><input type="checkbox" name="log_non_ad_visits" aria-label="Reklamsız ziyaretleri kaydet"><i></i></span>
+            </div>
+          </div>
+          <div>
+            <div class="setting-row">
+              <div><b>Log saklama süresi</b><small>Bu süreden eski tıklama kayıtları her gece kalıcı olarak silinir.</small></div>
+              <select class="input input-inline" name="log_retention_days" style="width:215px"><option value="30">30 gün</option><option value="60">60 gün</option><option value="90">90 gün</option><option value="180">180 gün</option><option value="365">1 yıl</option><option value="730">2 yıl</option></select>
+            </div>
+            <div class="setting-row">
+              <div><b>Aydınlatma metni</b><small>Müşterinizin sitesindeki gizlilik / KVKK aydınlatma metninde “reklam sahteciliğini önlemek amacıyla IP adresi ve cihaz bilgisinin işlendiği” belirtilmelidir. Hukuki değerlendirme için müşterinizin danışmanına başvurun.</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="save-bar" id="save-bar">
+      <span id="save-state">Değişiklik yok</span>
+      <div style="display:flex;gap:10px"><button class="btn btn-secondary" type="button" id="reset">Geri al</button><button class="btn btn-primary" type="submit" id="save">Kuralları kaydet</button></div>
+    </div>
+  </form>
+
+  <!-- 4. Takip kodu -->
+  <section class="card section" id="takip-kodu" aria-labelledby="h-code" hidden>
+    <div class="section-head">
+      <div><h2 id="h-code">Müşteriye özel takip kodu</h2><p id="code-sub"></p></div>
+      <span id="code-state"></span>
+    </div>
+    <div class="section-body">
+      <div class="two-col">
+        <div>
+          <div class="sub-title">1. Takip scripti</div>
+          <p class="hint">Müşterinin web sitesinde, tüm sayfaların <code>&lt;head&gt;</code> etiketi içine yapıştırın.</p>
+          <div class="code-box"><pre id="snippet"></pre><button class="btn btn-sm" type="button" data-copy="snippet">Kopyala</button></div>
+          <ol class="steps">
+            <li><span>Kod, reklamdan gelen ziyaretlerde <b>gclid</b> ve cihaz sinyallerini toplar. Ziyaretçinin IP adresini sunucu bağlantıdan okur.</span></li>
+            <li><span>Çerez kullanmaz, sayfa hızını etkilemez (<code>async</code> yüklenir, ~2 KB).</span></li>
+            <li><span>WordPress'te “Header &amp; Footer” eklentisi ya da tema üstbilgisi; Google Tag Manager'da “Özel HTML” etiketi ile eklenebilir.</span></li>
+          </ol>
+        </div>
+        <div>
+          <div class="sub-title">2. Google Ads izleme şablonu</div>
+          <p class="hint">Kampanya kimliğinin tıklamayla birlikte gelmesi için hesap düzeyinde tanımlayın.</p>
+          <div class="code-box"><pre id="template">{lpurl}?gclid={gclid}&amp;campaignid={campaignid}</pre><button class="btn btn-sm" type="button" data-copy="template">Kopyala</button></div>
+          <ol class="steps">
+            <li><span>Google Ads &gt; <b>Yönetici</b> &gt; <b>Hesap ayarları</b> &gt; <b>İzleme</b> bölümünü açın.</span></li>
+            <li><span>“<b>İzleme şablonu</b>” alanına yukarıdaki satırı yapıştırıp kaydedin.</span></li>
+            <li><span>“<b>Otomatik etiketleme</b>” seçeneğinin açık olduğundan emin olun.</span></li>
+            <li><span>Nihai URL'lerinizde zaten <code>?</code> varsa şablonda <code>{lpurl}?</code> yerine <code>{lpurl}&amp;</code> kullanın.</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-foot"><span>© Web Portal Faaliyetleri — Ads Takip Paneli</span><span><a href="/gizlilik-politikasi/">Gizlilik</a> · <a href="https://wa.me/905451944026" target="_blank" rel="noopener">WhatsApp destek</a></span></footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/demo.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/kurallar.js"></script>
+</body>
+</html>
