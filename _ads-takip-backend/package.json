@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node test/run.mjs",
-    "dev": "npx wrangler@latest dev",
-    "deploy": "npx wrangler@latest deploy"
+    "build": "python3 build.py"
   }
 }

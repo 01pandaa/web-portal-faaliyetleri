@@ -89,7 +89,7 @@
   }
 
   function renderCode() {
-    var api = W.cfg.API_BASE ? String(W.cfg.API_BASE).replace(/\/+$/, '') : 'https://API-ADRESINIZ';
+    var api = W.apiBase || 'https://API-ADRESINIZ';
     $('snippet').textContent =
       '<!-- Web Portal Faaliyetleri — Ads Takip -->\n' +
       '<script src="' + W.cfg.TRACKER_URL + '"\n' +

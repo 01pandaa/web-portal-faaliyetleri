@@ -1,15 +1,16 @@
-// Web Portal Faaliyetleri — Ads Takip API (Cloudflare Worker)
+// Web Portal Faaliyetleri — Ads Takip API
+// Supabase Edge Function olarak çalışır (bkz. build.py → supabase/functions/ads-takip/index.ts).
 //
 //  Herkese açık : POST /api/track                 (müşteri sitelerindeki tracker.js)
 //                 GET  /api/oauth/callback        (Google OAuth dönüşü)
-//                 GET  /api/health
+//                 GET  /api/health | /api/whoami  (kurulum denetimi)
+//                 POST /api/cron                  (pg_cron; x-cron-key ile korunur)
 //  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
 //                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
 //                 PATCH  /api/accounts/:id        (ajans)
 //                 DELETE /api/accounts/:id        (ajans)
 //                 POST   /api/accounts/:id/oauth-url | /test | /disconnect   (ajans)
 //                 POST   /api/block  |  POST /api/unblock   (ajans + hesabın sahibi müşteri)
-//  Zamanlanmış  : her dakika kuyruk, saat başı kampanya eşitleme, günde bir log temizliği
 
 import { db } from './db.js';
 import { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } from './util.js';
@@ -20,10 +21,14 @@ import { loadAccount, syncAccount, blockIp, unblockIp, processQueue } from './bl
 const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default {
-  async fetch(request, env, ctx) {
+const module = {
+  async fetch(request, rawEnv, ctx) {
+    const env = resolveEnv(rawEnv);
+    await loadSecrets(env);
     const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, '');
+    // Supabase'de yol /ads-takip/api/... biçiminde gelir; /api/ öncesini at
+    const at = url.pathname.indexOf('/api/');
+    const path = (at >= 0 ? url.pathname.slice(at) : url.pathname).replace(/\/+$/, '');
     const isTrack = path === '/api/track';
     const cors = isTrack ? trackCors() : panelCors(request, env);
 
@@ -40,23 +45,124 @@ export default {
     }
   },
 
-  async scheduled(event, env, ctx) {
+  /** Dakikalık iş: engelleme kuyruğu; saat başı kampanya eşitleme */
+  async scheduled(event, rawEnv) {
+    const env = resolveEnv(rawEnv);
+    await loadSecrets(env);
     const t = new Date(event.scheduledTime);
-    ctx.waitUntil((async () => {
-      try { await processQueue(env); } catch (e) { console.error('queue', e.message); }
-      if (t.getUTCMinutes() === 0) await refreshAccounts(env).catch((e) => console.error('sync', e.message));
-      if (t.getUTCHours() === 0 && t.getUTCMinutes() === 30) {
-        await db.rpc(env, 'wpf_purge_old_logs').catch((e) => console.error('purge', e.message));
-      }
-    })());
+    const out = { queue: null, synced: false };
+    try { out.queue = await processQueue(env); } catch (e) { console.error('queue', e.message); out.error = e.message; }
+    if (t.getUTCMinutes() === 0) {
+      await refreshAccounts(env).then(() => { out.synced = true; }).catch((e) => console.error('sync', e.message));
+    }
+    return out;
   },
 };
+
+/** Ortam değişkenlerine varsayılanları ekler (Supabase SUPABASE_* değerlerini kendisi verir) */
+function resolveEnv(e) {
+  if (e.__resolved) return e;
+  const base = String(e.SUPABASE_URL || '').replace(/\/+$/, '');
+  // Yeni anahtar sistemi: SUPABASE_SECRET_KEYS = {"default":"sb_secret_..."}; yoksa eski service_role
+  let secretKey = e.SUPABASE_SECRET_KEY || '';
+  try {
+    const keys = JSON.parse(e.SUPABASE_SECRET_KEYS || '{}');
+    secretKey = keys.default || Object.values(keys)[0] || secretKey;
+  } catch { /* yoksay */ }
+  return {
+    ...e,
+    __resolved: true,
+    SUPABASE_URL: base,
+    SUPABASE_SERVICE_ROLE_KEY: secretKey || e.SUPABASE_SERVICE_ROLE_KEY,
+    API_BASE_URL: e.API_BASE_URL || `${base}/functions/v1/ads-takip`,
+    PANEL_URL: e.PANEL_URL || 'https://www.webportalfaaliyetleri.com/ads-takip',
+    PANEL_ORIGINS: e.PANEL_ORIGINS || 'https://www.webportalfaaliyetleri.com,https://webportalfaaliyetleri.com',
+  };
+}
+
+const stored = { appSecret: null, cronKey: null, ok: false };
+/**
+ * Şifreleme ve cron anahtarlarını veritabanından (wpf_settings) okur; izolat başına bir kez.
+ * Anahtarlar API anahtarlarından bağımsızdır: Supabase anahtarları yenilense de bozulmaz.
+ */
+async function loadSecrets(env) {
+  if (!stored.ok) {
+    try {
+      const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key)', select: 'key,value' });
+      for (const r of rows || []) {
+        if (r.key === 'app_secret') stored.appSecret = r.value;
+        if (r.key === 'cron_key') stored.cronKey = r.value;
+      }
+      stored.ok = !!stored.appSecret;
+    } catch (e) { console.error('ayarlar okunamadı', e.message); }
+  }
+  env.APP_SECRET = env.APP_SECRET || stored.appSecret;
+  env.__db = stored.ok;
+}
+
+/** İstemcinin IP adresi ve hangi başlıktan okunduğu */
+function clientIp(request) {
+  const h = request.headers;
+  const xff = (h.get('x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean);
+  for (const [name, value] of [['cf-connecting-ip', h.get('cf-connecting-ip')], ['x-real-ip', h.get('x-real-ip')], ['x-forwarded-for', xff[0]]]) {
+    if (value && isIP(value.trim())) return { ip: value.trim(), source: name };
+  }
+  return { ip: '', source: null };
+}
+
+const netCache = new Map(); // ip → { asn, org, country }
+/**
+ * IP'nin ağ bilgisi (VPN / veri merkezi kuralı ve ülke sütunu için).
+ * IPINFO_TOKEN tanımlı değilse boş döner; bu durumda VPN kuralı sinyal üretmez.
+ */
+async function netInfo(request, env, ip) {
+  const cf = request.cf;
+  if (cf && cf.asn) return { asn: Number(cf.asn) || null, org: cf.asOrganization || null, country: cf.country || null };
+  if (!env.IPINFO_TOKEN) return { asn: null, org: null, country: null };
+  if (netCache.has(ip)) return netCache.get(ip);
+  let info = { asn: null, org: null, country: null };
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1500);
+    const res = await fetch(`https://api.ipinfo.io/lite/${encodeURIComponent(ip)}?token=${env.IPINFO_TOKEN}`, { signal: ctl.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const d = await res.json();
+      info = { asn: Number(digits(d.asn)) || null, org: d.as_name || null, country: d.country_code || null };
+    }
+  } catch { /* sorgu başarısızsa tıklama yine kaydedilir */ }
+  netCache.set(ip, info);
+  if (netCache.size > 2000) netCache.delete(netCache.keys().next().value);
+  return info;
+}
+
+async function cron(request, env) {
+  if (!stored.cronKey || request.headers.get('x-cron-key') !== stored.cronKey) throw new HttpError(401, 'Yetkisiz');
+  return json(await module.scheduled({ scheduledTime: Date.now() }, env));
+}
 
 // ------------------------------------------------------------------ yönlendirme
 
 async function route(request, env, ctx, url, path) {
   const m = request.method;
-  if (path === '/api/health') return json({ ok: true, version: env.GOOGLE_ADS_API_VERSION || 'v26' });
+  if (path === '/api/health') {
+    // Kurulum denetimi: hangi ayarların tanımlı olduğunu gösterir (değerleri göstermez)
+    return json({
+      ok: true,
+      google_ads_api: env.GOOGLE_ADS_API_VERSION || 'v26',
+      config: {
+        supabase_keys: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+        database: !!env.__db,
+        google_oauth: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        google_developer_token: !!env.GOOGLE_ADS_DEVELOPER_TOKEN,
+        ip_lookup: !!env.IPINFO_TOKEN,
+      },
+      oauth_redirect_uri: `${env.API_BASE_URL}/api/oauth/callback`,
+    });
+  }
+  if (path === '/api/whoami') return json(clientIp(request));
+  if (!env.APP_SECRET) throw new HttpError(503, 'Veritabanı kurulumu tamamlanmamış (kurulum.sql çalıştırılmalı)');
+  if (path === '/api/cron' && m === 'POST') return cron(request, env);
   if (path === '/api/track' && m === 'POST') return track(request, env, ctx);
   if (path === '/api/oauth/callback' && m === 'GET') return oauthCallback(url, env);
 
@@ -176,7 +282,7 @@ const clip = (v, n) => (v === null || v === undefined || v === '' ? null : Strin
 const noContent = () => new Response(null, { status: 204 });
 
 async function track(request, env, ctx) {
-  const ip = request.headers.get('CF-Connecting-IP') || '';
+  const { ip } = clientIp(request);
   if (!isIP(ip) || !rateOk(ip)) return noContent();
 
   const raw = await request.text();
@@ -188,8 +294,7 @@ async function track(request, env, ctx) {
   if (!account || !account.protection_enabled || !account.rules) return noContent();
   const rules = account.rules;
 
-  const cf = request.cf || {};
-  if (cf.verifiedBotCategory) return noContent(); // doğrulanmış arama motoru / izleme botları kaydedilmez
+  if (request.cf && request.cf.verifiedBotCategory) return noContent(); // doğrulanmış botlar kaydedilmez
 
   const ua = clip(request.headers.get('User-Agent'), 400) || '';
   const ipHash = await hashIp(env, account.id, ip);
@@ -204,6 +309,7 @@ async function track(request, env, ctx) {
     p_window_minutes: rules.freq_window_minutes, p_bounce_seconds: rules.bounce_max_seconds,
   });
 
+  const net = await netInfo(request, env, ip);
   const gclidStatus = !clickId ? 'none' : history.dup_gclid ? 'duplicate' : 'new';
   // Aynı gclid'in tekrarı yeni bir ücretli tıklama değildir; sayıma katılmaz
   const clicksInWindow = history.clicks_in_window + (gclidStatus === 'new' ? 1 : 0);
@@ -215,7 +321,7 @@ async function track(request, env, ctx) {
         clicksInWindow,
         bounces24h: history.bounces_24h,
         botReasons: botSignals(ua, b),
-        datacenter: isDatacenter(cf.asn, cf.asOrganization),
+        datacenter: isDatacenter(net.asn, net.org),
         dupGclid: gclidStatus === 'duplicate',
       });
 
@@ -238,9 +344,9 @@ async function track(request, env, ctx) {
     referrer: clip(b.ref, 500),
     user_agent: ua,
     device, browser, os,
-    country: clip(cf.country, 2),
-    asn: Number(cf.asn) || null,
-    as_org: clip(cf.asOrganization, 120),
+    country: clip(net.country, 2),
+    asn: net.asn,
+    as_org: clip(net.org, 120),
     click_count: Math.max(1, clicksInWindow),
     risk_score: verdict.score,
     risk_reasons: verdict.reasons,
@@ -395,9 +501,11 @@ async function createAccount(env, body) {
 
 async function createCustomer(env, body) {
   const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '');
+  // Şifre isteğe bağlı: boşsa müşteri e-postasına gelen bağlantıyla giriş yapar
+  let password = String(body.password || '');
   if (!EMAIL.test(email)) throw new HttpError(400, 'Geçerli bir e-posta girin');
-  if (password.length < 8) throw new HttpError(400, 'Şifre en az 8 karakter olmalı');
+  if (password && password.length < 8) throw new HttpError(400, 'Şifre en az 8 karakter olmalı');
+  if (!password) password = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const fields = body.account ? accountFields(body.account) : null; // önce doğrula
 
   let authUser;
@@ -467,3 +575,5 @@ async function refreshAccounts(env) {
     if (account && gads.hasCredentials(env, account)) await syncAccount(env, account);
   }
 }
+
+export default module;

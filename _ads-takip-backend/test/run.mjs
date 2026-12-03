@@ -6,14 +6,14 @@ import { maskIp, exclusionTarget, ipInList, encrypt, decrypt } from '../src/util
 import { parseUA, botSignals, isDatacenter, evaluate } from '../src/risk.js';
 
 const env = {
-  SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'service', SUPABASE_ANON_KEY: 'anon',
-  APP_SECRET: 'test-secret-test-secret-test-secret', API_BASE_URL: 'https://api.test',
+  SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEYS: '{"default":"service"}',
+  API_BASE_URL: 'https://api.test', IPINFO_TOKEN: 'tok',
   PANEL_URL: 'https://panel.test/ads-takip', PANEL_ORIGINS: 'https://panel.test',
   GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'cs', GOOGLE_ADS_DEVELOPER_TOKEN: 'dev', MAX_ACCOUNTS_PER_RUN: '5',
 };
 
 // ---------------------------------------------------------------- sahte Supabase
-const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [] };
+const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
 let seq = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`;
 const RULE_DEFAULTS = {
@@ -160,20 +160,26 @@ function google(url, init) {
 globalThis.fetch = async (url, init = {}) => {
   url = String(url);
   if (url.startsWith(env.SUPABASE_URL)) return supabase(url, init);
+  if (url.startsWith('https://api.ipinfo.io/lite/')) {
+    const ip = decodeURIComponent(url.split('/lite/')[1].split('?')[0]);
+    const n = NET[ip] || { asn: 'AS9121', as_name: 'Turk Telekom', country_code: 'TR' };
+    return new Response(JSON.stringify(n), { status: 200 });
+  }
   return google(url, init);
 };
 
+const NET = {}; // ip → sahte ipinfo yanıtı
 // ---------------------------------------------------------------- yardımcılar
 const pending = [];
 const ctx = { waitUntil: (p) => pending.push(p) };
 const settle = async () => { while (pending.length) await pending.shift(); };
 
-async function hit(siteKey, ip, body, { ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', cf = { asn: 9121, asOrganization: 'Turk Telekom', country: 'TR' } } = {}) {
-  const req = new Request('https://api.test/api/track', {
-    method: 'POST', headers: { 'CF-Connecting-IP': ip, 'User-Agent': ua, 'Content-Type': 'text/plain' },
+async function hit(siteKey, ip, body, { ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', net = null } = {}) {
+  if (net) NET[ip] = net;
+  const req = new Request('https://api.test/functions/v1/ads-takip/api/track', {
+    method: 'POST', headers: { 'X-Forwarded-For': `${ip}, 10.0.0.1`, 'User-Agent': ua, 'Content-Type': 'text/plain' },
     body: JSON.stringify({ t: 'hit', k: siteKey, sw: 1920, sh: 1080, lang: 'tr-TR', langs: 2, ...body }),
   });
-  Object.defineProperty(req, 'cf', { value: cf });
   const res = await worker.fetch(req, env, ctx);
   await settle();
   return res.status === 204 ? null : res.json();
@@ -185,6 +191,10 @@ async function api(method, path, token, body) {
   }), env, ctx);
   await settle();
   return { status: res.status, data: await res.json().catch(() => null), headers: res.headers };
+}
+async function runCron() {
+  const res = await worker.fetch(new Request('https://api.test/functions/v1/ads-takip/api/cron', { method: 'POST', headers: { 'x-cron-key': 'cronkey' } }), env, ctx);
+  assert.equal(res.status, 200); await settle();
 }
 let passed = 0;
 async function test(name, fn) { await fn(); passed++; console.log(`  ✓ ${name}`); }
@@ -287,10 +297,10 @@ await test('OAuth bağlantısı: token şifreli saklanır, kampanyalar ve TBM ç
   assert.equal(a.campaigns.length, 2);
   assert.equal(a.avg_cpc, 12.5);
   assert.ok(a.oauth_refresh_token_enc && a.oauth_refresh_token_enc !== 'rt');
-  assert.equal(await decrypt(env.APP_SECRET, a.oauth_refresh_token_enc), 'rt');
+  assert.equal(await decrypt('test-secret-test-secret-test-secret', a.oauth_refresh_token_enc), 'rt');
 });
 await test('cron bekleyen engeli Google Ads\'e yazar', async () => {
-  await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 3, 10, 7) }, env, ctx); await settle();
+  await runCron();
   assert.equal(T.blocked_ips[0].status, 'active');
   assert.deepEqual(G.exclusions.get('111').map((e) => e.ip), ['85.1.1.1']);
   assert.equal(T.blocked_ips[0].criterion_resource, G.exclusions.get('111')[0].resource);
@@ -318,15 +328,15 @@ await test('beyaz listedeki IP engellenmez', async () => {
   assert.equal(res.status, 409);
 });
 await test('hemen çıkma tekrarı işaretler; VPN ile birleşince engeller', async () => {
-  const cf = { asn: 14061, asOrganization: 'DigitalOcean', country: 'NL' };
-  const h1 = await hit('cccccccccccccccccccccccc', '46.7.7.7', { cid: 'q1', camp: '111' }, { cf });
+  const net = { asn: 'AS14061', as_name: 'DigitalOcean, LLC', country_code: 'NL' };
+  const h1 = await hit('cccccccccccccccccccccccc', '46.7.7.7', { cid: 'q1', camp: '111' }, { net });
   assert.equal(T.click_logs.at(-1).status, 'suspicious'); // yalnızca VPN (40)
-  const leave = async (h, d) => { await hit('cccccccccccccccccccccccc', '46.7.7.7', { t: 'leave', h, d, i: 0 }, { cf }); };
+  const leave = async (h, d) => { await hit('cccccccccccccccccccccccc', '46.7.7.7', { t: 'leave', h, d, i: 0 }, { net }); };
   await leave(h1.h, 900);
   // başka IP aynı kaydı güncelleyemez
   await hit('cccccccccccccccccccccccc', '99.9.9.9', { t: 'leave', h: h1.h, d: 5, i: 0 });
   assert.equal(T.click_logs.find((l) => l.id === h1.h).dwell_ms, 900);
-  const h2 = await hit('cccccccccccccccccccccccc', '46.7.7.7', { cid: 'q2', camp: '111' }, { cf });
+  const h2 = await hit('cccccccccccccccccccccccc', '46.7.7.7', { cid: 'q2', camp: '111' }, { net });
   assert.ok(!T.blocked_ips.some((r) => r.ip === '46.7.7.7'));
   await leave(h2.h, 1100);
   const log = T.click_logs.find((l) => l.id === h2.h);
@@ -376,15 +386,28 @@ await test('Google reddederse satır "failed" olur ve cron yeniden dener', async
   const row = T.blocked_ips.find((r) => r.ip === '5.5.5.5');
   assert.equal(row.status, 'failed'); assert.equal(row.attempts, 1); assert.equal(row.error, 'limit');
   G.failAdd = false;
-  await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 3, 10, 8) }, env, ctx); await settle();
+  await runCron();
   assert.equal(row.status, 'active');
 });
 await test('süresi dolan engel cron ile kaldırılır', async () => {
   const row = T.blocked_ips.find((r) => r.ip === '5.5.5.5');
   row.expires_at = new Date(Date.now() - 1000).toISOString();
-  await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 3, 10, 9) }, env, ctx); await settle();
+  await runCron();
   assert.equal(row.status, 'expired');
   assert.ok(!G.exclusions.get('222').some((e) => e.ip === '5.5.5.5'));
+});
+await test('cron anahtarsız çağrılamaz; health ve whoami çalışır', async () => {
+  const bad = await worker.fetch(new Request('https://api.test/api/cron', { method: 'POST', headers: { 'x-cron-key': 'yanlis' } }), env, ctx);
+  assert.equal(bad.status, 401);
+  const h = await (await worker.fetch(new Request('https://api.test/functions/v1/ads-takip/api/health'), env, ctx)).json();
+  assert.equal(h.oauth_redirect_uri, 'https://api.test/api/oauth/callback');
+  assert.deepEqual(h.config, { supabase_keys: true, database: true, google_oauth: true, google_developer_token: true, ip_lookup: true });
+  const w = await (await worker.fetch(new Request('https://api.test/api/whoami', { headers: { 'x-forwarded-for': '85.1.2.3, 10.0.0.1' } }), env, ctx)).json();
+  assert.deepEqual(w, { ip: '85.1.2.3', source: 'x-forwarded-for' });
+});
+await test('şifresiz müşteri oluşturulabilir', async () => {
+  const res = await api('POST', '/api/customers', ADMIN, { email: 'sifresiz@test.com', account: { name: 'Şifresiz', customer_id: '321-654-0987' } });
+  assert.equal(res.status, 201);
 });
 await test('koruma kapalı hesapta kayıt alınmaz', async () => {
   await api('PATCH', `/api/accounts/${account.id}`, ADMIN, { protection_enabled: false });

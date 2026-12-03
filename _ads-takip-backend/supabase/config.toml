@@ -1,0 +1,3 @@
+# Supabase CLI ile dağıtım yapılırsa kullanılır (panelden yapıştırarak dağıtımda gerekmez).
+[functions.ads-takip]
+verify_jwt = false
