@@ -229,7 +229,7 @@ create trigger ads_accounts_defaults after insert on public.ads_accounts
   for each row execute function public.wpf_account_defaults();
 
 create or replace function public.wpf_touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin new.updated_at := now(); return new; end $$;
 
 drop trigger if exists protection_rules_touch on public.protection_rules;
@@ -403,7 +403,9 @@ revoke execute on function public.wpf_dashboard_stats(uuid, timestamptz) from pu
 grant  execute on function public.wpf_click_context(uuid, text, text, int, int) to service_role;
 grant  execute on function public.wpf_purge_old_logs() to service_role;
 grant  execute on function public.wpf_dashboard_stats(uuid, timestamptz) to authenticated, service_role;
-grant  execute on function public.wpf_is_agency(), public.wpf_can_see_account(uuid) to authenticated;
+revoke execute on function public.wpf_is_agency(), public.wpf_can_see_account(uuid),
+                           public.wpf_account_defaults(), public.wpf_touch_updated_at() from public, anon, authenticated;
+grant  execute on function public.wpf_is_agency(), public.wpf_can_see_account(uuid) to authenticated, service_role;
 
 -- Canlı akış: panel yeni tıklamaları anında görsün (Supabase Realtime)
 do $$

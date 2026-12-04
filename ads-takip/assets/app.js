@@ -219,8 +219,10 @@
       }).join('') + '</nav>' +
       '<div class="user-box"><div class="user-chip"><b>' + esc(profile.full_name || profile.email) + '</b>' +
         '<span>' + (profile.role === 'agency_admin' ? 'Ajans yöneticisi' : 'Müşteri') + '</span></div>' +
+        (DEMO ? '' : '<button class="btn btn-ghost btn-sm" id="set-password" type="button">Şifre belirle</button>') +
         '<button class="btn btn-secondary btn-sm" id="logout" type="button">Çıkış</button></div>';
     document.getElementById('logout').addEventListener('click', signOut);
+    if (!DEMO) document.getElementById('set-password').addEventListener('click', function () { passwordDialog(false); });
 
     if (DEMO) {
       var n = document.createElement('div');
@@ -233,19 +235,20 @@
   }
 
   /** Şifre sıfırlama bağlantısıyla gelen kullanıcıya yeni şifre belirletir */
-  function passwordDialog() {
+  function passwordDialog(fromLink) {
     var d = document.createElement('dialog');
     d.className = 'modal'; d.style.width = 'min(440px,calc(100vw - 32px))';
     d.innerHTML = '<form novalidate><div class="modal-head"><div><h2>Yeni şifre belirleyin</h2>' +
-      '<p>Şifre sıfırlama bağlantısıyla giriş yaptınız. Bundan sonra kullanacağınız şifreyi yazın.</p></div></div>' +
+      '<p>' + (fromLink === false ? 'Panele girişte kullanacağınız şifreyi yazın.' : 'Şifre sıfırlama bağlantısıyla giriş yaptınız. Bundan sonra kullanacağınız şifreyi yazın.') + '</p></div></div>' +
       '<div class="modal-body"><label class="field"><span>Yeni şifre</span>' +
       '<input class="input" type="password" autocomplete="new-password" placeholder="En az 8 karakter"></label>' +
       '<p class="form-error" role="alert" hidden></p></div>' +
-      '<div class="modal-foot"><button class="btn btn-secondary" type="button">Şimdi değil</button>' +
+      '<div class="modal-foot"><button class="btn btn-secondary" type="button">Vazgeç</button>' +
       '<button class="btn btn-primary" type="submit">Şifreyi kaydet</button></div></form>';
     document.body.appendChild(d);
     var input = d.querySelector('input'), err = d.querySelector('.form-error'), save = d.querySelector('[type=submit]');
     d.querySelector('[type=button]').addEventListener('click', function () { d.close(); });
+    d.addEventListener('close', function () { d.remove(); });
     d.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true;
       if (input.value.length < 8) { err.textContent = 'Şifre en az 8 karakter olmalı.'; err.hidden = false; return; }
