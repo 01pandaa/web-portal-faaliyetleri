@@ -7,6 +7,8 @@
   var DEMO = !(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
   var API = String(cfg.API_BASE || (DEMO ? '' : String(cfg.SUPABASE_URL).replace(/\/+$/, '') + '/functions/v1/ads-takip')).replace(/\/+$/, '');
   var sb = null, profile = null;
+  // Şifre sıfırlama bağlantısıyla mı gelindi? (Supabase adres çubuğunu temizlemeden önce bak)
+  var recovery = /type=recovery/.test(location.hash + location.search);
 
   // ------------------------------------------------------------ yardımcılar
   function esc(v) {
@@ -85,6 +87,7 @@
     if (sb) return Promise.resolve(sb);
     return loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2').then(function () {
       sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') recovery = true; });
       return sb;
     });
   }
@@ -156,8 +159,8 @@
     if (DEMO) { sessionStorage.setItem('wpf_demo_login', '1'); return Promise.resolve(); }
     return client().then(function () { return sb.auth.signInWithPassword({ email: email, password: password }); })
       .then(function (r) {
-        if (r.error) throw new Error(/invalid/i.test(r.error.message) ? 'E-posta veya şifre hatalı' : r.error.message);
-        return loadProfile(r.data.user.id);
+        if (r.error) throw new Error(/invalid login credentials/i.test(r.error.message) ? 'E-posta veya şifre hatalı' : /not confirmed/i.test(r.error.message) ? 'Bu e-posta henüz onaylanmamış.' : r.error.message);
+        return loadProfile(r.data.user);
       });
   }
   /** Şifresiz giriş: e-postaya tek kullanımlık giriş bağlantısı gönderir */
@@ -175,9 +178,13 @@
       throw new Error(r.error.message);
     });
   }
-  function loadProfile(id) {
-    return q(sb.from('users').select('id,email,full_name,company,role,is_active').eq('id', id).maybeSingle()).then(function (p) {
-      if (!p || !p.is_active) return sb.auth.signOut().then(function () { throw new Error('Bu hesap için panel yetkisi tanımlı değil. Ajansınızla iletişime geçin.'); });
+  function loadProfile(user) {
+    return q(sb.from('users').select('id,email,full_name,company,role,is_active').eq('id', user.id).maybeSingle()).then(function (p) {
+      if (!p || !p.is_active) {
+        return sb.auth.signOut().then(function () {
+          throw new Error((user.email || 'Bu hesap') + ' ile giriş yapıldı, ancak bu hesap için panel yetkisi tanımlı değil.');
+        });
+      }
       profile = p; return p;
     });
   }
@@ -189,7 +196,12 @@
   function session() {
     if (DEMO) return Promise.resolve(sessionStorage.getItem('wpf_demo_login') ? (profile = window.WPF_DEMO.profile()) : null);
     return client().then(function () { return sb.auth.getSession(); }).then(function (r) {
-      return r.data.session ? loadProfile(r.data.session.user.id).catch(function () { return null; }) : null;
+      if (!r.data.session) return null;
+      return loadProfile(r.data.session.user).catch(function (e) {
+        // Bağlantıyla gelindi ama panel yetkisi yok / profil okunamadı: nedeni giriş ekranında göster
+        try { sessionStorage.setItem('wpf_login_error', e.message); } catch (x) {}
+        return null;
+      });
     });
   }
 
@@ -220,12 +232,40 @@
     }
   }
 
+  /** Şifre sıfırlama bağlantısıyla gelen kullanıcıya yeni şifre belirletir */
+  function passwordDialog() {
+    var d = document.createElement('dialog');
+    d.className = 'modal'; d.style.width = 'min(440px,calc(100vw - 32px))';
+    d.innerHTML = '<form novalidate><div class="modal-head"><div><h2>Yeni şifre belirleyin</h2>' +
+      '<p>Şifre sıfırlama bağlantısıyla giriş yaptınız. Bundan sonra kullanacağınız şifreyi yazın.</p></div></div>' +
+      '<div class="modal-body"><label class="field"><span>Yeni şifre</span>' +
+      '<input class="input" type="password" autocomplete="new-password" placeholder="En az 8 karakter"></label>' +
+      '<p class="form-error" role="alert" hidden></p></div>' +
+      '<div class="modal-foot"><button class="btn btn-secondary" type="button">Şimdi değil</button>' +
+      '<button class="btn btn-primary" type="submit">Şifreyi kaydet</button></div></form>';
+    document.body.appendChild(d);
+    var input = d.querySelector('input'), err = d.querySelector('.form-error'), save = d.querySelector('[type=submit]');
+    d.querySelector('[type=button]').addEventListener('click', function () { d.close(); });
+    d.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault(); err.hidden = true;
+      if (input.value.length < 8) { err.textContent = 'Şifre en az 8 karakter olmalı.'; err.hidden = false; return; }
+      save.disabled = true;
+      sb.auth.updateUser({ password: input.value }).then(function (r) {
+        save.disabled = false;
+        if (r.error) { err.textContent = r.error.message; err.hidden = false; return; }
+        recovery = false; d.close(); toast('Şifreniz güncellendi.', 'ok');
+      });
+    });
+    d.showModal();
+  }
+
   /** Korumalı sayfalar için: oturumu doğrular, üst çubuğu çizer */
   function boot(page) {
     return session().then(function (p) {
       if (!p) { location.replace('index.html'); return new Promise(function () {}); }
       header(page);
       document.body.hidden = false;
+      if (recovery && !DEMO) passwordDialog();
       return { profile: p, isAgency: p.role === 'agency_admin' };
     });
   }

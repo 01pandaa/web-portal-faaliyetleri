@@ -82,7 +82,12 @@
     $('password').value = 'demo-sifre';
   }
   // Zaten oturum açıksa (ya da e-postadaki bağlantıdan gelindiyse) doğrudan panele
-  WPF.session().then(function (p) { if (p) location.replace('panel.html'); }).catch(function () {});
+  WPF.session().then(function (p) {
+    if (p) return location.replace('panel.html');
+    var msg = null;
+    try { msg = sessionStorage.getItem('wpf_login_error'); sessionStorage.removeItem('wpf_login_error'); } catch (x) {}
+    if (msg) fail(msg);
+  }).catch(function () {});
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
