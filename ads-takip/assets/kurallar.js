@@ -25,8 +25,16 @@
     var want = new URLSearchParams(location.search).get('account');
     if (accounts.some(function (a) { return a.id === want; })) $('account').value = want;
     bind();
+    if (isAgency) {
+      $('google-ads').hidden = false;
+      W.store.scriptKey().then(function (key) {
+        $('ads-script').textContent = key ? window.WPF_ADS_SCRIPT(W.apiBase || 'https://API-ADRESINIZ', key)
+          : 'Betik anahtarı bulunamadı. Veritabanı kurulum dosyasını (kurulum.sql) yeniden çalıştırın.';
+      }).catch(function (e) { $('ads-script').textContent = 'Betik yüklenemedi: ' + e.message; });
+    }
     return select($('account').value).then(function () {
-      if (location.hash === '#takip-kodu') $('takip-kodu').scrollIntoView();
+      var target = location.hash === '#takip-kodu' || location.hash === '#google-ads' ? document.querySelector(location.hash) : null;
+      if (target) target.scrollIntoView();
     });
   }).catch(function (e) { W.toast(e.message, 'error'); });
 
@@ -96,6 +104,10 @@
       '        data-site-key="' + account.site_key + '"\n' +
       '        data-api="' + api + '" async></' + 'script>';
     $('code-sub').textContent = account.name + (account.website ? ' (' + account.website + ')' : '') + ' için üretildi. Site anahtarı bu hesaba özeldir.';
+    $('gads-state').innerHTML = account.script_synced_at
+      ? '<span class="badge ok">Betik çalışıyor · son eşitleme ' + esc(W.ago(account.script_synced_at)) + '</span>'
+      : account.api_status === 'connected' ? '<span class="badge ok">API ile bağlı</span>'
+      : '<span class="badge warn">Bu hesap henüz eşitlenmedi</span>';
     $('code-state').innerHTML = account.last_hit_at
       ? '<span class="badge ok">Kod çalışıyor · son tıklama ' + esc(W.ago(account.last_hit_at)) + '</span>'
       : '<span class="badge warn">Henüz veri gelmedi</span>';

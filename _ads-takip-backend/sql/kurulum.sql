@@ -65,6 +65,7 @@ create table if not exists public.ads_accounts (
   currency                text not null default 'TRY',
 
   last_hit_at             timestamptz,                         -- takip kodu doğrulaması
+  script_synced_at        timestamptz,                         -- Google Ads betiğinin son eşitlemesi
   created_at              timestamptz not null default now()
 );
 create index if not exists ads_accounts_user_idx on public.ads_accounts (user_id);
@@ -163,6 +164,7 @@ create index if not exists click_logs_time_idx         on public.click_logs (cre
 --    status: pending  = Google Ads'e gönderilmeyi bekliyor
 --            active   = Google Ads'te hariç tutuldu
 --            failed   = API hatası (cron tekrar dener)
+--            removing = engel kaldırıldı, betik Google Ads'ten çıkaracak
 --            removed  = elle kaldırıldı      rotated = 500 limiti için FIFO ile çıkarıldı
 --            expired  = engel süresi doldu
 --    campaign_id = '*' : kampanya listesi henüz bilinmiyor, API sonra açar
@@ -179,7 +181,7 @@ create table if not exists public.blocked_ips (
   reason             text,
   risk_score         int,
   status             text not null default 'pending'
-                     check (status in ('pending','active','failed','removed','rotated','expired')),
+                     check (status in ('pending','active','failed','removing','removed','rotated','expired')),
   error              text,
   attempts           int not null default 0,
   created_by         uuid references public.users(id) on delete set null,
@@ -201,6 +203,7 @@ create index if not exists blocked_ips_hash_idx    on public.blocked_ips (accoun
 -- 6) wpf_settings — sunucu içi ayarlar (tarayıcıya tamamen kapalı)
 --    cron_key: zamanlanmış işin API'yi çağırırken kullandığı anahtar
 --    app_secret: OAuth belirteçlerini ve maskeli IP'leri şifreleyen anahtar
+--    script_key: Google Ads betiğinin API'ye kendini tanıttığı anahtar
 -- ---------------------------------------------------------------------
 create table if not exists public.wpf_settings (
   key   text primary key,
@@ -208,8 +211,15 @@ create table if not exists public.wpf_settings (
 );
 insert into public.wpf_settings (key, value)
 values ('cron_key',   encode(gen_random_bytes(24), 'hex')),
+       ('script_key', encode(gen_random_bytes(24), 'hex')),
        ('app_secret', encode(gen_random_bytes(32), 'hex'))
 on conflict (key) do nothing;
+
+-- Sonradan eklenen alanlar (eski kurulumlar için; yeniden çalıştırmak zararsızdır)
+alter table public.ads_accounts add column if not exists script_synced_at timestamptz;
+alter table public.blocked_ips drop constraint if exists blocked_ips_status_check;
+alter table public.blocked_ips add constraint blocked_ips_status_check
+  check (status in ('pending','active','failed','removing','removed','rotated','expired'));
 
 -- =====================================================================
 --  Tetikleyiciler
@@ -362,7 +372,7 @@ grant update on public.protection_rules to authenticated;
 grant select (id, user_id, name, website, customer_id, login_customer_id, site_key,
               protection_enabled, api_status, api_status_detail, api_checked_at,
               oauth_email, oauth_connected_at, campaigns, avg_cpc, avg_cpc_manual,
-              currency, last_hit_at, created_at)
+              currency, last_hit_at, script_synced_at, created_at)
   on public.ads_accounts to authenticated;
 
 -- click_logs: ip_enc HARİÇ sütunlar

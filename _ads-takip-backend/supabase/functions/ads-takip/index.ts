@@ -712,6 +712,34 @@ const __blocker = (() => {
       return saveRows(env, rows.map((r) => fail(r, e.message)));
     }
 
+    const { toAdd, done, evictResources, evictIds } = await planRows(env, account, rows, current);
+
+    try {
+      if (evictResources.length) {
+        await gads.removeIpExclusions(env, account, evictResources);
+        await db.update(env, 'blocked_ips', { id: `in.(${evictIds.join(',')})` },
+          { status: 'rotated', removed_at: stamp, criterion_resource: null });
+      }
+      const results = await gads.addIpExclusions(env, account,
+        toAdd.map((r) => ({ campaignId: r.campaign_id, ip: r.ip })));
+      toAdd.forEach((r, i) => {
+        done.push(results[i].resource
+          ? { ...r, status: 'active', criterion_resource: results[i].resource, error: null }
+          : fail(r, results[i].error));
+      });
+    } catch (e) {
+      const handled = new Set(done.map((r) => r.id));
+      for (const r of toAdd) if (!handled.has(r.id)) done.push(fail(r, e.message));
+    }
+    return saveRows(env, done);
+  }
+
+  /**
+   * Hangi satırın ekleneceğini, hangisinin zaten Google'da olduğunu ve limit için
+   * hangi eski kayıtların çıkarılacağını hesaplar (Google'a yazmaz).
+   * @param current Map(campaignId → [{ resource, ip }])  Google Ads'teki mevcut durum
+   */
+  async function planRows(env, account, rows, current) {
     const limit = account.rules.max_ips_per_campaign;
     const toAdd = [];
     const done = [];
@@ -750,25 +778,7 @@ const __blocker = (() => {
       }
       toAdd.push(...adds);
     }
-
-    try {
-      if (evictResources.length) {
-        await gads.removeIpExclusions(env, account, evictResources);
-        await db.update(env, 'blocked_ips', { id: `in.(${evictIds.join(',')})` },
-          { status: 'rotated', removed_at: stamp, criterion_resource: null });
-      }
-      const results = await gads.addIpExclusions(env, account,
-        toAdd.map((r) => ({ campaignId: r.campaign_id, ip: r.ip })));
-      toAdd.forEach((r, i) => {
-        done.push(results[i].resource
-          ? { ...r, status: 'active', criterion_resource: results[i].resource, error: null }
-          : fail(r, results[i].error));
-      });
-    } catch (e) {
-      const handled = new Set(done.map((r) => r.id));
-      for (const r of toAdd) if (!handled.has(r.id)) done.push(fail(r, e.message));
-    }
-    return saveRows(env, done);
+    return { toAdd, done, evictResources, evictIds };
   }
 
   function fail(row, message) {
@@ -803,11 +813,22 @@ const __blocker = (() => {
     const rows = await db.select(env, 'blocked_ips', filter);
     if (!rows.length) return { removed: 0 };
 
-    const resources = rows.map((r) => r.criterion_resource).filter(Boolean);
-    if (resources.length) await gads.removeIpExclusions(env, account, resources); // hata olursa satırlar değişmez
-
-    await db.update(env, 'blocked_ips', { id: `in.(${rows.map((r) => r.id).join(',')})` },
-      { status: finalStatus, removed_at: new Date().toISOString(), criterion_resource: null });
+    const stamp = new Date().toISOString();
+    const onGoogle = rows.filter((r) => r.criterion_resource);
+    if (onGoogle.length && !gads.hasCredentials(env, account)) {
+      // Betik modu: Google Ads'ten çıkarma işini bir sonraki betik çalışması yapar
+      await db.update(env, 'blocked_ips', { id: `in.(${onGoogle.map((r) => r.id).join(',')})` },
+        { status: 'removing', removed_at: stamp });
+      const rest = rows.filter((r) => !r.criterion_resource);
+      if (rest.length) {
+        await db.update(env, 'blocked_ips', { id: `in.(${rest.map((r) => r.id).join(',')})` },
+          { status: finalStatus, removed_at: stamp });
+      }
+    } else {
+      if (onGoogle.length) await gads.removeIpExclusions(env, account, onGoogle.map((r) => r.criterion_resource)); // hata olursa satırlar değişmez
+      await db.update(env, 'blocked_ips', { id: `in.(${rows.map((r) => r.id).join(',')})` },
+        { status: finalStatus, removed_at: stamp, criterion_resource: null });
+    }
 
     // Tıklama kayıtlarını puanlarına göre eski durumuna döndür
     const base = { account_id: `eq.${account.id}`, ip_hash: `eq.${rows[0].ip_hash}`, status: 'eq.blocked' };
@@ -854,29 +875,8 @@ const __blocker = (() => {
       if (!account || !account.protection_enabled || !gads.hasCredentials(env, account)) continue;
       summary.accounts++;
 
-      // '*' satırlarını gerçek kampanyalara aç
-      const wild = rows.filter((r) => r.campaign_id === '*');
-      let work = rows.filter((r) => r.campaign_id !== '*');
-      if (wild.length) {
-        if (!(account.campaigns || []).length) await syncAccount(env, account);
-        if ((account.campaigns || []).length) {
-          const have = new Set(work.map((r) => `${r.campaign_id}|${r.ip}`));
-          const expanded = [];
-          for (const w of wild) {
-            for (const c of account.campaigns) {
-              if (have.has(`${c.id}|${w.ip}`)) continue;
-              have.add(`${c.id}|${w.ip}`);
-              const { id, ...rest } = w;
-              expanded.push({ ...rest, campaign_id: c.id, campaign_name: c.name });
-            }
-          }
-          await db.remove(env, 'blocked_ips', { id: `in.(${wild.map((w) => w.id).join(',')})` });
-          if (expanded.length) {
-            try { work.push(...await db.insert(env, 'blocked_ips', expanded)); }
-            catch (e) { if (e.status !== 409) throw e; } // başka bir istek aynı satırları açmış
-          }
-        }
-      }
+      if (rows.some((r) => r.campaign_id === '*') && !(account.campaigns || []).length) await syncAccount(env, account);
+      const work = await expandWild(env, account, rows);
       try {
         const out = await pushRows(env, account, work.slice(0, 200));
         summary.pushed += out.filter((r) => r.status === 'active').length;
@@ -884,7 +884,118 @@ const __blocker = (() => {
     }
     return summary;
   }
-  return { loadAccount, syncAccount, blockIp, pushRows, unblockIp, processQueue };
+
+  /** '*' (kampanyası bilinmeyen) satırları hesabın kampanyalarına açar; açılmış satır listesini döndürür */
+  async function expandWild(env, account, rows) {
+    const wild = rows.filter((r) => r.campaign_id === '*');
+    const work = rows.filter((r) => r.campaign_id !== '*');
+    if (!wild.length || !(account.campaigns || []).length) return work;
+    const have = new Set(work.map((r) => `${r.campaign_id}|${r.ip}`));
+    const expanded = [];
+    for (const w of wild) {
+      for (const c of account.campaigns) {
+        if (have.has(`${c.id}|${w.ip}`)) continue;
+        have.add(`${c.id}|${w.ip}`);
+        const { id, ...rest } = w;
+        expanded.push({ ...rest, campaign_id: c.id, campaign_name: c.name });
+      }
+    }
+    await db.remove(env, 'blocked_ips', { id: `in.(${wild.map((w) => w.id).join(',')})` });
+    if (expanded.length) {
+      try { work.push(...await db.insert(env, 'blocked_ips', expanded)); }
+      catch (e) { if (e.status !== 409) throw e; } // başka bir istek aynı satırları açmış
+    }
+    return work;
+  }
+
+  // ---------------------------------------------------------------------------
+  //  Betik modu: Google Ads hesabının içinde çalışan betik (Google Ads Scripts)
+  //  saatte bir "plan" ister, IP'leri kendisi ekleyip çıkarır ve sonucu "report" eder.
+  //  Geliştirici belirteci ve OAuth gerektirmez.
+  // ---------------------------------------------------------------------------
+
+  const quoteList = (list) => `in.(${list.map((v) => `"${String(v).replace(/["\\]/g, '')}"`).join(',')})`;
+
+  /**
+   * @param p { campaigns:[{id,name}], exclusions:[{c,r,ip}], currency?, avg_cpc? }
+   * @returns { remove:[resource], add:[{id,c,ip}] }
+   */
+  async function scriptPlan(env, account, p) {
+    const now = new Date().toISOString();
+    const campaigns = (Array.isArray(p.campaigns) ? p.campaigns : []).slice(0, 2000)
+      .map((c) => ({ id: String(c.id), name: String(c.name || '').slice(0, 200) }))
+      .filter((c) => /^\d+$/.test(c.id));
+    const current = new Map();
+    for (const e of (Array.isArray(p.exclusions) ? p.exclusions : []).slice(0, 200000)) {
+      const id = String(e.c);
+      if (!current.has(id)) current.set(id, []);
+      current.get(id).push({ resource: String(e.r), ip: String(e.ip || '') });
+    }
+
+    const patch = {
+      campaigns, api_status: 'connected', api_checked_at: now, script_synced_at: now,
+      api_status_detail: `Google Ads betiği · ${campaigns.length} etkin kampanya`,
+    };
+    if (p.currency) patch.currency = String(p.currency).slice(0, 3).toUpperCase();
+    if (Number(p.avg_cpc) > 0 && !account.avg_cpc_manual) patch.avg_cpc = Math.round(Number(p.avg_cpc) * 100) / 100;
+    await db.update(env, 'ads_accounts', { id: `eq.${account.id}` }, patch);
+    Object.assign(account, patch);
+
+    // Eklenecekler
+    const queue = await db.select(env, 'blocked_ips', {
+      account_id: `eq.${account.id}`, status: 'in.(pending,failed)', attempts: 'lt.8',
+      select: '*', order: 'blocked_at.asc', limit: 300,
+    });
+    const valid = new Set(campaigns.map((c) => c.id));
+    const work = (await expandWild(env, account, queue)).filter((r) => valid.has(r.campaign_id));
+    const plan = await planRows(env, account, work, current);
+    await saveRows(env, plan.done);
+
+    // Çıkarılacaklar: engeli kaldırılanlar + limit için döndürülenler
+    const removing = await db.select(env, 'blocked_ips', {
+      account_id: `eq.${account.id}`, status: 'eq.removing', criterion_resource: 'not.is.null',
+      select: 'id,criterion_resource', limit: 500,
+    });
+    const present = new Set([...current.values()].flat().map((e) => e.resource));
+    const gone = removing.filter((r) => !present.has(r.criterion_resource));
+    if (gone.length) { // Google Ads'ten zaten silinmiş
+      await db.update(env, 'blocked_ips', { id: `in.(${gone.map((r) => r.id).join(',')})` },
+        { status: 'removed', criterion_resource: null });
+    }
+    return {
+      remove: [...plan.evictResources, ...removing.filter((r) => present.has(r.criterion_resource)).map((r) => r.criterion_resource)],
+      add: plan.toAdd.slice(0, 200).map((r) => ({ id: r.id, c: r.campaign_id, ip: r.ip })),
+    };
+  }
+
+  /** @param p { added:[{id, r?:resource, e?:hata}], removed:[resource] } */
+  async function scriptReport(env, account, p) {
+    const stamp = new Date().toISOString();
+    const removed = (Array.isArray(p.removed) ? p.removed : []).map(String).filter((r) => /^customers\/\d+\/campaignCriteria\/[\d~]+$/.test(r)).slice(0, 1000);
+    if (removed.length) {
+      const rows = await db.select(env, 'blocked_ips', {
+        account_id: `eq.${account.id}`, criterion_resource: quoteList(removed), select: 'id,status',
+      });
+      const byStatus = { removed: [], rotated: [] };
+      for (const r of rows) byStatus[r.status === 'removing' ? 'removed' : 'rotated'].push(r.id);
+      for (const [status, ids] of Object.entries(byStatus)) {
+        if (ids.length) await db.update(env, 'blocked_ips', { id: `in.(${ids.join(',')})` }, { status, removed_at: stamp, criterion_resource: null });
+      }
+    }
+    const added = (Array.isArray(p.added) ? p.added : []).filter((a) => /^[0-9a-f-]{36}$/.test(String(a.id))).slice(0, 500);
+    if (added.length) {
+      const rows = await db.select(env, 'blocked_ips', {
+        account_id: `eq.${account.id}`, id: `in.(${added.map((a) => a.id).join(',')})`, status: 'in.(pending,failed)', select: '*',
+      });
+      const byId = new Map(added.map((a) => [a.id, a]));
+      await saveRows(env, rows.map((r) => {
+        const a = byId.get(r.id);
+        return a.r ? { ...r, status: 'active', criterion_resource: String(a.r).slice(0, 200), error: null } : fail(r, a.e || 'Google Ads reddetti');
+      }));
+    }
+    return { ok: true };
+  }
+  return { loadAccount, syncAccount, blockIp, pushRows, planRows, unblockIp, processQueue, scriptPlan, scriptReport };
 })();
 
 // ===== src/index.js =====
@@ -896,6 +1007,8 @@ const __index = (() => {
   //                 GET  /api/oauth/callback        (Google OAuth dönüşü)
   //                 GET  /api/health | /api/whoami  (kurulum denetimi)
   //                 POST /api/cron                  (pg_cron; x-cron-key ile korunur)
+  //                 POST /api/script/accounts | plan | report   (Google Ads betiği; betik anahtarıyla)
+  //                 GET  /api/script-key            (ajans) betik anahtarı
   //  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
   //                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
   //                 PATCH  /api/accounts/:id        (ajans)
@@ -907,7 +1020,7 @@ const __index = (() => {
   const { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } = __util;
   const { parseUA, botSignals, isDatacenter, evaluate } = __risk;
   const gads = __googleads;
-  const { loadAccount, syncAccount, blockIp, unblockIp, processQueue } = __blocker;
+  const { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport } = __blocker;
 
   const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -971,7 +1084,7 @@ const __index = (() => {
     };
   }
 
-  const stored = { appSecret: null, cronKey: null, ok: false };
+  const stored = { appSecret: null, cronKey: null, scriptKey: null, ok: false };
   /**
    * Şifreleme ve cron anahtarlarını veritabanından (wpf_settings) okur; izolat başına bir kez.
    * Anahtarlar API anahtarlarından bağımsızdır: Supabase anahtarları yenilense de bozulmaz.
@@ -979,10 +1092,11 @@ const __index = (() => {
   async function loadSecrets(env) {
     if (!stored.ok) {
       try {
-        const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key)', select: 'key,value' });
+        const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key,script_key)', select: 'key,value' });
         for (const r of rows || []) {
           if (r.key === 'app_secret') stored.appSecret = r.value;
           if (r.key === 'cron_key') stored.cronKey = r.value;
+          if (r.key === 'script_key') stored.scriptKey = r.value;
         }
         stored.ok = !!stored.appSecret;
         stored.error = stored.ok ? null : 'wpf_settings tablosunda app_secret yok';
@@ -1058,6 +1172,7 @@ const __index = (() => {
     if (path === '/api/cron' && m === 'POST') return cron(request, env);
     if (path === '/api/track' && m === 'POST') return track(request, env, ctx);
     if (path === '/api/oauth/callback' && m === 'GET') return oauthCallback(url, env);
+    if (path.startsWith('/api/script/') && m === 'POST') return scriptApi(request, env, path.slice(12));
 
     const user = await requireUser(request, env);
     const body = m === 'GET' || m === 'DELETE' ? {} : await request.json().catch(() => ({}));
@@ -1066,6 +1181,7 @@ const __index = (() => {
     if (path === '/api/unblock' && m === 'POST') return manualUnblock(env, user, body);
 
     requireAgency(user);
+    if (path === '/api/script-key' && m === 'GET') return json({ key: stored.scriptKey });
     if (path === '/api/customers' && m === 'POST') return createCustomer(env, body);
     if (path === '/api/accounts' && m === 'POST') return json(await createAccount(env, body), 201);
 
@@ -1309,6 +1425,27 @@ const __index = (() => {
       } catch (e) { console.error('leave-after', e.message); }
     })());
     return noContent();
+  }
+
+  // ------------------------------------------------------------------ Google Ads betiği
+
+  async function scriptApi(request, env, action) {
+    const raw = await request.text();
+    if (raw.length > 8_000_000) throw new HttpError(413, 'İstek çok büyük');
+    let b; try { b = JSON.parse(raw); } catch { throw new HttpError(400, 'Geçersiz istek'); }
+    if (!stored.scriptKey || String(b.key || '') !== stored.scriptKey) throw new HttpError(401, 'Betik anahtarı geçersiz');
+
+    if (action === 'accounts') { // MCC betiği: panelde kayıtlı hesapların kimlikleri
+      const rows = await db.select(env, 'ads_accounts', { protection_enabled: 'eq.true', select: 'customer_id' });
+      return json({ accounts: rows.map((r) => r.customer_id) });
+    }
+    const d = digits(b.customer_id);
+    if (d.length !== 10) throw new HttpError(400, 'Müşteri kimliği geçersiz');
+    const account = await loadAccount(env, { customer_id: `eq.${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` });
+    if (!account) throw new HttpError(404, 'Bu Google Ads hesabı panelde kayıtlı değil');
+    if (action === 'plan') return json(await scriptPlan(env, account, b));
+    if (action === 'report') return json(await scriptReport(env, account, b));
+    throw new HttpError(404, 'Bulunamadı');
   }
 
   // ------------------------------------------------------------------ elle engelle / kaldır

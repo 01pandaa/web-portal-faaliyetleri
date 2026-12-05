@@ -159,6 +159,36 @@
     </div>
   </form>
 
+  <!-- Google Ads bağlantısı (betik) -->
+  <section class="card section" id="google-ads" aria-labelledby="h-gads" hidden>
+    <div class="section-head">
+      <div><h2 id="h-gads">Google Ads bağlantısı</h2><p>Engellenen IP'lerin reklam hesabında hariç tutulması için Google Ads'e bir kez eklenen betik. Geliştirici belirteci ya da API onayı gerektirmez.</p></div>
+      <span id="gads-state"></span>
+    </div>
+    <div class="section-body">
+      <div class="two-col">
+        <div>
+          <div class="sub-title">Betik</div>
+          <p class="hint">Tüm müşteri hesaplarınız için aynıdır. Yönetici (MCC) hesabınıza bir kez eklerseniz panelde kayıtlı bütün hesapları işler.</p>
+          <div class="code-box"><pre id="ads-script" style="max-height:300px;overflow:auto">Yükleniyor…</pre><button class="btn btn-sm" type="button" data-copy="ads-script">Kopyala</button></div>
+          <p class="hint" style="margin-top:10px">Betikteki anahtar gizlidir; müşterilerle paylaşmayın.</p>
+        </div>
+        <div>
+          <div class="sub-title">Kurulum</div>
+          <ol class="steps">
+            <li><span>Google Ads'te (tercihen <b>yönetici hesabınızda</b>) <b>Araçlar</b> &gt; <b>Toplu işlemler</b> &gt; <b>Komut dosyaları</b> sayfasını açın.</span></li>
+            <li><span>Mavi <b>+</b> düğmesiyle <b>Yeni komut dosyası</b> oluşturun; adını “Ads Takip IP engelleme” yapın.</span></li>
+            <li><span>Editördeki örnek kodu silip yandaki betiğin tamamını yapıştırın.</span></li>
+            <li><span><b>Yetkilendir</b>'e basıp Google hesabınızla izin verin.</span></li>
+            <li><span><b>Önizleme</b> ile bir kez deneyin; alttaki günlükte “… kampanya, … IP eklendi” satırını görmelisiniz. Önizleme hesapta değişiklik yapmaz.</span></li>
+            <li><span><b>Kaydet</b>'e basın, komut dosyaları listesinde <b>Sıklık</b> sütununu <b>Saatlik</b> yapın.</span></li>
+          </ol>
+          <p class="hint" style="margin-top:12px">Google betikleri en sık saatte bir çalıştırır. Bu yüzden panelin engellediği bir IP, Google Ads'te en geç bir saat içinde hariç tutulur.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 4. Takip kodu -->
   <section class="card section" id="takip-kodu" aria-labelledby="h-code" hidden>
     <div class="section-head">
@@ -198,6 +228,7 @@
 <script src="assets/config.js"></script>
 <script src="assets/demo.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/ads-script.js"></script>
 <script src="assets/kurallar.js"></script>
 </body>
 </html>

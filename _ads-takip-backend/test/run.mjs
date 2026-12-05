@@ -13,7 +13,7 @@ const env = {
 };
 
 // ---------------------------------------------------------------- sahte Supabase
-const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
+const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'script_key', value: 'betik-anahtari' }, { key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
 let seq = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`;
 const RULE_DEFAULTS = {
@@ -32,7 +32,7 @@ function match(row, params) {
     const cell = row[k];
     if (op === 'eq' && String(cell) !== val) return false;
     if (op === 'neq' && String(cell) === val) return false;
-    if (op === 'in' && !val.slice(1, -1).split(',').includes(String(cell))) return false;
+    if (op === 'in' && !val.slice(1, -1).split(',').map((x) => x.replace(/^"|"$/g, '')).includes(String(cell))) return false;
     if (op === 'is' && val === 'null' && cell != null) return false;
     if (op === 'not' && val === 'is.null' && cell == null) return false;
     if (op === 'lt' && !(cell != null && (isNaN(cell) ? cell < val : Number(cell) < Number(val)))) return false;
@@ -408,6 +408,104 @@ await test('cron anahtarsız çağrılamaz; health ve whoami çalışır', async
 await test('şifresiz müşteri oluşturulabilir', async () => {
   const res = await api('POST', '/api/customers', ADMIN, { email: 'sifresiz@test.com', account: { name: 'Şifresiz', customer_id: '321-654-0987' } });
   assert.equal(res.status, 201);
+});
+// ------------------------------------------------ Google Ads betiği (OAuth'suz hesap)
+await test('betik modu: Google Ads betiği IP ekler, engel kaldırılınca çıkarır, FIFO uygular', async () => {
+  const created = await api('POST', '/api/customers', ADMIN, { email: 'betik@test.com', account: { name: 'Betik Hesabı', customer_id: '786-085-6850' } });
+  const acc = T.ads_accounts.find((a) => a.id === created.data.account.id);
+  const key = acc.site_key;
+  T.protection_rules.find((r) => r.account_id === acc.id).max_ips_per_campaign = 3;
+
+  // Sahte Google Ads betik ortamı
+  const ADS = { excl: [{ c: '900', r: 'customers/7860856850/campaignCriteria/900~1', ip: '9.9.9.9' }], n: 10, mutations: 0 };
+  const iter = (arr) => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const sandbox = {
+    Logger: { log: () => {} },
+    AdsApp: {
+      currentAccount: () => ({ getCustomerId: () => '786-085-6850', getCurrencyCode: () => 'TRY' }),
+      getExecutionInfo: () => ({ isPreview: () => ADS.preview === true }),
+      search: (q) => q.includes('FROM campaign_criterion') ? iter(ADS.excl.map((e) => ({ campaign: { id: e.c }, campaignCriterion: { resourceName: e.r, ipBlock: { ipAddress: e.ip } } })))
+        : q.includes('FROM campaign') ? iter([{ campaign: { id: '900', name: 'Arama - Çekici' } }])
+        : iter([{ metrics: { averageCpc: '31500000' } }]),
+      mutateAll: (ops) => { ADS.mutations++; return ops.map((op) => {
+        const o = op.campaignCriterionOperation;
+        if (o.remove) { ADS.excl = ADS.excl.filter((e) => e.r !== o.remove); return { isSuccessful: () => true }; }
+        assert.equal(o.create.negative, true);
+        const c = o.create.campaign.split('/').pop();
+        if (o.create.ipBlock.ipAddress === '66.6.6.6') return { isSuccessful: () => false, getErrorMessages: () => ['reddedildi'] };
+        const r = `customers/7860856850/campaignCriteria/${c}~${ADS.n++}`;
+        ADS.excl.push({ c, r, ip: o.create.ipBlock.ipAddress });
+        return { isSuccessful: () => true, getResourceName: () => r };
+      }); },
+    },
+  };
+  // Betik eşzamanlı UrlFetchApp bekler; testte çağrıları kuyruğa alıp sırayla yürütürüz
+  const { default: vm } = await import('node:vm');
+  const fs = await import('node:fs');
+  globalThis.window = {};
+  vm.runInThisContext(fs.readFileSync(new URL('../../ads-takip/assets/ads-script.js', import.meta.url), 'utf8'));
+  const source = globalThis.window.WPF_ADS_SCRIPT('https://api.test', 'betik-anahtari');
+  assert.ok(source.includes('var KEY = "betik-anahtari";'));
+  async function runScript() {
+    // Eşzamanlı betiği çalıştırmak için: önce yanıtları "kaydet-yeniden oynat" yöntemiyle topla
+    const replies = [];
+    for (;;) {
+      let idx = 0, pendingCall = null;
+      const before = JSON.stringify(ADS);
+      const snapshot = JSON.parse(before);
+      sandbox.UrlFetchApp = { fetch: (url, o) => {
+        if (idx < replies.length) { const r = replies[idx++]; return { getResponseCode: () => r.status, getContentText: () => r.text }; }
+        pendingCall = { url, o }; throw { __pause: true };
+      } };
+      try { vm.runInNewContext(source + '\nmain();', sandbox); return; }
+      catch (e) {
+        if (!e || !e.__pause) throw e;
+        Object.assign(ADS, snapshot); // yarım kalan koşunun yan etkilerini geri al
+        const res = await worker.fetch(new Request(pendingCall.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: pendingCall.o.payload }), env, ctx);
+        replies.push({ status: res.status, text: await res.text() });
+      }
+    }
+  }
+
+  const bad = await worker.fetch(new Request('https://api.test/api/script/plan', { method: 'POST', body: JSON.stringify({ key: 'yanlis', customer_id: '786-085-6850' }) }), env, ctx);
+  assert.equal(bad.status, 401);
+
+  // 1) Bot tıklaması → kampanya bilinmiyor → '*' satırı beklemede
+  await hit(key, '61.1.1.1', { cid: 's1', wd: true });
+  assert.deepEqual(T.blocked_ips.filter((r) => r.account_id === acc.id).map((r) => [r.campaign_id, r.status]), [['*', 'pending']]);
+  // Önizleme: hesap eşitlenir ama hiçbir şey eklenmez ve "eklendi" bildirilmez
+  ADS.preview = true; await runScript(); ADS.preview = false;
+  assert.equal(ADS.mutations, 0);
+  assert.deepEqual(T.blocked_ips.filter((r) => r.account_id === acc.id).map((r) => r.status), ['pending']);
+  // 2) Betik çalışır: kampanyaları bildirir, IP'yi ekler
+  await runScript();
+  assert.equal(acc.api_status, 'connected'); assert.ok(acc.script_synced_at); assert.equal(acc.avg_cpc, 31.5);
+  let mine = T.blocked_ips.filter((r) => r.account_id === acc.id);
+  assert.deepEqual(mine.map((r) => [r.campaign_id, r.status]), [['900', 'active']]);
+  assert.ok(ADS.excl.some((e) => e.ip === '61.1.1.1' && e.r === mine[0].criterion_resource));
+  // 3) Google'ın reddettiği IP "failed" olur
+  await api('POST', '/api/block', ADMIN, { account_id: acc.id, ip: '66.6.6.6' });
+  await runScript();
+  assert.equal(T.blocked_ips.find((r) => r.ip === '66.6.6.6').status, 'failed');
+  assert.equal(T.blocked_ips.find((r) => r.ip === '66.6.6.6').error, 'reddedildi');
+  T.blocked_ips.find((r) => r.ip === '66.6.6.6').status = 'removed';
+  // 4) Limit 3: elle eklenen 9.9.9.9 + 61.1.1.1 varken iki yeni IP → en eski panel kaydı döndürülür
+  await api('POST', '/api/block', ADMIN, { account_id: acc.id, ip: '62.2.2.2' });
+  await api('POST', '/api/block', ADMIN, { account_id: acc.id, ip: '63.3.3.3' });
+  await runScript();
+  assert.deepEqual(ADS.excl.map((e) => e.ip).sort(), ['62.2.2.2', '63.3.3.3', '9.9.9.9']);
+  assert.equal(T.blocked_ips.find((r) => r.ip === '61.1.1.1').status, 'rotated');
+  // 5) Engeli kaldır → 'removing' → betik Google Ads'ten çıkarır → 'removed'
+  const row = T.blocked_ips.find((r) => r.ip === '62.2.2.2');
+  await api('POST', '/api/unblock', ADMIN, { account_id: acc.id, ip_hash: row.ip_hash });
+  assert.equal(row.status, 'removing'); assert.ok(row.criterion_resource);
+  await runScript();
+  assert.equal(row.status, 'removed'); assert.equal(row.criterion_resource, null);
+  assert.deepEqual(ADS.excl.map((e) => e.ip).sort(), ['63.3.3.3', '9.9.9.9']);
+  // 6) Yapacak iş yokken betik Google Ads'e yazmaz
+  const m = ADS.mutations; await runScript(); assert.equal(ADS.mutations, m);
+  const key2 = await api('GET', '/api/script-key', ADMIN); assert.equal(key2.data.key, 'betik-anahtari');
+  assert.equal((await api('GET', '/api/script-key', clientUser.id)).status, 403);
 });
 await test('koruma kapalı hesapta kayıt alınmaz', async () => {
   await api('PATCH', `/api/accounts/${account.id}`, ADMIN, { protection_enabled: false });

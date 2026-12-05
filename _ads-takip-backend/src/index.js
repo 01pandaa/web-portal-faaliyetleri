@@ -5,6 +5,8 @@
 //                 GET  /api/oauth/callback        (Google OAuth dönüşü)
 //                 GET  /api/health | /api/whoami  (kurulum denetimi)
 //                 POST /api/cron                  (pg_cron; x-cron-key ile korunur)
+//                 POST /api/script/accounts | plan | report   (Google Ads betiği; betik anahtarıyla)
+//                 GET  /api/script-key            (ajans) betik anahtarı
 //  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
 //                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
 //                 PATCH  /api/accounts/:id        (ajans)
@@ -16,7 +18,7 @@ import { db } from './db.js';
 import { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } from './util.js';
 import { parseUA, botSignals, isDatacenter, evaluate } from './risk.js';
 import * as gads from './googleads.js';
-import { loadAccount, syncAccount, blockIp, unblockIp, processQueue } from './blocker.js';
+import { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport } from './blocker.js';
 
 const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -80,7 +82,7 @@ function resolveEnv(e) {
   };
 }
 
-const stored = { appSecret: null, cronKey: null, ok: false };
+const stored = { appSecret: null, cronKey: null, scriptKey: null, ok: false };
 /**
  * Şifreleme ve cron anahtarlarını veritabanından (wpf_settings) okur; izolat başına bir kez.
  * Anahtarlar API anahtarlarından bağımsızdır: Supabase anahtarları yenilense de bozulmaz.
@@ -88,10 +90,11 @@ const stored = { appSecret: null, cronKey: null, ok: false };
 async function loadSecrets(env) {
   if (!stored.ok) {
     try {
-      const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key)', select: 'key,value' });
+      const rows = await db.select(env, 'wpf_settings', { key: 'in.(app_secret,cron_key,script_key)', select: 'key,value' });
       for (const r of rows || []) {
         if (r.key === 'app_secret') stored.appSecret = r.value;
         if (r.key === 'cron_key') stored.cronKey = r.value;
+        if (r.key === 'script_key') stored.scriptKey = r.value;
       }
       stored.ok = !!stored.appSecret;
       stored.error = stored.ok ? null : 'wpf_settings tablosunda app_secret yok';
@@ -167,6 +170,7 @@ async function route(request, env, ctx, url, path) {
   if (path === '/api/cron' && m === 'POST') return cron(request, env);
   if (path === '/api/track' && m === 'POST') return track(request, env, ctx);
   if (path === '/api/oauth/callback' && m === 'GET') return oauthCallback(url, env);
+  if (path.startsWith('/api/script/') && m === 'POST') return scriptApi(request, env, path.slice(12));
 
   const user = await requireUser(request, env);
   const body = m === 'GET' || m === 'DELETE' ? {} : await request.json().catch(() => ({}));
@@ -175,6 +179,7 @@ async function route(request, env, ctx, url, path) {
   if (path === '/api/unblock' && m === 'POST') return manualUnblock(env, user, body);
 
   requireAgency(user);
+  if (path === '/api/script-key' && m === 'GET') return json({ key: stored.scriptKey });
   if (path === '/api/customers' && m === 'POST') return createCustomer(env, body);
   if (path === '/api/accounts' && m === 'POST') return json(await createAccount(env, body), 201);
 
@@ -418,6 +423,27 @@ async function trackLeave(env, ctx, account, ip, ipHash, b) {
     } catch (e) { console.error('leave-after', e.message); }
   })());
   return noContent();
+}
+
+// ------------------------------------------------------------------ Google Ads betiği
+
+async function scriptApi(request, env, action) {
+  const raw = await request.text();
+  if (raw.length > 8_000_000) throw new HttpError(413, 'İstek çok büyük');
+  let b; try { b = JSON.parse(raw); } catch { throw new HttpError(400, 'Geçersiz istek'); }
+  if (!stored.scriptKey || String(b.key || '') !== stored.scriptKey) throw new HttpError(401, 'Betik anahtarı geçersiz');
+
+  if (action === 'accounts') { // MCC betiği: panelde kayıtlı hesapların kimlikleri
+    const rows = await db.select(env, 'ads_accounts', { protection_enabled: 'eq.true', select: 'customer_id' });
+    return json({ accounts: rows.map((r) => r.customer_id) });
+  }
+  const d = digits(b.customer_id);
+  if (d.length !== 10) throw new HttpError(400, 'Müşteri kimliği geçersiz');
+  const account = await loadAccount(env, { customer_id: `eq.${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` });
+  if (!account) throw new HttpError(404, 'Bu Google Ads hesabı panelde kayıtlı değil');
+  if (action === 'plan') return json(await scriptPlan(env, account, b));
+  if (action === 'report') return json(await scriptReport(env, account, b));
+  throw new HttpError(404, 'Bulunamadı');
 }
 
 // ------------------------------------------------------------------ elle engelle / kaldır

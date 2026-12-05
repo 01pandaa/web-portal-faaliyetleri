@@ -68,6 +68,11 @@
   function apiBadge(a) {
     var map = { connected: ['ok', 'Bağlı'], pending: ['warn', 'Bağlantı bekliyor'], error: ['bad', 'Bağlantı hatası'] };
     var b = map[a.api_status] || map.pending;
+    if (a.script_synced_at) { // Google Ads betiğiyle bağlı: saatlik eşitleme durmuşsa uyar
+      var stale = Date.now() - new Date(a.script_synced_at).getTime() > 3 * 3600000;
+      return '<span class="badge ' + (stale ? 'warn' : 'ok') + '">' + (stale ? 'Betik çalışmıyor' : 'Bağlı (betik)') + '</span>' +
+        '<div class="cell-sub">Son eşitleme ' + esc(W.ago(a.script_synced_at)) + ' · ' + (a.campaigns || []).length + ' kampanya</div>';
+    }
     return '<span class="badge ' + b[0] + '" title="' + esc(a.api_status_detail || '') + '">' + b[1] + '</span>' +
       '<div class="cell-sub ellipsis" title="' + esc(a.api_status_detail || '') + '">' + esc(a.api_status === 'connected' ? (a.oauth_email || a.api_status_detail || '') : (a.api_status_detail || '')) + '</div>';
   }
@@ -95,9 +100,10 @@
       var actions = '';
       if (isAgency) {
         actions =
-          (a.api_status === 'connected'
+          (a.script_synced_at ? ''
+            : a.api_status === 'connected'
             ? '<button class="btn btn-secondary btn-sm" data-act="test" data-id="' + id + '" title="Bağlantıyı sına ve kampanya listesini yenile">Sına</button>'
-            : '<button class="btn btn-primary btn-sm" data-act="connect" data-id="' + id + '">Google ile bağla</button>') +
+            : '<a class="btn btn-primary btn-sm" href="kurallar.html?account=' + id + '#google-ads">Google Ads\'e bağla</a>') +
           '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + id + '">Düzenle</button>' +
           '<button class="btn btn-ghost btn-sm" data-act="delete" data-id="' + id + '" style="color:var(--bad)">Sil</button>';
       }
@@ -199,7 +205,7 @@
         '<td class="nowrap">' + esc(W.dateTime(b.blocked_at)) + (b.expires_at ? '<div class="cell-sub">Bitiş ' + esc(W.dateTime(b.expires_at)) + '</div>' : '') + '</td>' +
         '<td><span class="badge ' + gs[0] + '"' + (g.error ? ' title="' + esc(g.error) + '"' : '') + '>' + gs[1] + '</span>' +
           (state === 'failed' && g.error ? '<div class="cell-sub ellipsis" title="' + esc(g.error) + '">' + esc(g.error) + '</div>' : '') +
-          (state === 'pending' && a.api_status !== 'connected' ? '<div class="cell-sub">Hesap Google\'a bağlanınca gönderilecek</div>' : '') + '</td>' +
+          (state === 'pending' ? '<div class="cell-sub">' + (a.api_status !== 'connected' ? 'Hesap Google Ads\'e bağlanınca gönderilecek' : a.script_synced_at ? 'Bir sonraki saatlik eşitlemede eklenecek' : '') + '</div>' : '') + '</td>' +
         '<td class="actions"><button class="btn btn-secondary btn-sm" data-act="unblock" data-account="' + esc(b.account_id) + '" data-hash="' + esc(b.ip_hash) + '">Engeli kaldır</button></td></tr>';
     }).join('') + (order.length > 200 ? '<tr><td colspan="7" class="cell-sub" style="text-align:center">İlk 200 adres gösteriliyor (toplam ' + order.length + ').</td></tr>' : '');
   }
@@ -295,7 +301,7 @@
 
   function blockResult(r) {
     if (r.failed) W.toast('IP kaydedildi ancak Google Ads reddetti: ' + (r.error || 'bilinmeyen hata') + ' Sistem yeniden deneyecek.', 'error');
-    else if (r.pending && !r.active) W.toast(r.ip + ' engel listesine alındı; Google Ads\'e gönderilmeyi bekliyor.', 'ok');
+    else if (r.pending && !r.active) W.toast(r.ip + ' engel listesine alındı; bir sonraki eşitlemede Google Ads\'e eklenecek.', 'ok');
     else W.toast(r.ip + ' Google Ads\'te hariç tutuldu.', 'ok');
   }
 

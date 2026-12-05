@@ -169,6 +169,7 @@
       s.blocked.forEach(function (b) { if (b.account_id === id && b.status === 'pending') b.status = 'active'; });
       save(); return wait({ demo: true });
     },
+    scriptKey: function () { return wait('DEMO-BETIK-ANAHTARI'); },
     testAccount: function (id) {
       var s = load(), a = s.accounts.find(function (x) { return x.id === id; });
       if (a.api_status === 'connected') { s.blocked.forEach(function (b) { if (b.account_id === id && b.status === 'pending') b.status = 'active'; }); save(); }

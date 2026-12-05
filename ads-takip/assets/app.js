@@ -111,7 +111,7 @@
     }, function (e) { throw new Error(e.message === 'Failed to fetch' ? 'API sunucusuna ulaşılamadı' : e.message); });
   }
 
-  var ACCOUNT_COLS = 'id,user_id,name,website,customer_id,login_customer_id,site_key,protection_enabled,api_status,api_status_detail,api_checked_at,oauth_email,campaigns,avg_cpc,currency,last_hit_at,created_at';
+  var ACCOUNT_COLS = 'id,user_id,name,website,customer_id,login_customer_id,site_key,protection_enabled,api_status,api_status_detail,api_checked_at,oauth_email,campaigns,avg_cpc,currency,last_hit_at,script_synced_at,created_at';
   var CLICK_COLS = 'id,account_id,created_at,ip,ip_hash,ip_masked,gclid,gclid_status,campaign_id,campaign_name,device,browser,os,user_agent,country,as_org,dwell_ms,is_bounce,click_count,risk_score,risk_reasons,status';
 
   var live = {
@@ -140,6 +140,7 @@
     deleteAccount: function (id) { return api('DELETE', '/api/accounts/' + id); },
     connectGoogle: function (id) { return api('POST', '/api/accounts/' + id + '/oauth-url').then(function (d) { location.href = d.url; return d; }); },
     testAccount: function (id) { return api('POST', '/api/accounts/' + id + '/test'); },
+    scriptKey: function () { return api('GET', '/api/script-key').then(function (d) { return d.key; }); },
     disconnect: function (id) { return api('POST', '/api/accounts/' + id + '/disconnect'); },
     block: function (b) { return api('POST', '/api/block', b); },
     unblock: function (b) { return api('POST', '/api/unblock', b); },
