@@ -22,6 +22,18 @@ def yaz(y, s):
     open(tam, "w", encoding="utf-8").write(s)
 
 
+AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
+def tarih_yaz(iso):
+    y, a, g = iso.split("-")
+    return "%d %s %s" % (int(g), AYLAR[int(a) - 1], y)
+
+
+def kutu(baslik, metin, tur="ornek"):
+    return '<div class="post-box %s"><b>%s</b><p>%s</p></div>' % (tur, e(baslik), metin)
+
+
 def tablo(basliklar, satirlar):
     return ('<div class="sector-table-wrap"><table class="sector-table"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
             % ("".join('<th scope="col">%s</th>' % e(b) for b in basliklar),
@@ -33,6 +45,92 @@ def adimlar(liste):
 
 
 YAZILAR = [
+    {
+        "slug": "google-ads-butce-neden-bosa-gider",
+        "tarih": "2026-12-10", "etiket": "YENİ REHBER / 10 ARALIK 2026",
+        "eyebrow": "GOOGLE ADS / BÜTÇE YÖNETİMİ",
+        "title": "Google Ads'te Bütçe Neden Boşa Gider? Hesaplarda Gördüğümüz 6 Hata",
+        "desc": "Google reklamlarında para neden boşa gider? Ölçülmeyen WhatsApp ve aramalar, yanlış konum ayarı, sabırsız değişiklikler: 6 hata ve 10 dakikalık kontrol listesi.",
+        "h1": "Google Ads'te Bütçe Neden Boşa Gider? Hesaplarda Gördüğümüz 6 Hata",
+        "kart": "Ölçülmeyen aramalar, yanlış konum, sabırsız değişiklikler: bize gelen hesaplarda en sık gördüğümüz altı hata ve on dakikalık kontrol listesi.",
+        "gorsel": ("/assets/google-ads-veri-analizi-hedefleme.webp", "Google Ads bütçe yönetimi için veri analizi ve hedefleme ekranı", 2048, 1143),
+        "wa": "Merhaba, Google Ads bütçemin nereye gittiğini görmek istiyorum. Hesabıma bakabilir misiniz?",
+        "ozet": [
+            "Bütçenin boşa gitmesinin ilk nedeni azlığı değil, <strong>nereye gittiğinin ölçülmemesidir</strong>.",
+            "Konum ayarının varsayılanı, bölgenizde <em>bulunmayan</em> kişileri de kapsar.",
+            "İzlemek ile değiştirmek aynı şey değildir: her gün bakın, her gün değiştirmeyin.",
+            "Çok tıklama iyi haber değildir; işe dönmeyen tıklama sadece faturadır.",
+        ],
+        "govde": lambda: (
+            '<p class="lead">Bize gelen hesapların çoğunda sorun bütçenin küçüklüğü olmuyor. Sorun, paranın nereye gittiğini kimsenin bilmemesi oluyor: reklam yayında, tıklama geliyor, ay sonunda fatura kesiliyor; ama hangi aramanın telefon getirdiğini soran olduğunda cevap yok. Aşağıdaki altı hata, farklı sektörlerdeki hesaplarda tekrar tekrar karşılaştıklarımız.</p>'
+            '<h2 id="olcum">1. WhatsApp ve arama dönüşümü kurulmamış</h2>'
+            '<p>En pahalı hata bu, çünkü diğer bütün hataları görünmez kılıyor. Dönüşüm takibi yoksa Google Ads paneli size yalnızca tıklama sayısını gösterir. Tıklama ise müşteri değildir. Hangi kelimenin aramaya, hangisinin sadece ziyarete dönüştüğünü bilmeden yapılan her bütçe artışı tahmindir.</p>'
+            '<h3>Hesabınızda nasıl anlarsınız?</h3>'
+            '<p>Kampanya tablosundaki “Dönüşümler” sütununa bakın. Sıfırsa ya da sayı tıklama sayısına yakınsa (sayfa görüntüleme dönüşüm diye tanımlanmışsa) ölçüm yok demektir. İkinci durum daha sinsi: her şey yolunda görünür ama sayılan şey müşteri değildir.</p>'
+            '<h3>Ne kurulmalı?</h3>'
+            '<p>Türkiye\'de hizmet işletmelerinin müşterisi form doldurmaz; arar ya da WhatsApp\'tan yazar. Bu yüzden üç şey ölçülmeli: reklamdaki arama öğesine dokunma, sitedeki telefon numarasına dokunma ve WhatsApp butonuna dokunma. Bir ayrıntıyı bilmekte fayda var: Google\'ın belgesine göre mobil sitedeki numaraya tıklama ölçümü <em>görüşmeyi değil, tıklamayı</em> sayar. Yani bu sayı “kaç kişi aradı”yı değil, “kaç kişi aramaya niyetlendi”yi gösterir. Kusurlu ama hiç ölçmemekten kat kat iyi.</p>'
+            + kutu("Örnek senaryo", "Bir oto kurtarma hesabı düşünün: en çok tıklamayı “çekici fiyatları” kelimesi alıyor ve hesap sahibi bunu en iyi kelimesi sanıyor. Arama ölçümü kurulduğunda tablo tersine dönebilir: fiyat soranlar numaraya dokunmuyor, aramalar “en yakın çekici” ve ilçe adlı sorgulardan geliyor. Bütçeyi artırmaya gerek kalmaz; yerini değiştirmek yeter.")
+            + '<p>Kurulumun adımlarını <a href="/blog/google-ads-donusum-takibi-2026/">dönüşüm takibi rehberimizde</a> tek tek anlattık.</p>'
+            '<h2 id="konum">2. Hedeflenen konum Google\'a doğru anlatılmamış</h2>'
+            '<p>“Ben sadece Seyhan\'ı seçtim, neden İstanbul\'dan tıklama geliyor?” sorusunu çok duyuyoruz. Cevap, çoğu kişinin fark etmediği bir ayarda: Google Ads\'in varsayılan konum seçeneği, hedeflediğiniz yerde bulunanların yanında o yere <em>ilgi gösterenleri</em> de kapsar. Başka şehirden “Adana çilingir” yazan biri bu tanıma girer.</p>'
+            '<h3>Kontrol kriteri</h3>'
+            '<p>Kampanya ayarlarında Konumlar bölümünü açın, “Konum seçenekleri”ne girin. “Bulunma veya ilgi” seçiliyse ve işiniz müşterinin fiziksel olarak orada olmasını gerektiriyorsa, “Bulunma” seçeneğine geçin. Bu değişiklik gösterim sayısını azaltabilir. Azalan kısım, zaten size gelemeyecek olan kişilerdir.</p>'
+            '<h3>Kaçınılması gereken hata</h3>'
+            '<p>Bu ayarı herkes için kapatmak. Çiçekçi, transfer firması ya da otel gibi işlerde müşteri çoğu zaman başka şehirdedir ve sizin bölgenizi arar; onlar için “ilgi” seçeneği kazançtır. Kural şu: müşteriniz size gelirken ya da siz ona giderken aynı şehirde olmak zorundaysa “Bulunma”; değilse varsayılan kalabilir. Bir de hariç tutma var: gidemediğiniz ilçeleri hedeflememek yetmez, ayrıca hariç tutun.</p>'
+            '<h2 id="sabir">3. Reklamın oturması beklenmiyor</h2>'
+            '<p>Reklam pazartesi açılıyor, çarşamba telefon az diye teklif yükseltiliyor, cuma metin değişiyor, ertesi hafta kampanya baştan kuruluyor. Bu döngüdeki hesap hiçbir zaman dengeye gelmiyor, çünkü her büyük değişiklik sistemi yeniden başa sarıyor.</p>'
+            '<h3>Google ne diyor?</h3>'
+            '<p>Otomatik teklif stratejilerinde panelde görülen “Öğrenme” durumu en fazla yedi gün sürer; ama Google performansın oturması için bundan fazlasını, birkaç <em>dönüşüm döngüsünü</em> beklemeyi önerir. Dönüşüm döngüsü, tıklamadan müşteriye geçen süredir. Çekicide bu dakikalar, emlakta haftalardır; yani bekleme süresi takvime değil işinize bağlıdır.</p>'
+            '<h3>İzlemek ile değiştirmek farklıdır</h3>'
+            '<p>Burada sık yapılan yanlış çıkarım “o zaman iki hafta hiç bakmayalım” oluyor. Hayır: her gün bakın, ama dokunacağınız şeyi seçin. İlk iki hafta arama terimlerini okuyup alakasız kelimeleri engellemek serbest; bu sistemi bozmaz, temizler. Teklif stratejisini, bütçeyi ve kampanya yapısını ise aynı hafta içinde üst üste değiştirmeyin.</p>'
+            '<h2 id="sektor">4. Her sektörün geri dönüş süresi aynı sanılıyor</h2>'
+            '<p>Komşunuzun reklamı ilk gün telefon getirdi diye sizinki de getirmek zorunda değil. Sektörler arasındaki fark, reklamın kalitesinden değil müşterinin karar süresinden gelir.</p>'
+            + tablo(["İş türü", "Müşterinin kararı", "Reklamı ne zaman yargılamalı"], [
+                ("Acil hizmet: çekici, çilingir, tesisat", "Dakikalar içinde", "Birkaç gün yeterli veri verir"),
+                ("Planlı hizmet: nakliyat, güzellik, çiçek", "Günler içinde, birkaç teklif alarak", "İki-üç hafta"),
+                ("Uzun karar: emlak, proje satışı", "Haftalar, bazen aylar", "En az birkaç ay"),
+            ])
+            + '<p>Hatanın iki yönü var: acil hizmet reklamını aylarca “oturur” diye beklemek de, emlak reklamını bir haftada kapatmak da para kaybıdır. Kendi sektörünüzün arama davranışını <a href="/sektorler/">sektörel reklam rehberlerinde</a> ayrı ayrı anlattık.</p>'
+            '<h2 id="rekabet">5. Rekabetin yüksek olduğu yerde bütçe sabit tutuluyor</h2>'
+            '<p>Bazı sektör ve şehirlerde rakipler teklif yükselttikçe, aynı bütçeyle reklamınız sayfanın altına iner ya da hiç görünmez olur. Bunu “reklam bozuldu” diye yorumlamak yanlış; açık artırmadaki yeriniz değişmiştir. Google reklamın sırasını yalnızca teklife göre değil, reklam ve sayfa kalitesiyle birlikte hesaplar; yani her düşüşün çaresi para değildir.</p>'
+            '<h3>Hangisi olduğunu iki sütun söyler</h3>'
+            '<p>Kampanya tablosuna “Arama gösterim payı kaybı (bütçe)” ve “Arama gösterim payı kaybı (sıralama)” sütunlarını ekleyin. Bütçe kaybı yüksekse paranız gün bitmeden tükeniyor demektir. Sıralama kaybı yüksekse teklifiniz ya da reklam kaliteniz rakiplerin gerisindedir.</p>'
+            + kutu("Kaçınılması gereken hata", "Bütçe kaybı yüksek diye hemen bütçeyi artırmak. Önce bölgeyi ve saatleri daraltın: günlük bütçesi öğlene kadar biten bir hesapta, yayını en çok iş getiren saatlere ve ilçelere indirmek çoğu zaman bütçe artırmaktan önce denenmesi gereken adımdır. Bütçe, ölçüm ve hedefleme düzgünken artırılır.", "uyari")
+            + '<h2 id="kelime">6. Gereksiz tıklama getiren kelimeler engellenmiyor</h2>'
+            '<p>Çok tıklama almak başarı gibi görünür; çoğu zaman tersidir. Geniş eşlemeli bir “çilingir” kelimesi, reklamınızı “çilingirlik kursu”, “çilingir maaşı” ve “kilit nasıl açılır” aramalarında da gösterebilir. Her biri ücretli tıklamadır ve hiçbiri müşteri değildir.</p>'
+            '<h3>Haftalık rutin</h3>'
+            '<p>Haftada bir gün arama terimleri raporunu açın. İş ilanı, kurs, “nasıl yapılır”, ücretsiz, ikinci el ve rakip marka adı içeren sorguları negatif anahtar kelime olarak ekleyin. İlk ay bu liste hızla büyür, sonra yavaşlar; ama hiç bitmez. Bir kez yapılıp bırakılan negatif kelime çalışması, üç ay sonra yeniden sızdırmaya başlar.</p>'
+            '<h3>Kaçınılması gereken hata</h3>'
+            '<p>Fazla engellemek. “Fiyat” kelimesini toptan engelleyen bir nakliyat hesabı, teklif almak isteyen gerçek müşteriyi de dışarıda bırakır. Engellemeden önce o sorgunun dönüşüm getirip getirmediğine bakın; bu yüzden birinci madde her şeyin önünde. Ayrıntısı <a href="/blog/google-ads-negatif-anahtar-kelimeler/">negatif anahtar kelimeler rehberinde</a>.</p>'
+            '<h2 id="kontrol">On dakikalık hesap kontrolü</h2>'
+            '<p>Kendi hesabınızı ya da ajansınızın yönettiği hesabı şu altı soruyla kontrol edebilirsiniz. Birine “hayır” diyorsanız, bütçenizin bir kısmı büyük olasılıkla boşa gidiyor.</p>'
+            '<ol class="sector-steps">'
+            '<li><h3>Arama ve WhatsApp dönüşüm olarak sayılıyor mu?</h3>Dönüşümler sütunu sıfır ya da tıklamaya eşitse hayır.</li>'
+            '<li><h3>Konum seçeneği işinize uygun mu?</h3>Yerel hizmette “Bulunma” seçili olmalı.</li>'
+            '<li><h3>Gidemediğiniz bölgeler hariç tutulmuş mu?</h3>Hedeflememek yetmez.</li>'
+            '<li><h3>Son iki haftada yapı kaç kez değişti?</h3>Üst üste büyük değişiklik varsa sonuçlar yorumlanamaz.</li>'
+            '<li><h3>Gösterim payını bütçe mi, sıralama mı kaybettiriyor?</h3>İkisinin çaresi farklıdır.</li>'
+            '<li><h3>Arama terimleri en son ne zaman okundu?</h3>Bir aydan eskiyse sızıntı vardır.</li>'
+            '</ol>'
+            '<h2 id="ajans">Ajansla çalışıyorsanız sorulacak dört soru</h2>'
+            '<p>Bu yazıdaki hataların çoğu kötü niyetten değil, takip edilmemekten doğar. Bir ajansla çalışıyorsanız şunları sormak sizin hakkınız: Reklam hesabı kimin adına açık? Hangi dönüşümler ölçülüyor? Arama terimleri raporunu görebilir miyim? Ay sonunda tıklama değil, arama ve iş sayısı raporlanıyor mu? Bizim <a href="/google-ads/">Google Ads yönetimi</a> hizmetinde hesap müşterinin adına açılır; ölçülen dönüşümler ve arama terimleri aylık raporda paylaşılır. Kendi hesabınız için <a href="/iletisim/">ücretsiz ön görüşme</a> isteyebilirsiniz.</p>'),
+        "sss": [
+            ("Google Ads bütçem neden çabuk bitiyor?", "En sık nedenler; alakasız aramalarda görünmek, hizmet vermediğiniz bölgelerden tıklama almak ve reklamın tüm gün yayında olmasıdır. Arama terimleri raporu, konum seçeneği ve reklam zamanlaması ilk bakılacak üç yerdir."),
+            ("Reklamın oturması ne kadar sürer?", "Google'a göre panelde görülen Öğrenme durumu en fazla yedi gün sürer; performansın dengelenmesi ise birkaç dönüşüm döngüsü alır. Dönüşüm döngüsü sektöre göre değişir: acil hizmetlerde günler, emlak gibi uzun kararlı işlerde haftalar."),
+            ("Çok tıklama almam iyi bir şey değil mi?", "Yalnızca tıklamalar aramaya ya da mesaja dönüyorsa. Dönüşüm takibi olmadan tıklama sayısı, reklamın işe yaradığını göstermez; sadece ne kadar harcadığınızı gösterir."),
+            ("Rekabet yüksekse bütçeyi artırmak şart mı?", "Her zaman değil. Önce gösterim payını bütçenin mi sıralamanın mı kaybettirdiğine bakılır. Bütçe kaybında bölge ve saat daraltmak, sıralama kaybında reklam ve sayfa kalitesini iyileştirmek çoğu zaman bütçe artırmadan önce denenir."),
+        ],
+        "kaynaklar": [
+            ("Telefon araması dönüşüm izleme hakkında", "https://support.google.com/google-ads/answer/6100664?hl=tr"),
+            ("Mobil web sitesindeki telefon numarası tıklamalarını ölçme", "https://support.google.com/google-ads/answer/6095878?hl=tr"),
+            ("Gelişmiş konum seçenekleri hakkında", "https://support.google.com/google-ads/answer/1722038?hl=tr"),
+            ("Hedeflediğiniz konumların dışından gelen tıklamaları önleme", "https://support.google.com/google-ads/answer/9376662?hl=tr"),
+            ("Akıllı Teklif öğrenme durumu hakkında", "https://support.google.com/google-ads/answer/13020501?hl=tr"),
+            ("Gösterim payı verilerini alma", "https://support.google.com/google-ads/answer/7103314?hl=tr"),
+            ("Reklam Sıralaması hakkında", "https://support.google.com/google-ads/answer/1722122?hl=tr"),
+            ("Negatif anahtar kelimeler hakkında", "https://support.google.com/google-ads/answer/2453972?hl=tr"),
+        ],
+    },
     {
         "slug": "google-reklami-verdim-telefon-gelmiyor",
         "tarih": "2026-12-02", "etiket": "YENİ REHBER / 2 ARALIK 2026",
@@ -137,6 +235,7 @@ def main():
                 {"@type": "ListItem", "position": 3, "name": y["h1"], "item": url}]},
         ]
         wa = "https://wa.me/905451944026?text=" + quote(y["wa"])
+        govde = y["govde"]()
         sayfa = "".join([
             '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFFFFF">',
             '<title>%s</title><meta name="description" content="%s"><meta name="robots" content="index,follow"><link rel="canonical" href="%s">' % (e(y["title"]), e(y["desc"]), url),
@@ -146,11 +245,16 @@ def main():
             "".join('<script type="application/ld+json">%s</script>' % json.dumps(x, ensure_ascii=False) for x in ld), "\n", betik, "</head><body>", header,
             '<main><nav class="sector-crumbs" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a> / <a href="/blog/">Blog</a> / %s</nav>' % e(y["h1"]),
             '<article class="section legal-page" style="max-width:980px"><div class="eyebrow">%s</div><h1>%s</h1>' % (e(y["eyebrow"]), e(y["h1"])),
-            y["govde"](),
+            '<p class="post-meta"><span>Yazan: <a href="/hakkimizda/">Web Portal Faaliyetleri</a></span><span>Güncelleme: <time datetime="%s">%s</time></span><span>Okuma süresi: yaklaşık %d dakika</span></p>'
+            % (y["tarih"], tarih_yaz(y["tarih"]), max(2, round(len(re.sub(r"<[^>]+>", " ", govde).split()) / 180))),
+            ('<aside class="post-summary" aria-label="Özet"><strong>Bu yazıdan aklınızda kalması gerekenler</strong><ul>%s</ul></aside>' % "".join("<li>%s</li>" % x for x in y["ozet"])) if y.get("ozet") else "",
+            govde,
             '<figure class="sector-figure" style="margin:36px 0"><img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async" style="aspect-ratio:auto"></figure>' % (g, e(galt), gw, gh),
             '<aside class="cta-inline"><div><strong>Hesabınıza ücretsiz bakalım</strong><span>Kısa bir ön görüşmede durumunuzu inceleyip size uygun adımı söyleyelim.</span></div><div class="actions"><a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan yazın</a><a class="btn btn-primary" href="tel:+905451944026">Hemen arayın</a></div></aside>' % wa,
             '<h2 id="sss">Sıkça sorulan sorular</h2><div class="sector-faq">%s</div>' % "".join(
                 "<details%s><summary><h3>%s</h3></summary><p>%s</p></details>" % (" open" if i == 0 else "", e(q), e(a)) for i, (q, a) in enumerate(y["sss"])),
+            ('<h2 id="kaynaklar">Resmî Google kaynakları</h2><p>Bu yazıdaki teknik bilgiler Google\'ın kendi yardım belgelerine dayanır:</p><ul class="post-sources">%s</ul>'
+             % "".join('<li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>' % (u, e(t)) for t, u in y["kaynaklar"])) if y.get("kaynaklar") else "",
             '<p style="margin-top:28px"><a href="/blog/">← Tüm blog yazıları</a></p></article></main>', footer, yuzen, "</body></html>\n"])
         yaz("blog/%s/index.html" % y["slug"], sayfa)
         loc = "<loc>%s</loc>" % url

@@ -42,3 +42,9 @@
 .sector-more{margin-top:20px!important;font-size:14px!important;color:#475569}.sector-more a{color:#2563EB;font-weight:600}
 @media(max-width:800px){.work-steps{grid-template-columns:1fr}.mistake-row{grid-template-columns:1fr}.mistake-row .yanlis{border-right:0;border-bottom:1px solid #FECACA}.cta-inline{padding:20px}.cta-inline .actions{width:100%}.cta-inline .btn{flex:1;text-align:center}}
 .legal-page .btn-primary,.legal-page .whatsapp-cta{color:#0F172A}.legal-page .sector-toc a{font-weight:600;color:#334155}.legal-page .sector-faq details p{font-size:16px;margin:0}
+/* Blog yazısı şablonu: künye, özet kutusu, örnek/uyarı kutuları, kaynaklar */
+.post-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 22px!important;padding-bottom:16px;border-bottom:1px solid #E2E8F0;font-size:14px!important;color:#475569!important}.post-meta a{font-weight:600}
+.post-summary{margin:26px 0;padding:22px 26px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:16px}.post-summary strong{display:block;color:#0F172A;font-size:17px;margin-bottom:10px}.post-summary ul{margin:0 0 0 20px}.post-summary li{font-size:16px;margin-bottom:6px;color:#334155}.post-summary li strong{display:inline;font-size:inherit;margin:0}
+.post-box{margin:22px 0;padding:18px 22px;border-radius:14px;border:1px solid #E2E8F0;background:#F8FAFC}.post-box b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#2563EB;margin-bottom:6px}.post-box p{font-size:16px!important;margin:0!important}.post-box.uyari{background:#FFFBEB;border-color:#FDE68A}.post-box.uyari b{color:#92400E}
+.legal-page h3{font-size:20px;line-height:1.3;margin:26px 0 8px}.legal-page .sector-steps li h3,.legal-page .sector-faq summary h3{margin:0}.legal-page .sector-steps li h3{font-size:18px;margin-bottom:2px}.legal-page .sector-faq summary h3{font-size:17px}
+.post-sources{margin:10px 0 0 20px;font-size:15px}.post-sources li{margin-bottom:6px}
