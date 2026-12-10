@@ -46,6 +46,71 @@ def adimlar(liste):
 
 YAZILAR = [
     {
+        "slug": "google-ads-ne-zaman-sonuc-verir",
+        "tarih": "2026-12-10", "etiket": "YENİ YAZI / 10 ARALIK 2026",
+        "eyebrow": "GOOGLE ADS / BEKLENTİ VE SABIR",
+        "title": "Google Ads Ne Zaman Sonuç Verir? Aç-Kapa Yapmanın Bedeli",
+        "desc": "Google reklamı kaç günde sonuç verir? Reklam kontak anahtarı değildir: dört aşaması, kaba hesabı ve ilk yıl ile ikinci yıl arasındaki farkı sahadan anlatıyoruz.",
+        "h1": "Google Ads Ne Zaman Sonuç Verir? Reklamı Aç-Kapa Yapmanın Bedeli",
+        "kart": "Reklam kontak anahtarı değildir. Aç-kapa yapanların kaçırdığı hesap: ilk işin kârı değil, biriken müşteri.",
+        "gorsel": ("/assets/google-ads-reklam-ziyaret-donusum.webp", "Google Ads reklamından ziyarete ve müşteriye dönüşüm süreci", 2048, 1143),
+        "wa": "Merhaba, Google reklamından ne zaman ve ne kadar sonuç bekleyebileceğimi konuşmak istiyorum.",
+        "ozet": [
+            "Google Ads bir <strong>kontak anahtarı değildir</strong>; çevirdiğiniz an iş yağmaz.",
+            "Reklamı üç günde bir açıp kapatmak, sabretmekten daha pahalıdır.",
+            "Reklam sizi zengin etmez; <em>günde on işi on beşe</em> çıkarır ve bunun bir kısmı reklam gideridir.",
+            "Asıl kazanç ilk işte değil, <strong>numaranızı kaydeden müşteride</strong> birikir.",
+        ],
+        "govde": lambda: (
+            '<p class="lead">Çekiciden çiçekçiye, tesisatçıdan nakliyeciye kadar hemen her müşteride aynı sahneyi yaşıyoruz. Reklam sabah açılıyor, akşam telefon geliyor: “Para gitti, iş gelmedi.” İki gün sonra reklam kapatılıyor. Bir hafta sonra yeniden açılıyor. Sonra yine kapanıyor. Bu yazıyı o telefonları açan herkese aynı şeyi bir kez de yazılı anlatmak için kaleme aldık.</p>'
+            '<h2 id="anahtar">Reklam kontak anahtarı değildir</h2>'
+            '<p>Çoğu işletme sahibi Google\'a reklam vermeyi arabanın kontağını çevirmek ya da kapının kilidini açmak gibi düşünüyor: anahtarı çevirirsin, motor çalışır; kilidi açarsın, eve girersin. Google Ads böyle çalışmıyor. Reklamı yayına almak işin sonu değil, ilk günü.</p>'
+            '<p>Bizim gözümüzde her reklam hesabı dört aşamadan geçer. Hangi aşamada olduğunuzu bilirseniz, o gün neye üzülüp neye üzülmeyeceğinizi de bilirsiniz.</p>'
+            + tablo(["Aşama", "Ne oluyor", "Bu aşamada beklenmemesi gereken"], [
+                ("1. Giriş", "Reklam yayına girer, ilk tıklamalar ve ilk aramalar gelir.", "Harcanan paranın aynı gün geri dönmesi"),
+                ("2. Gelişme", "Veri birikir: hangi arama iş getiriyor, hangisi sadece para yiyor, görünmeye başlar.", "Her günün bir öncekinden iyi geçmesi"),
+                ("3. Geliştirme", "İş getirmeyen kısım ayıklanır, getiren kısım güçlendirilir. Emeğin büyüğü buradadır.", "Dokunmadan kendi kendine düzelmesi"),
+                ("4. Sonuçlandırma", "Bir işin size kaça mal olduğu belli olur; bütçe artık tahminle değil hesapla konuşulur.", "Bu noktaya ilk haftada varılması"),
+            ])
+            + '<p>Üçüncü aşamayı bilerek kısa yazdık. Orası her hesapta ayrı işler; çekicide yapılanla çiçekçide yapılan aynı değildir ve bizim asıl işimiz de odur.</p>'
+            '<h2 id="reklam-disi">Sorun her zaman reklamda değildir</h2>'
+            '<p>Reklam müşteriyi kapınıza kadar getirir. Kapıdan içeri girip girmeyeceği sizin tarafınıza bağlıdır. Telefon üçüncü çalışta açılmıyorsa, web sitesi telefonda geç açılıyorsa, numara sayfanın en altına saklanmışsa ya da fiyat sorana “sonra dönerim” deniyorsa, en iyi kurulmuş reklam da para yakar.</p>'
+            '<p>Bu yüzden bir hesabı aldığımızda yalnızca reklama bakmayız; siteye, telefonun nasıl karşılandığına, işin kendisine de bakarız. Bazen çözülmesi gereken şey reklam değil, sitedeki tek bir sayfadır. Bunu duymak hoş olmayabilir ama reklam bütçesini artırmaktan ucuzdur. Telefonun neden çalmadığını ayrı bir yazıda anlattık: <a href="/blog/google-reklami-verdim-telefon-gelmiyor/">Google reklamı verdim, telefon gelmiyor</a>.</p>'
+            '<h2 id="ac-kapa">Aç-kapa yapmak neden beklemekten pahalıdır?</h2>'
+            '<p>Para cepten çıkarken insanın eli titrer; bunu anlıyoruz. Harcama ekranda saniye saniye görünür, kazanç ise gecikerek gelir. Reklamı kapatma isteği tam bu arada doğar.</p>'
+            '<p>Ama her kapatıp açışta kaybedilen şey yalnızca o günlerin işi değildir. Google\'ın kendi belgeleri iki şeyi açıkça söylüyor. Birincisi, tıklama ile müşteri arasında bir gecikme vardır; bugün tıklayan kişi yarın ya da gelecek hafta arayabilir, bu yüzden son günlerin sonucu her zaman olduğundan kötü görünür. İkincisi, bir kampanyayı değerlendirmek için en az iki hafta ya da üç “dönüşüm döngüsü” (hangisi uzunsa) beklenmesi önerilir. Üç gün yayında kalıp kapatılan reklam, hakkında karar verilecek kadar veri bırakmaz. Yani kapattığınızda elinizde “işe yaramadı” bilgisi bile kalmaz; yalnızca harcanmış para kalır.</p>'
+            + kutu("Sahada gördüğümüz", "Reklamı ayda dört kez açıp kapatan işletme, ay sonunda aynı parayı harcamış ama dört ayrı “ilk hafta” yaşamış olur. Hiçbirinde ikinci aşamaya geçilmez. En pahalı reklam, sürekli baştan başlayan reklamdır.", "uyari")
+            + '<p>Bunun tersi de doğru: beklemek, gözü kapalı beklemek demek değildir. Aramalar ve WhatsApp mesajları ölçülüyorsa beklemenin bir anlamı vardır. Ölçülmüyorsa neyi beklediğinizi bilemezsiniz. Bu konuyu <a href="/blog/google-ads-butce-neden-bosa-gider/">bütçenin neden boşa gittiğini anlattığımız yazıda</a> açtık.</p>'
+            '<h2 id="hesap">Kaba hesap: 1.000 lira, 10 tıklama, 3 iş</h2>'
+            '<p>Şehir içi araç taşıma yapan bir çekiciyi düşünelim. Rakamlar temsili, mantık gerçek. Reklama 1.000 lira gitti ve karşılığında 10 tıklama geldi. Tıklama başına 100 lira; kâğıt üstünde pahalı duruyor. O on kişiden üçü aradı ve iş verdi.</p>'
+            '<p>Sorulacak soru “tıklama kaç lira?” değil, “üç iş bana ne bıraktı?” sorusudur. Bir taşımanın bedelini siz bizden iyi bilirsiniz; üç işin toplamı 1.000 lirayı rahatça karşılıyorsa o reklam görevini yapmıştır. On tıklamadan bir iş çıksaydı hesap değişirdi. Reklamı yargılayacak rakam tıklama fiyatı değil, <strong>bir işin size kaça geldiğidir</strong>.</p>'
+            '<h2 id="zenginlik">Google kimseyi zengin etmez; on işi on beş yapar</h2>'
+            '<p>İkinci yanlış beklenti bunun tam tersi yönde: reklam verdim, para yağacak. Yağmaz. Dürüst tablo şuna benzer: günde on müşteriniz varsa, iyi yönetilen bir reklam bunu on beşe çıkarabilir. O fazladan beş işin iki ya da üçünün kazancı reklam giderine gider. Elinizde kârlı yapılmış iki-üç fazladan iş kalır.</p>'
+            '<p>Küçük mü? Ayın otuz gününe yayınca küçük değil. Üstelik bu hesabın içinde görünmeyen iki kalem daha var: adınız o bölgede aranır hâle gelir ve her yeni müşteri bir numara demektir.</p>'
+            '<h2 id="uzun-vade">Asıl kazanç ilk işte değil, kalan numarada</h2>'
+            '<p>Reklamla gelen müşteri bir kez gelip kaybolmaz. Numaranız telefonunda kalır. Memnun kaldıysa bir dahaki sefer Google\'a yazmaz, doğrudan sizi arar; komşusuna, iş arkadaşına sizi söyler. O ikinci ve üçüncü iş için reklama tek kuruş ödemezsiniz.</p>'
+            + kutu("Örnek hesap (temsili rakamlar)", "Bir işletme 2026 boyunca reklama 500.000 lira harcadı ve reklamdan gelen işlerden 350.000 lira kazandı diyelim. Kâğıt üstünde 150.000 lira açık var ve çoğu kişi burada reklamı keser. Ama 2027'ye girerken elinde bir yılda biriktirdiği müşteriler vardır. Onların tekrar araması ve tavsiyesi için ayrıca reklam parası ödenmez; ilk yılın açığını kapatan çoğu zaman ikinci yılın bu sessiz işleridir.")
+            + '<p>Bu hesap iki şarta bağlı ve ikisini de saklamayalım. Birincisi, müşteri memnun kalmış olmalı; kötü yapılan işi hiçbir reklam geri getirmez. İkincisi, işinizin tekrar eden ya da tavsiyeyle yayılan bir tarafı olmalı. Ömründe bir kez alınan bir hizmette hesabın ilk işten çıkması gerekir.</p>'
+            '<h2 id="kimler">Bu mantık hangi mesleklerde işler?</h2>'
+            '<p>Çekici, taksi ve transfer, su tesisatçısı, elektrikçi, çilingir, nakliyat, çiçekçi: müşterinin telefona sarıldığı ve memnun kalınca numarayı sakladığı her işte. Bu mesleklerin her biri için arama davranışını ayrı ayrı yazdık; <a href="/sektorler/">sektörel Google reklam rehberlerinde</a> kendi işinizi bulabilirsiniz. Örneğin <a href="/google-cekici-reklami-verme/">Google\'a çekici reklamı verme</a> sayfası acil aramanın nasıl farklı davrandığını anlatır.</p>'
+            '<p>Avukatlık, psikoloji, diyetisyenlik ve diş hekimliği gibi mesleklerde ücretli reklam mevzuatla sınırlıdır. Orada araç değişir (reklam yerine İşletme Profili ve organik görünürlük), mantık aynı kalır: bugün kazanılan danışan, yıllarca sizi tavsiye eden kişidir.</p>'
+            '<h2 id="ne-zaman-durmali">Peki ne zaman “yeter” demeli?</h2>'
+            '<p>Sabır tavsiyesi, sonsuza kadar para harcayın demek değildir. Şu üç durumda beklemek çözüm olmaz: aramalar ve mesajlar hiç ölçülmüyorsa, haftalar geçtiği hâlde tek bir arama gelmemişse, ya da gelen aramalar sürekli sizin yapmadığınız işi soruyorsa. Bunlar sabır sorunu değil kurulum sorunudur ve beklemekle düzelmez.</p>'
+            '<p>Bizim <a href="/google-ads/">Google Ads yönetimi</a> hizmetinde ilk görüşmede konuştuğumuz şey bütçe değil, beklentidir: işiniz hangi hızda geri dönüş veren bir iş, ilk ay neye bakacağız, hangi rakamı görürsek devam, hangisini görürsek değişiklik. Bunu baştan konuşan müşteri reklamı üç günde kapatmıyor. Kendi işiniz için bu konuşmayı yapmak isterseniz <a href="/iletisim/">ücretsiz ön görüşme</a> isteyebilirsiniz.</p>'),
+        "sss": [
+            ("Google reklamı kaç günde sonuç verir?", "İşe göre değişir. Çekici, çilingir gibi acil hizmetlerde ilk aramalar aynı gün gelebilir; reklamın gerçekten işe yarayıp yaramadığına karar vermek için ise Google en az iki hafta ya da üç dönüşüm döngüsü beklenmesini önerir."),
+            ("Reklamı kapatıp açmak zarar verir mi?", "Evet. Her kapatıp açışta reklam ilk haftasını yeniden yaşar ve hakkında karar verecek kadar veri birikmez. Aynı para harcanır ama hesap hiçbir zaman olgunlaşmaz."),
+            ("Google Ads ile ilk yıl zarar etmek normal mi?", "Tekrar eden ya da tavsiyeyle büyüyen işlerde ilk yıl reklam gideri, reklamdan gelen ilk işlerin kazancını aşabilir. Fark çoğu zaman sonraki yıllarda, biriken müşterilerin reklamsız geri dönüşüyle kapanır. Bir kez alınan hizmetlerde ise hesabın ilk işten çıkması gerekir."),
+            ("Tıklama pahalıysa reklam verilmez mi?", "Bakılacak rakam tıklama fiyatı değil, bir işin size kaça mal olduğudur. Tıklaması pahalı ama on tıklamadan üç iş çıkan bir reklam, tıklaması ucuz ama iş getirmeyen reklamdan kârlıdır."),
+        ],
+        "kaynaklar": [
+            ("Akıllı Teklif öğrenme durumu hakkında", "https://support.google.com/google-ads/answer/13020501?hl=tr"),
+            ("Akıllı Teklif performansını ölçmeye yönelik ipuçları", "https://support.google.com/google-ads/answer/6268633?hl=tr"),
+            ("Müşterilerinizin dönüşüm gerçekleştirmesinin ne kadar sürdüğünü öğrenme", "https://support.google.com/google-ads/answer/6239119?hl=tr"),
+            ("Akıllı Teklif ile başarıya ulaşma", "https://support.google.com/google-ads/answer/6167141?hl=tr"),
+        ],
+    },
+    {
         "slug": "google-ads-butce-neden-bosa-gider",
         "tarih": "2026-12-10", "etiket": "YENİ REHBER / 10 ARALIK 2026",
         "eyebrow": "GOOGLE ADS / BÜTÇE YÖNETİMİ",
