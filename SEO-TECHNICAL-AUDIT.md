@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **174**
+HTML sayfası: **175**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **4**
-- Canonical kullanılan sayfa: **170**
+- Canonical kullanılan sayfa: **171**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -64,6 +64,7 @@ HTML sayfası: **174**
 | `blog/google-ads-ai-max-2026/index.html` | Google Ads AI Max 2026: Nedir, Nasıl Çalışır ve Nasıl Yönetilir? | 207 | https://www.webportalfaaliyetleri.com/blog/google-ads-ai-max-2026/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-ajansi-2026/index.html` | Google Ads Ajansı 2026: İyi Bir Google Ads Ajansı Nasıl Seçilir? | 170 | https://www.webportalfaaliyetleri.com/blog/google-ads-ajansi-2026/ | 1 | 1 | 0 | False | False |
 | `blog/google-ads-anahtar-kelime-secimi-2026/index.html` | Google Ads Anahtar Kelime Seçimi 2026 | Eşleme, Niyet ve Negatif Kelimeler | 190 | https://www.webportalfaaliyetleri.com/blog/google-ads-anahtar-kelime-secimi-2026/ | 1 | 2 | 0 | False | False |
+| `blog/google-ads-butce-neden-bosa-gider/index.html` | Google Ads'te Bütçe Neden Boşa Gider? Hesaplarda Gördüğümüz 6 Hata | 160 | https://www.webportalfaaliyetleri.com/blog/google-ads-butce-neden-bosa-gider/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-donusum-takibi-2026/index.html` | Google Ads Dönüşüm Takibi 2026: Form, Telefon, WhatsApp ve Satış Ölçümü | 187 | https://www.webportalfaaliyetleri.com/blog/google-ads-donusum-takibi-2026/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-fiyatlari/index.html` | Google Ads Fiyatları 2026: Reklam Bütçesi ve Ajans Ücreti Rehberi | 166 | https://www.webportalfaaliyetleri.com/blog/google-ads-fiyatlari/ | 1 | 1 | 0 | False | False |
 | `blog/google-ads-fiyatlari-2026/index.html` | Google Ads Fiyatları Rehberine Yönlendiriliyorsunuz | 69 | https://www.webportalfaaliyetleri.com/blog/google-ads-fiyatlari/ | 1 | 0 | 0 | True | True |
