@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **175**
+HTML sayfası: **176**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **4**
-- Canonical kullanılan sayfa: **171**
+- Canonical kullanılan sayfa: **172**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -70,6 +70,7 @@ HTML sayfası: **175**
 | `blog/google-ads-fiyatlari-2026/index.html` | Google Ads Fiyatları Rehberine Yönlendiriliyorsunuz | 69 | https://www.webportalfaaliyetleri.com/blog/google-ads-fiyatlari/ | 1 | 0 | 0 | True | True |
 | `blog/google-ads-gecersiz-tiklama-2026/index.html` | Google Ads Geçersiz Tıklama ve Bot Trafiği 2026 | Reklam Bütçesi Koruma Rehberi | 205 | https://www.webportalfaaliyetleri.com/blog/google-ads-gecersiz-tiklama-2026/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-haritalar-web-tasarim-musteri/index.html` | Google’da Bulunuyorsunuz, Peki Müşteri Neden Aramıyor? | Web Portal | 161 | https://www.webportalfaaliyetleri.com/blog/google-ads-haritalar-web-tasarim-musteri/ | 1 | 2 | 0 | False | False |
+| `blog/google-ads-ne-zaman-sonuc-verir/index.html` | Google Ads Ne Zaman Sonuç Verir? Aç-Kapa Yapmanın Bedeli | 160 | https://www.webportalfaaliyetleri.com/blog/google-ads-ne-zaman-sonuc-verir/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-nedir/index.html` | Google Ads Nedir? 2026 Google Reklam Rehberi | Web Portal Faaliyetleri | 129 | https://www.webportalfaaliyetleri.com/blog/google-ads-nedir/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-negatif-anahtar-kelimeler/index.html` | Google Ads Negatif Anahtar Kelimeler: Gereksiz Tıklamaları Azaltma Rehberi | 175 | https://www.webportalfaaliyetleri.com/blog/google-ads-negatif-anahtar-kelimeler/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-optimizasyon-onerileri-fazla-anahtar-kelime/index.html` | Google Ads’te Daha Fazla Kelime Daha Fazla İş Getirir mi? | Web Portal | 158 | https://www.webportalfaaliyetleri.com/blog/google-ads-optimizasyon-onerileri-fazla-anahtar-kelime/ | 1 | 2 | 0 | False | False |
