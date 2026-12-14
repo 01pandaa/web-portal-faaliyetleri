@@ -48,3 +48,15 @@
 .post-box{margin:22px 0;padding:18px 22px;border-radius:14px;border:1px solid #E2E8F0;background:#F8FAFC}.post-box b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#2563EB;margin-bottom:6px}.post-box p{font-size:16px!important;margin:0!important}.post-box.uyari{background:#FFFBEB;border-color:#FDE68A}.post-box.uyari b{color:#92400E}
 .legal-page h3{font-size:20px;line-height:1.3;margin:26px 0 8px}.legal-page .sector-steps li h3,.legal-page .sector-faq summary h3{margin:0}.legal-page .sector-steps li h3{font-size:18px;margin-bottom:2px}.legal-page .sector-faq summary h3{font-size:17px}
 .post-sources{margin:10px 0 0 20px;font-size:15px}.post-sources li{margin-bottom:6px}
+
+/* Ana sayfa: ofis görselleri */
+.hero-photo{position:relative;justify-self:center;width:100%;max-width:460px}
+.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:28px;border:1px solid #E2E8F0;box-shadow:0 4px 8px rgba(15,23,42,.04),0 28px 56px rgba(15,23,42,.14)}
+.hero-photo .float-card.one{top:28px;right:-26px}
+.hero-photo .float-card.two{bottom:36px;left:-30px}
+.home-team .eyebrow{margin-bottom:10px}
+.home-team h2{font-size:clamp(28px,3vw,40px);line-height:1.12}
+.home-team p{margin-top:16px;color:#334155}
+.home-team .actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:1000px){.hero-photo{max-width:420px}.split.home-team{grid-template-columns:1fr;gap:28px}}
+@media(max-width:600px){.hero-photo .float-card.one{right:-6px}.hero-photo .float-card.two{left:-6px}.hero-photo .float-card{min-width:0;padding:10px 12px}}
