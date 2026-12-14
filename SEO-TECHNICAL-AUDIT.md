@@ -145,7 +145,7 @@ HTML sayfası: **176**
 | `iade-politikasi/index.html` | İade ve İptal Politikası | Web Portal Faaliyetleri | 91 | https://www.webportalfaaliyetleri.com/iade-politikasi/ | 1 | 1 | 0 | False | False |
 | `igdir-google-ads/index.html` | Iğdır Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 150 | https://www.webportalfaaliyetleri.com/igdir-google-ads/ | 1 | 1 | 0 | False | False |
 | `iletisim/index.html` | İletişim | Google Reklamcı ve Reklam Ajansı – Web Portal Faaliyetleri | 137 | https://www.webportalfaaliyetleri.com/iletisim/ | 1 | 1 | 0 | False | False |
-| `index.html` | Google Reklam Ajansı ve Google'da Reklam Verme | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/ | 1 | 11 | 0 | False | False |
+| `index.html` | Google Reklam Ajansı ve Google'da Reklam Verme | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/ | 1 | 13 | 0 | False | False |
 | `isparta-google-ads/index.html` | Isparta Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 159 | https://www.webportalfaaliyetleri.com/isparta-google-ads/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/atasehir/index.html` | Ataşehir Google Ads Ajansı 2026 | Google Reklam Yönetimi | 131 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/atasehir/ | 1 | 1 | 0 | False | False |
 | `istanbul-google-ads/bakirkoy/index.html` | Bakırköy Google Ads Ajansı 2026 | Google Reklam Yönetimi | 147 | https://www.webportalfaaliyetleri.com/istanbul-google-ads/bakirkoy/ | 1 | 1 | 0 | False | False |
