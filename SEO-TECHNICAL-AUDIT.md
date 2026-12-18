@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **176**
+HTML sayfası: **177**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **4**
-- Canonical kullanılan sayfa: **172**
+- Canonical kullanılan sayfa: **173**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -58,6 +58,7 @@ HTML sayfası: **176**
 | `bingol-google-ads/index.html` | Bingöl Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 150 | https://www.webportalfaaliyetleri.com/bingol-google-ads/ | 1 | 1 | 0 | False | False |
 | `bitlis-google-ads/index.html` | Bitlis Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 145 | https://www.webportalfaaliyetleri.com/bitlis-google-ads/ | 1 | 1 | 0 | False | False |
 | `blog/adana-seo-calismasi-2026/index.html` | Adana SEO Ajansı Seçerken Nelere Dikkat Edilmeli? | 2026 Yerel SEO Rehberi | 149 | https://www.webportalfaaliyetleri.com/blog/adana-seo-calismasi-2026/ | 1 | 2 | 0 | False | False |
+| `blog/adanada-google-reklam-verme/index.html` | Adana'da Google'a Reklam Verme: Bu Şehre Özgü 5 Gerçek | 136 | https://www.webportalfaaliyetleri.com/blog/adanada-google-reklam-verme/ | 1 | 2 | 0 | False | False |
 | `blog/bot-tiklama-tespiti/index.html` | Bot Tıklamaları Nasıl Tespit Edilir? | Web Portal Faaliyetleri | 131 | https://www.webportalfaaliyetleri.com/blog/bot-tiklama-tespiti/ | 1 | 1 | 0 | False | False |
 | `blog/bursa-google-ads-ilce-hedefleme-negatif-kelimeler/index.html` | Bursa Google Ads Reklamları: İlçe Hedeflemesi ve Negatif Kelimeler | 142 | https://www.webportalfaaliyetleri.com/blog/bursa-google-ads-ilce-hedefleme-negatif-kelimeler/ | 1 | 0 | 0 | False | False |
 | `blog/bursa-google-ads-reklam-sorunlari-2026/index.html` | Bursa Google Ads Reklamlarında En Sık Yaşanan Sorunlar | 2026 Rehberi | 198 | https://www.webportalfaaliyetleri.com/blog/bursa-google-ads-reklam-sorunlari-2026/ | 1 | 0 | 0 | False | False |
