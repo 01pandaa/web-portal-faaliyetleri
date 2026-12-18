@@ -46,6 +46,57 @@ def adimlar(liste):
 
 YAZILAR = [
     {
+        "slug": "adanada-google-reklam-verme",
+        "tarih": "2026-12-18", "etiket": "YENİ YAZI / 18 ARALIK 2026",
+        "eyebrow": "ADANA / GOOGLE REKLAM",
+        "title": "Adana'da Google'a Reklam Verme: Bu Şehre Özgü 5 Gerçek",
+        "desc": "Adana'da Google reklam vermeden önce bilinmesi gerekenler: nehrin iki yakası, Tarsus'tan gelen tıklamalar, yaz mevsimi ve ilçe rekabeti.",
+        "h1": "Adana'da Google'a Reklam Verme: Bu Şehre Özgü 5 Gerçek",
+        "kart": "Nehrin iki yakası, Tarsus'tan gelen tıklamalar, yaz sıcağı: Adana'da Google reklamını başka şehirlerden ayıran beş şey.",
+        "gorsel": ("/assets/yerel-seo-google-haritalar.webp", "Adana'da Google reklam verme: Google Haritalar ve yerel aramalarda görünen işletme", 2048, 1143),
+        "wa": "Merhaba, Adana'da Google reklamı vermek istiyorum. İşletmem için görüşebilir miyiz?",
+        "ozet": [
+            "Adana tek bir pazar değildir; <strong>nehrin iki yakası iki ayrı bölgedir</strong>.",
+            "“Adana” yazıp arayan herkes Adana'da değildir.",
+            "Bu şehirde talep mevsimle birlikte yer değiştirir; bütçe de değiştirmelidir.",
+            "Küçük bütçe bütün ile yayılınca kaybolur, <em>tek ilçede</em> görünür olur.",
+        ],
+        "govde": lambda: (
+            '<p class="lead">Adana merkezli çalışan bir ajans olarak en çok duyduğumuz cümle şu: “İstanbul\'daki tanıdığım şöyle yaptırmış, bana da aynısını kurun.” Kurulmaz. Adana\'da Google\'a reklam verme işi, şehrin coğrafyası ve alışkanlıkları yüzünden başka bir hesap ister. Aşağıdaki beş madde, bu şehirde reklam verecek her işletmenin kampanyadan önce bilmesi gerekenler.</p>'
+            '<h2 id="nehir">1. Nehrin iki yakası iki ayrı pazardır</h2>'
+            '<p>Seyhan Nehri şehri ikiye böler: batıda Seyhan ve Çukurova, doğuda Yüreğir ve Sarıçam. Haritada yan yana duran bu ilçeler, trafiğin yoğun olduğu saatte birbirinden çok uzaktır. Çukurova\'daki bir çilingir Sarıçam\'dan gelen çağrıya zamanında yetişemez; yetişemediği her çağrı da boşa ödenmiş bir tıklamadır.</p>'
+            '<p>Bu yüzden “Adana\'nın tamamına reklam verelim” cümlesi, acil ve yerinde hizmet veren işler için çoğu zaman yanlış başlangıçtır. Önce sorulacak soru şudur: yarım saat içinde gerçekten nereye gidebiliyorsunuz?</p>'
+            '<h2 id="tarsus">2. “Adana” yazan herkes Adana\'da değildir</h2>'
+            '<p>Adana\'nın batı sınırından Tarsus\'a kısa bir yol vardır ve iki şehir arasında her gün gidip gelen çok kişi bulunur. Google\'ın belgelerine göre varsayılan konum ayarı, hedeflediğiniz yerde bulunanların yanında o yere <em>ilgi gösterenleri</em> de kapsar. Sonuç: Tarsus\'tan, Mersin\'den, hatta İstanbul\'dan “Adana nakliyat” yazan kişi reklamınızı görebilir.</p>'
+            '<p>Bu bazı işler için kayıp, bazıları için kazançtır. Adana\'ya çiçek göndermek isteyen kişi çoğu zaman başka şehirdedir; o tıklama değerlidir. Evine tesisatçı çağıracak kişi ise Adana\'da olmak zorundadır. Aynı ayar, iki işletmeden birine para kazandırır, diğerine kaybettirir.</p>'
+            + kutu("Kaçınılması gereken hata", "Ceyhan, Kozan ve İmamoğlu gibi merkeze uzak ilçeleri “nasılsa Adana” diye aynı kampanyaya katmak. Oraya hizmet vermiyorsanız, o ilçelerden gelen her tıklama bütçenizden gider.", "uyari")
+            + '<h2 id="mevsim">3. Bu şehirde talep mevsimle yer değiştirir</h2>'
+            '<p>Adana\'nın yazı uzun ve serttir. Haziranda klima servisi arayanların sayısı ile ocak ayındaki sayı aynı değildir; kışın da kombi ve su tesisatı öne geçer. Nisandaki Portakal Çiçeği Karnavalı konaklama ve yeme içme aramalarını hareketlendirir.</p>'
+            '<p>On iki ay aynı bütçeyle, aynı kelimelerle yayında kalan bir hesap, yılın yarısında gereğinden fazla, diğer yarısında gereğinden az harcar. Adana\'da reklam bütçesi sabit bir rakam değil, takvimle birlikte konuşulması gereken bir plandır.</p>'
+            '<h2 id="telefon">4. Müşteri form doldurmaz, arar</h2>'
+            '<p>Bizim gördüğümüz, Adana\'da hizmet arayan kişinin siteyi uzun uzun okumadığıdır: numarayı bulur ve arar ya da WhatsApp\'tan yazar. Sayfanın en altına saklanmış bir telefon numarası, bu şehirde kapalı dükkân gibidir.</p>'
+            '<p>Bunun reklama etkisi doğrudandır. Reklam müşteriyi sayfaya getirir; sayfa onu ilk ekranda telefona ulaştıramıyorsa tıklama parası ödenmiş, iş alınmamış olur. Ayrıca gelen aramalar ölçülmüyorsa hangi reklamın iş getirdiğini kimse bilemez. Bu konuyu <a href="/blog/google-ads-butce-neden-bosa-gider/">bütçenin neden boşa gittiğini anlattığımız yazıda</a> açtık.</p>'
+            '<h2 id="rekabet">5. Küçük bütçe bütün ile yayılınca kaybolur</h2>'
+            '<p>Çekici, çilingir, nakliyat ve tesisat gibi işlerde Seyhan ve Çukurova\'da reklam veren çok işletme vardır. Sınırlı bir bütçeyi dört merkez ilçeye ve günün yirmi dört saatine yayarsanız, hiçbir yerde yeterince görünmezsiniz; para öğlene kadar biter ve akşamki aramayı rakibiniz alır.</p>'
+            '<p>Aynı bütçe tek ilçeye ve işin en çok geldiği saatlere toplandığında tablo değişir. Adana\'da küçük işletmenin büyük işletmeye karşı kozu budur: herkesin her yerde olmaya çalıştığı bir şehirde, kendi mahallesinde ilk görünen olmak.</p>'
+            '<h2 id="harita">Reklam tek başına yetmez: harita ve yorumlar</h2>'
+            '<p>Adana\'da “yakınımdaki” ile biten aramaların büyük kısmı Google Haritalar\'da sonuçlanır. Reklamı gören kişi çoğu zaman işletmenin adını bir kez daha aratır ve yorumlara bakar. Reklam iyi, İşletme Profili boşsa müşteri güvenmez. İkisi birlikte çalıştığında reklamın getirdiği kişi, profildeki yorumla ikna olur. Yorum tarafını <a href="/blog/google-isletme-profili-yorum-artirma/">İşletme Profili yorumları yazımızda</a> anlattık.</p>'
+            '<h2 id="sonraki-adim">Adana\'da reklam vermeyi düşünüyorsanız</h2>'
+            '<p>İlk görüşmede bütçeden önce üç şeyi konuşuruz: hangi ilçelere gerçekten gidebiliyorsunuz, işiniz yılın hangi aylarında yoğun, müşteriniz Adana\'da mı yoksa Adana\'yı dışarıdan mı arıyor. Bu üç cevap, kampanyanın yarısını belirler. Reklamdan ne zaman sonuç beklemeniz gerektiğini de <a href="/blog/google-ads-ne-zaman-sonuc-verir/">ayrı bir yazıda</a> anlattık.</p>'
+            '<p>Hizmetin kapsamı için <a href="/adana-google-ads/">Adana Google reklam ajansı</a> sayfamıza, kendi mesleğinize özel anlatım için <a href="/sektorler/">sektörel reklam rehberlerine</a> bakabilirsiniz. Hesabınızı birlikte değerlendirmek isterseniz <a href="/iletisim/">ücretsiz ön görüşme</a> isteyin.</p>'),
+        "sss": [
+            ("Adana'da Google reklam vermek için ne kadar bütçe gerekir?", "Tek bir rakam yoktur; iş türüne, hedeflenen ilçeye ve mevsime göre değişir. Sınırlı bütçeyle başlayan işletmeler için bütün ili hedeflemek yerine tek ilçeye ve işin yoğun olduğu saatlere odaklanmak daha sağlıklı bir başlangıçtır."),
+            ("Adana'nın tamamına mı, tek ilçeye mi reklam verilmeli?", "Müşterinin yanına gittiğiniz acil ve yerinde hizmetlerde, gerçekten yetişebildiğiniz ilçelerle sınırlı kalmak gerekir. Nehrin karşı yakasından gelen ve yetişemediğiniz her çağrı boşa giden tıklamadır. Sipariş ya da randevuyla çalışan işlerde alan daha geniş tutulabilir."),
+            ("Reklamıma neden Mersin ve Tarsus'tan tıklama geliyor?", "Google Ads'in varsayılan konum seçeneği, hedeflenen bölgede bulunanların yanında o bölgeye ilgi gösteren kişileri de kapsar. Başka şehirden “Adana” yazarak arama yapan kişi bu tanıma girer."),
+            ("Adana'da Google reklamı mı, Google Haritalar mı daha önemli?", "İkisi birbirinin yerine geçmez. Reklam sizi aramanın en üstüne taşır; İşletme Profili ve yorumlar ise reklamı gören kişinin size güvenmesini sağlar. Yerel hizmetlerde ikisi birlikte çalıştığında sonuç verir."),
+        ],
+        "kaynaklar": [
+            ("Gelişmiş konum seçenekleri hakkında", "https://support.google.com/google-ads/answer/1722038?hl=tr"),
+            ("Hedeflediğiniz konumların dışından gelen tıklamaları önleme", "https://support.google.com/google-ads/answer/9376662?hl=tr"),
+            ("Google'da yerel sıralamanızı iyileştirme", "https://support.google.com/business/answer/7091?hl=tr"),
+        ],
+    },
+    {
         "slug": "google-ads-ne-zaman-sonuc-verir",
         "tarih": "2026-12-10", "etiket": "YENİ YAZI / 10 ARALIK 2026",
         "eyebrow": "GOOGLE ADS / BEKLENTİ VE SABIR",
