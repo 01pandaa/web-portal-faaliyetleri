@@ -46,6 +46,55 @@ def adimlar(liste):
 
 YAZILAR = [
     {
+        "slug": "ankara-cicekci-reklami-verme",
+        "tarih": "2026-12-18", "etiket": "YENİ YAZI / 18 ARALIK 2026",
+        "eyebrow": "ANKARA / ÇİÇEKÇİ REKLAMI",
+        "title": "Ankara'da Çiçekçi Reklamı Verme: Google'dan Sipariş Almak",
+        "desc": "Ankara'da çiçekçi reklamı verme rehberi: siparişi şehir dışından veren müşteri, ilçe ilçe teslimat, çelenk ve kurumsal sipariş, özel gün bütçesi.",
+        "h1": "Ankara'da Çiçekçi Reklamı Verme: Google'da Sipariş Nasıl Gelir?",
+        "kart": "Ankara'da çiçeği sipariş eden kişi çoğu zaman Ankara'da değildir. Başkentte çiçekçi reklamını farklı kılan beş şey.",
+        "gorsel": ("/assets/images/cicekci-reklami.webp", "Çiçekçi reklamı verme: Google'dan gelen sipariş için hazırlanan lilyumlu mevsim buketi", 1200, 800),
+        "wa": "Merhaba, Ankara'daki çiçekçi dükkânım için Google reklamı vermek istiyorum.",
+        "ozet": [
+            "Ankara'ya çiçek gönderen kişi <strong>çoğu zaman başka şehirdedir</strong>.",
+            "Müşteri “Ankara çiçekçi” diye değil, <em>ilçe adıyla</em> arar.",
+            "Başkentte buketin yanında çelenk ve kurumsal sipariş ayrı bir iştir.",
+            "Çiçekçide bütçe aylık değil, <strong>takvime göre</strong> planlanır.",
+        ],
+        "govde": lambda: (
+            '<p class="lead">Çiçekçi reklamı diğer esnaf reklamlarına benzemez, Ankara\'da hiç benzemez. Tesisatçıyı evin sahibi arar; çiçeği ise çoğu zaman alıcının tanımadığı biri, başka bir şehirden sipariş eder. Ankara\'da çiçekçi reklamı verme işine bu farkla başlamak gerekir, yoksa bütçe yanlış kişiye harcanır.</p>'
+            '<h2 id="gonderen">1. Siparişi veren kişi Ankara\'da olmayabilir</h2>'
+            '<p>Ankara memur, öğrenci ve asker şehridir. Ailesi İzmir\'de olan bir öğrenci, annesi Ankara\'da yaşayan bir İstanbullu, tayinle gelmiş bir memurun memleketteki yakınları: hepsi Google\'a “Ankara\'ya çiçek gönder” yazar ve hiçbiri Ankara\'da değildir.</p>'
+            '<p>Çoğu yerel işte reklamı yalnızca şehirde bulunanlara göstermek doğru karardır. Çiçekçide bu karar siparişlerin önemli bir kısmını kapının dışında bırakır. Google\'ın konum ayarları, bir bölgede bulunanlarla o bölgeyi arayanları ayrı ayrı ele almaya izin verir; çiçekçi için hangisinin seçileceği kampanyanın en kritik kararıdır.</p>'
+            '<h2 id="ilce">2. Ankara tek bir teslimat bölgesi değildir</h2>'
+            '<p>Çankaya\'daki bir dükkân için Sincan\'a ya da Pursaklar\'a aynı gün teslimat, yolda geçen saatler demektir. Müşteri de bunu bilir; bu yüzden “Ankara çiçekçi” yerine “Keçiören çiçekçi”, “Etimesgut çiçek siparişi”, “Çayyolu çiçekçi” diye arar.</p>'
+            '<p>İlçe adıyla arayan kişi, genel arama yapandan daha kararlıdır: nereye gönderileceğini bilir, bugün sipariş verecektir. Küçük bir dükkânın ülke çapındaki büyük sipariş siteleriyle “çiçek siparişi” kelimesinde yarışması pahalıdır. Kendi ilçesinde ve komşu ilçelerde görünmesi ise hem daha ucuz hem daha kazançlıdır.</p>'
+            + kutu("Kaçınılması gereken hata", "Teslimat yapamadığınız ilçelerden sipariş almak. Geç giden bir doğum günü buketi, verilmemiş reklamdan daha pahalıya patlar: para iadesi, kötü yorum ve bir daha gelmeyen müşteri.", "uyari")
+            + '<h2 id="celenk">3. Başkentte çelenk ayrı bir iştir</h2>'
+            '<p>Ankara\'yı diğer şehirlerden ayıran bir sipariş türü var: tören, açılış ve cenaze çelenkleri. Kurumların ve derneklerin resmî törenler için verdiği çelenk siparişleri, şehir hastanelerine gönderilen geçmiş olsun çiçekleri, üniversitelerin mezuniyet dönemleri bu şehirde düzenli bir talep oluşturur.</p>'
+            '<p>Çelenk arayan kişi ile sevgilisine gül arayan kişi aynı müşteri değildir. Biri fatura ister, saat verir, aynı gün teslim bekler; diğeri fotoğrafa bakar, fiyat karşılaştırır. İkisine aynı reklamı ve aynı sayfayı göstermek, ikisini de kaybetmenin en kısa yoludur.</p>'
+            '<h2 id="takvim">4. Bütçe aylık değil, takvime göre konuşulur</h2>'
+            '<p>Çiçekçinin yılı on iki eşit aydan oluşmaz. 14 Şubat, 8 Mart, Anneler Günü, Öğretmenler Günü ve yılbaşı haftalarında arama sayısı birkaç katına çıkar; tıklama fiyatları da onunla birlikte yükselir, çünkü herkes aynı günlerde reklam verir.</p>'
+            '<p>İki yanlış sık yapılır. Birincisi, reklamı yalnızca özel günden bir gün önce açmak: o gün rekabet en pahalı hâlindedir ve reklamın oturmasına zaman kalmaz. İkincisi, özel günde normal günün bütçesiyle kalmak: para öğlene kadar biter, siparişlerin en yoğun geldiği akşam saatlerinde reklam görünmez. Neden erken başlamak gerektiğini <a href="/blog/google-ads-ne-zaman-sonuc-verir/">Google Ads ne zaman sonuç verir</a> yazısında anlattık.</p>'
+            '<h2 id="fotograf">5. Müşteri reklama değil, bukete bakar</h2>'
+            '<p>Çiçek gözle alınır. Reklam müşteriyi sayfaya getirir; siparişi verdiren ise fotoğraf, fiyatın açıkça yazması ve “bugün teslim edilir mi?” sorusunun cevabıdır. Katalog fotoğrafı yerine kendi tezgâhınızda çekilmiş gerçek buket fotoğrafı, gönderilen ile gösterilen arasındaki farktan doğan şikâyeti de azaltır.</p>'
+            '<p>Çiçekçide sipariş çoğu zaman WhatsApp\'tan tamamlanır: müşteri fotoğraf ister, not yazdırır, adres gönderir. Bu yazışmalar ölçülmüyorsa hangi reklamın sipariş getirdiği bilinmez ve bütçe tahminle yönetilir.</p>'
+            '<h2 id="sonraki-adim">Ankara\'daki çiçekçiniz için nereden başlamalı?</h2>'
+            '<p>Reklamdan önce üç soruya cevap vermenizi isteriz: hangi ilçelere aynı gün teslimat yapabiliyorsunuz, cironuzun ne kadarı buket, ne kadarı çelenk ve kurumsal sipariş, özel günlerde kaç siparişi kaldırabiliyorsunuz. Kampanyanın bölgesi, kelimeleri ve bütçesi bu üç cevaptan çıkar.</p>'
+            '<p>Mesleğe özel ayrıntılar <a href="/google-cicekci-reklami-verme/">Google\'a çiçekçi reklamı verme</a> sayfamızda, şehirle ilgili genel çerçeve <a href="/ankara-google-ads/">Ankara Google Ads ajansı</a> sayfamızda. Dükkânınızı birlikte değerlendirmek için <a href="/iletisim/">ücretsiz ön görüşme</a> isteyebilirsiniz.</p>'),
+        "sss": [
+            ("Ankara'da çiçekçi reklamı vermek için ne kadar bütçe gerekir?", "Tek bir rakam yoktur; hedeflenen ilçelere, ürün türüne ve döneme göre değişir. Özel gün haftalarında tıklama fiyatları yükseldiği için bütçe aylık sabit bir tutar olarak değil, yılın takvimine göre planlanmalıdır."),
+            ("Reklam sadece Ankara'da bulunanlara mı gösterilmeli?", "Çiçekçide genellikle hayır. Ankara'ya çiçek gönderen kişilerin önemli bir kısmı başka şehirdedir. Reklamı yalnızca şehirde bulunanlara göstermek bu siparişleri dışarıda bırakır."),
+            ("Küçük bir çiçekçi büyük sipariş siteleriyle yarışabilir mi?", "Genel kelimelerde yarışmak pahalıdır. İlçe adlı aramalarda, aynı gün teslimatta ve çelenk gibi özel sipariş türlerinde yerel dükkân avantajlıdır; reklam bu alanlara odaklandığında bütçe daha verimli kullanılır."),
+            ("Çiçekçi reklamı özel günden ne kadar önce açılmalı?", "Özel günden bir gün önce açılan reklam en pahalı rekabete girer ve değerlendirilecek veri bırakmaz. Reklamın düzenli yayında olması, özel gün haftasında ise bütçenin artırılması daha sağlıklı sonuç verir."),
+        ],
+        "kaynaklar": [
+            ("Gelişmiş konum seçenekleri hakkında", "https://support.google.com/google-ads/answer/1722038?hl=tr"),
+            ("Akıllı Teklif ile başarıya ulaşma", "https://support.google.com/google-ads/answer/6167141?hl=tr"),
+            ("Google'da yerel sıralamanızı iyileştirme", "https://support.google.com/business/answer/7091?hl=tr"),
+        ],
+    },
+    {
         "slug": "adanada-google-reklam-verme",
         "tarih": "2026-12-18", "etiket": "YENİ YAZI / 18 ARALIK 2026",
         "eyebrow": "ADANA / GOOGLE REKLAM",
