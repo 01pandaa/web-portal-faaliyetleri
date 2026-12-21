@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **178**
+HTML sayfası: **179**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **4**
-- Canonical kullanılan sayfa: **174**
+- Canonical kullanılan sayfa: **175**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -81,6 +81,7 @@ HTML sayfası: **178**
 | `blog/google-ads-tiklama-saldirisi/index.html` | Google Ads Tıklama Saldırısı: Belirtiler ve Ads Saldırı Tespiti | 161 | https://www.webportalfaaliyetleri.com/blog/google-ads-tiklama-saldirisi/ | 1 | 1 | 0 | False | False |
 | `blog/google-ads-yonetimi-2026/index.html` | Google Ads Yönetimi 2026 | Kampanya Optimizasyonu Rehberi | 138 | https://www.webportalfaaliyetleri.com/blog/google-ads-yonetimi-2026/ | 1 | 1 | 0 | False | False |
 | `blog/google-haritalar-reklamlari-2026/index.html` | 2026 Google Haritalar Reklamları ve Yerel Görünürlük Rehberi | Web Portal Faaliyetleri | 146 | https://www.webportalfaaliyetleri.com/blog/google-haritalar-reklamlari-2026/ | 1 | 1 | 0 | False | False |
+| `blog/google-haritalarda-ust-siralara-cikma/index.html` | Google Haritalarda Üst Sıralara Çıkma: Yerel SEO Rehberi | 160 | https://www.webportalfaaliyetleri.com/blog/google-haritalarda-ust-siralara-cikma/ | 1 | 2 | 0 | False | False |
 | `blog/google-isletme-profili-yorum-artirma/index.html` | Google Yorumları Nasıl Artırılır? İşletme Profili için 6 Dürüst Yol | 158 | https://www.webportalfaaliyetleri.com/blog/google-isletme-profili-yorum-artirma/ | 1 | 2 | 0 | False | False |
 | `blog/google-reklam-ajansi-raporu-2026/index.html` | Google Reklam Ajansı Raporu Nasıl Okunur? 2026 Rehberi | 148 | https://www.webportalfaaliyetleri.com/blog/google-reklam-ajansi-raporu-2026/ | 1 | 2 | 0 | False | False |
 | `blog/google-reklam-verme/index.html` | Google'da Reklam Verme Nasıl Yapılır? 2026 Google Ads Rehberi | 194 | https://www.webportalfaaliyetleri.com/blog/google-reklam-verme/ | 1 | 1 | 0 | False | False |
