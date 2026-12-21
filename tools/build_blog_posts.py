@@ -46,6 +46,67 @@ def adimlar(liste):
 
 YAZILAR = [
     {
+        "slug": "google-haritalarda-ust-siralara-cikma",
+        "tarih": "2026-12-21", "etiket": "YENİ YAZI / 21 ARALIK 2026",
+        "eyebrow": "YEREL SEO / GOOGLE HARİTALAR",
+        "title": "Google Haritalarda Üst Sıralara Çıkma: Yerel SEO Rehberi",
+        "desc": "Google Haritalarda üst sıralara çıkmak için neye bakılır? Sıralamayı belirleyen üç ölçüt, profillerde en sık gördüğümüz beş eksik ve profili kapattıran hatalar.",
+        "h1": "Google Haritalarda Üst Sıralara Çıkma: Yerel SEO ile Müşteri Kazanmak",
+        "kart": "Haritada dördüncü sıradaysanız çoğu müşteri için yoksunuz. Sıralamayı ne belirler, profillerde en sık ne eksik kalıyor?",
+        "gorsel": ("/assets/yerel-seo-google-haritalar.webp", "Google Haritalarda üst sıralarda görünen yerel işletme ve İşletme Profili", 2048, 1143),
+        "wa": "Merhaba, işletmemin Google Haritalar görünürlüğü hakkında görüşmek istiyorum.",
+        "ozet": [
+            "Haritada sırayı üç şey belirler: <strong>alaka, mesafe, bilinirlik</strong>.",
+            "Google'a para verip haritada sıra alınmaz; bunu Google kendisi söylüyor.",
+            "Mesafeyi değiştiremezsiniz, ama diğer ikisi sizin elinizde.",
+            "İşletme adına kelime doldurmak profili yükseltmez, <strong>kapattırır</strong>.",
+        ],
+        "govde": lambda: (
+            '<p class="lead">Arabası yolda kalan adam telefonu çıkarır, “çekici” yazar. Karşısına web siteleri değil, bir harita ve altında üç işletme çıkar. Birini arar, iş biter. Dördüncü sıradaki çekiciyi görmek için parmağını bile kaydırmaz. Yerel işlerde Google Haritalar bu yüzden çoğu zaman web sitesinden önce gelir ve sırayla ilgili sorular hep aynıdır: neden rakibim üstte, ben neden altta?</p>'
+            '<h2 id="olcut">Google haritada sırayı neye göre veriyor?</h2>'
+            '<p>Bu konuda tahmin yürütmeye gerek yok, Google ölçütleri kendi yardım sayfasında yazıyor. Üç tane:</p>'
+            + tablo(["Ölçüt", "Ne demek", "Elinizde mi?"], [
+                ("Alaka", "Profiliniz aranan şeyle ne kadar örtüşüyor. Kategori, hizmetler ve açıklama burada konuşur.", "Evet"),
+                ("Mesafe", "Arayan kişi size ne kadar yakın. Konum paylaşmamışsa Google bildiği kadarıyla tahmin eder.", "Hayır"),
+                ("Bilinirlik", "İşletme ne kadar tanınıyor. Yorum sayısı, puan ve başka sitelerden gelen bağlantılar sayılır.", "Evet, ama zamanla"),
+            ])
+            + '<p>Aynı sayfada bir cümle daha var ve bize en çok sorulan sorunun cevabı o: Google\'da daha iyi yerel sıralama talep etmenin ya da bunun için ödeme yapmanın bir yolu yoktur. Size “parasını verin, haritada birinci yapalım” diyen biri varsa, satın aldığınız şey sıralama değildir.</p>'
+            '<p>Mesafe konusunda da dürüst olalım. Dükkânınız Seyhan\'daysa, Çukurova\'nın öbür ucundan arama yapan kişiye oradaki rakibiniz sizden önce çıkabilir ve bunu hiçbir çalışma tamamen değiştirmez. Kimse her aramada birinciliği garanti edemez. Yapılabilecek olan, kendi bölgenizde hak ettiğiniz yere gelmektir.</p>'
+            '<h2 id="eksikler">Profillerde en sık gördüğümüz beş eksik</h2>'
+            '<p>Bir işletmenin profiline baktığımızda eksikler genelde aynı yerlerden çıkıyor. Hiçbiri teknik bilgi istemez, hepsi ihmalden kalır.</p>'
+            '<h3>1. Kategori ya yanlış ya çok genel</h3>'
+            '<p>Oto çekici işi yapan bir işletmenin ana kategorisi “oto tamirci” ise Google onu tamirci arayanlara gösterir. Ana kategori işinizin tam adı olmalı; yan işler hizmetler bölümüne yazılır. Profilde en çok ağırlık taşıyan tek satır budur ve çoğu kişi açılışta seçip bir daha bakmaz.</p>'
+            '<h3>2. Bilgiler yarım</h3>'
+            '<p>Çalışma saati yok, hizmet bölgesi boş, bayramda açık mı kapalı mı belli değil. Google eksiksiz ve doğru bilgi giren işletmelerin yerel sonuçlarda görünme ihtimalinin arttığını söylüyor. Müşteri tarafı daha basit: saat yazmıyorsa kapalı sanar, bir alttakini arar.</p>'
+            '<h3>3. Fotoğraf yok ya da internetten alınmış</h3>'
+            '<p>Stok fotoğraf herkeste aynıdır ve müşteri bunu fark eder. Kendi aracınız, kendi dükkânınız, bitirdiğiniz iş: telefonla çekilmiş gerçek bir fotoğraf, hazır bir görselden daha çok güven verir. Google fotoğrafın sıralamayı yükselttiğini söylemiyor; biz de söylemiyoruz. Ama aramayı yapan kişinin sizi mi rakibinizi mi arayacağına fotoğraf karar verdiriyor.</p>'
+            '<h3>4. Yorumlara cevap verilmiyor</h3>'
+            '<p>Yorum sayısı ve puan bilinirliğin bir parçası. Cevap vermek ise yeni gelen müşteriye “bu işletmenin başında biri var” dedirtir. Olumsuz yoruma verilen sakin bir cevap, beş yıldızlı on yorumdan daha ikna edici olabilir. Yorum konusunu ayrıca yazdık: <a href="/blog/google-isletme-profili-yorum-artirma/">Google yorumları nasıl artırılır?</a></p>'
+            '<h3>5. Ad, adres ve telefon her yerde farklı</h3>'
+            '<p>Profilde bir numara, sitede başka numara, Instagram\'da eski adres. Google aynı işletme olduğundan emin olamaz, müşteri de olamaz. Numara değiştirdiyseniz bir akşam oturup hepsini tek tek düzeltin.</p>'
+            '<h2 id="yapmayin">Profili yükseltmeyen, kapattıran üç şey</h2>'
+            '<p>Rakibin önüne geçmek için başvurulan kestirme yollar var. Kısa süre işe yarıyor gibi görünür, sonra profil askıya alınır ve yorumlarla birlikte gider.</p>'
+            + kutu("Kaçınılması gereken hata", "İşletme adına kelime doldurmak: “Yılmaz Oto Çekici 7/24 En Ucuz Adana Yol Yardım” gibi. Google'ın yönergesi adın, tabeladaki gerçek ad olmasını ister. Rakibiniz şikâyet ettiği gün profil askıya alınabilir.", "uyari")
+            + '<p>Diğer ikisi de aynı kapıya çıkar: olmayan bir adreste profil açmak ve yorum satın almak. İlki doğrulamada ya da bir şikâyette düşer. İkincisi hem Google\'ın kurallarına aykırıdır hem de gerçek müşteri sahte yorumu çoğu zaman anlar.</p>'
+            '<h2 id="sure">Ne kadar sürede sonuç alınır?</h2>'
+            '<p>Bir gecede olmaz. Kategoriyi düzeltmek ve bilgileri tamamlamak bir günlük iştir, etkisi de görece çabuk görünür. Bilinirlik tarafı ise birikerek gelir: yorumlar tek tek toplanır, başka sitelerde adınız zamanla geçer. Bir ayda otuz yorum toplayıp sonra bırakan işletme yerine, her hafta bir iki yorum alan işletme uzun vadede öne geçer.</p>'
+            '<h2 id="reklam">Harita ve Google Ads birbirinin yerine geçmez</h2>'
+            '<p>İkisi sık karıştırılıyor. Reklam verdiğiniz için haritadaki ücretsiz sıranız yükselmez; harita sıranız iyi diye de reklamınız ucuzlamaz. Ayrı işlerdir, ama aynı müşteriye çalışırlar.</p>'
+            '<p>Reklam ilk günden görünürlük sağlar, harita çalışması zamanla oturur. Reklamı gören kişi çoğu zaman adınızı bir kez daha aratıp yorumlara bakar; profil boşsa reklam parası orada kaybolur. Biz bu yüzden <a href="/google-ads/">Google Ads yönetimi</a> yaparken profile de bakıyoruz. Yerel görünürlüğün genel çerçevesi için <a href="/blog/yerel-seo-google-reklam-ajansi/">yerel SEO nedir</a> yazımıza, mesleğinize özel anlatım için <a href="/sektorler/">sektörel rehberlere</a> göz atabilirsiniz.</p>'
+            '<p>Profilinize birlikte bakmamızı isterseniz <a href="/iletisim/">ücretsiz ön görüşme</a> için yazın; neyin eksik olduğunu ilk görüşmede söyleriz.</p>'),
+        "sss": [
+            ("Google Haritalarda üst sıraya çıkmak için para ödenir mi?", "Hayır. Google'ın kendi açıklamasına göre daha iyi yerel sıralama talep etmenin ya da bunun için ödeme yapmanın bir yolu yoktur. Ücretli olan Google Ads reklamlarıdır ve reklam vermek haritadaki ücretsiz sıralamayı değiştirmez."),
+            ("Google Haritalar sıralamasını ne belirler?", "Üç ölçüt: profilin aramayla ne kadar örtüştüğü (alaka), arayan kişiye uzaklık (mesafe) ve işletmenin tanınırlığı (bilinirlik). Bilinirlikte yorum sayısı, puan ve başka sitelerden gelen bağlantılar rol oynar."),
+            ("İşletme adına anahtar kelime eklemek sıralamayı yükseltir mi?", "Kısa süre işe yarıyor gibi görünebilir ama Google'ın yönergelerine aykırıdır. İşletme adı gerçek dünyadaki adla aynı olmalıdır; aksi durumda profil askıya alınabilir."),
+            ("Haritada üst sıralara çıkmak ne kadar sürer?", "Kesin bir süre verilemez. Kategori ve bilgi düzeltmeleri görece çabuk etki eder; yorumlar ve tanınırlık ise zamanla birikir. Hiç kimse belirli bir sıra ya da tarih garanti edemez."),
+        ],
+        "kaynaklar": [
+            ("Google'da yerel sıralamanızı iyileştirme", "https://support.google.com/business/answer/7091?hl=tr"),
+            ("İşletmenizi Google'da temsil etmeye ilişkin yönergeler", "https://support.google.com/business/answer/3038177?hl=tr"),
+            ("İşletmenizi Google'da doğrulama", "https://support.google.com/business/answer/7107242?hl=tr"),
+        ],
+    },
+    {
         "slug": "ankara-cicekci-reklami-verme",
         "tarih": "2026-12-18", "etiket": "YENİ YAZI / 18 ARALIK 2026",
         "eyebrow": "ANKARA / ÇİÇEKÇİ REKLAMI",
