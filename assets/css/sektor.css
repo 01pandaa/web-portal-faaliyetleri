@@ -60,3 +60,17 @@
 .home-team .actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:1000px){.hero-photo{max-width:420px}.split.home-team{grid-template-columns:1fr;gap:28px}}
 @media(max-width:600px){.hero-photo .float-card.one{right:-6px}.hero-photo .float-card.two{left:-6px}.hero-photo .float-card{min-width:0;padding:10px 12px}}
+
+/* Ana sayfa: İşletme Profili referansları */
+.ref-giris{max-width:780px;color:#334155}
+.ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+.ref-card{padding:26px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;box-shadow:var(--shadow-sm)}
+.ref-card h3{font-size:20px;line-height:1.25;margin:10px 0 4px;color:#0F172A}
+.ref-tur{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#2563EB;background:#EFF6FF;border-radius:999px;padding:5px 10px}
+.ref-yer{color:#64748B;font-size:14px;margin:0}
+.ref-puan{margin:16px 0 0;font-size:17px;color:#0F172A}
+.ref-puan span[aria-hidden]{color:#F59E0B}
+.ref-puan span:last-child{color:#64748B;font-size:14px}
+.ref-is{margin:14px 0 0;padding-top:14px;border-top:1px solid #E2E8F0;font-size:14px;color:#334155}
+.ref-not{margin-top:22px;font-size:13.5px;color:#64748B;max-width:780px}
+@media(max-width:900px){.ref-grid{grid-template-columns:1fr}}
