@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin/
 Disallow: /panel/
 Disallow: /ads-takip/
+Disallow: /sosyal-medya/
 Sitemap: https://www.webportalfaaliyetleri.com/sitemap.xml

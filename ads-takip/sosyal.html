@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yönlendiriliyor… | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="assets/panel.css?v=20261205b">
+</head>
+<body>
+<div class="empty" style="padding-top:20vh"><b>Giriş yapılıyor…</b>Sosyal Medya Paneli açılıyor.</div>
+<script src="assets/config.js?v=20261205b"></script>
+<script src="/sosyal-medya/assets/sm.js?v=20261222a"></script>
+<script>
+// Giriş e-postasındaki bağlantı buraya döner; oturum kurulunca Sosyal Medya Paneline geçilir.
+SM.session().then(function (p) { location.replace(p ? '/sosyal-medya/panel.html' : '/sosyal-medya/index.html'); })
+  .catch(function () { location.replace('/sosyal-medya/index.html'); });
+</script>
+</body>
+</html>

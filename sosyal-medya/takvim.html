@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gönderi Takvimi | Sosyal Medya Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/ads-takip/assets/panel.css?v=20261205b">
+<link rel="stylesheet" href="assets/sosyal.css?v=20261222a">
+</head>
+<body hidden>
+<header class="app-header" id="app-header"></header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Sosyal medya / Gönderi takvimi</div>
+      <h1>Gönderi <em>takvimi</em></h1>
+      <p>Gönderiyi hazırlayın, hesapları ve saati seçin. Saati gelen gönderi kendiliğinden yayınlanır.</p>
+    </div>
+    <div class="toolbar"><button class="btn btn-primary" type="button" id="new-post">+ Yeni gönderi</button></div>
+  </div>
+
+  <div class="notice warn" id="no-accounts" hidden>
+    <div><b>Bağlı hesap yok.</b> Gönderi planlayabilmek için önce <a href="hesaplar.html" style="color:var(--brand);font-weight:700">Hesaplar</a> sayfasından hesap bağlayın. O zamana kadar taslak kaydedebilirsiniz.</div>
+  </div>
+
+  <section class="card section" style="margin-top:0" aria-labelledby="cal-title">
+    <div class="section-head">
+      <div class="cal-head">
+        <button class="btn btn-secondary btn-sm" type="button" id="prev" aria-label="Önceki ay">‹</button>
+        <h2 id="cal-title">—</h2>
+        <button class="btn btn-secondary btn-sm" type="button" id="next" aria-label="Sonraki ay">›</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="today">Bugün</button>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--brand)"></i>Planlandı</span>
+        <span><i style="background:var(--cta)"></i>Yayınlandı</span>
+        <span><i style="background:#F59E0B"></i>Yayınlanıyor / kısmen</span>
+        <span><i style="background:#EF4444"></i>Başarısız</span>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section class="card section" aria-labelledby="h-drafts">
+    <div class="section-head"><div><h2 id="h-drafts">Taslaklar</h2><p>Henüz tarihi verilmemiş ya da yarım bırakılmış gönderiler</p></div></div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>Metin</th><th>Hesaplar</th><th>Görsel</th><th>Son değişiklik</th><th class="actions">İşlem</th></tr></thead>
+        <tbody id="drafts"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="app-foot"><span>© Web Portal Faaliyetleri — Sosyal Medya Paneli</span><span><a href="/gizlilik-politikasi/">Gizlilik</a> · <a href="https://wa.me/905451944026" target="_blank" rel="noopener">WhatsApp destek</a></span></footer>
+
+<!-- Gönderi penceresi -->
+<dialog class="modal wide" id="post-modal" aria-labelledby="pm-title">
+  <form id="post-form" novalidate>
+    <div class="modal-head">
+      <div><h2 id="pm-title">Yeni gönderi</h2><p id="pm-sub">Metni ve görseli ekleyin, paylaşılacak hesapları seçin.</p></div>
+      <button class="x-btn" type="button" data-close aria-label="Kapat">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="result-list" id="pm-results" hidden></div>
+
+      <div class="field" style="margin-bottom:16px">
+        <span style="display:block;font-size:13px;font-weight:700;color:var(--heading);margin-bottom:6px">Paylaşılacak hesaplar</span>
+        <div class="pick-list" id="pm-accounts"></div>
+      </div>
+
+      <label class="field" style="margin-bottom:16px"><span>Metin <em class="counter" id="pm-count">0</em></span>
+        <textarea class="input" id="pm-caption" placeholder="Gönderi metni, etiketler…"></textarea>
+      </label>
+
+      <div class="field" style="margin-bottom:16px">
+        <span style="display:block;font-size:13px;font-weight:700;color:var(--heading);margin-bottom:6px">Görsel / video</span>
+        <div class="drop" id="pm-drop" tabindex="0" role="button"><b>Dosya seçin</b> ya da buraya sürükleyin<br><small>Görsel: JPG, PNG · Video: MP4, MOV (en çok 50 MB) · En çok 10 dosya</small></div>
+        <input type="file" id="pm-file" accept="image/jpeg,image/png,video/mp4,video/quicktime" multiple hidden>
+        <div class="files" id="pm-files"></div>
+      </div>
+
+      <div class="form-grid">
+        <label class="field"><span>Tarih</span><input class="input" type="date" id="pm-date"></label>
+        <label class="field"><span>Saat</span><input class="input" type="time" id="pm-time" step="300"></label>
+      </div>
+      <p class="form-error" id="pm-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" type="button" id="pm-delete" style="margin-right:auto" hidden>Sil</button>
+      <button class="btn btn-secondary" type="button" id="pm-draft">Taslak kaydet</button>
+      <button class="btn btn-secondary" type="button" id="pm-now">Şimdi paylaş</button>
+      <button class="btn btn-primary" type="submit" id="pm-schedule">Planla</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/ads-takip/assets/config.js?v=20261205b"></script>
+<script src="assets/sm.js?v=20261222a"></script>
+<script src="assets/takvim.js?v=20261222a"></script>
+</body>
+</html>

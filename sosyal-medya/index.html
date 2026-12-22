@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giriş | Sosyal Medya Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/ads-takip/assets/panel.css?v=20261205b">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-hero">
+    <a class="logo" href="/" aria-label="Web Portal Faaliyetleri ana sayfa">
+      <img src="/assets/webportal-logo.png" alt="" width="44" height="44">
+      <span class="brand-wordmark">WEB PORTAL<span>FAALİYETLERİ</span></span>
+    </a>
+    <div>
+      <div class="eyebrow">Sosyal medya / Analiz ve gönderi takvimi</div>
+      <h1>Tüm hesaplarınız<br><em>tek ekranda.</em></h1>
+      <p>Instagram ve Facebook hesaplarınızın erişimini, etkileşimini ve takipçi değişimini izleyin; gönderilerinizi takvime yerleştirin, saati gelince kendiliğinden yayınlansın.</p>
+    </div>
+    <ul class="feature-list">
+      <li><i>01</i><span><b>Analiz.</b> Hesap bazında günlük erişim, görüntülenme, etkileşim ve en iyi içerikler.</span></li>
+      <li><i>02</i><span><b>Gönderi takvimi.</b> Görseli ve metni hazırlayın, tarihi seçin; panel yayınlar.</span></li>
+      <li><i>03</i><span><b>Tek giriş.</b> Ads Takip paneliyle aynı hesap, aynı e-posta.</span></li>
+    </ul>
+  </section>
+
+  <section class="login-side">
+    <form class="login-card" id="login" novalidate>
+      <h2>Panele giriş</h2>
+      <p id="lead">E-postanızı yazın; size tek kullanımlık bir giriş bağlantısı gönderelim.</p>
+      <div class="notice" id="sent" role="status" hidden>
+        <div><b>Bağlantı gönderildi.</b> <span id="sent-to"></span> adresine gelen e-postadaki bağlantıya tıklayın. Gelmediyse spam klasörüne bakın.</div>
+      </div>
+      <label class="field"><span>E-posta</span>
+        <input class="input" type="email" id="email" autocomplete="username" required placeholder="ad@firma.com">
+      </label>
+      <label class="field" id="pw-field" hidden><span>Şifre</span>
+        <input class="input" type="password" id="password" autocomplete="current-password" placeholder="••••••••">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit" id="submit">Giriş bağlantısı gönder</button>
+      <button class="btn btn-ghost btn-block" type="button" id="toggle" style="margin-top:8px">Şifreyle giriş yap</button>
+      <p class="form-error" id="error" role="alert" hidden></p>
+      <div class="login-foot">
+        <span>Giriş yapamıyor musunuz? <a href="https://wa.me/905451944026" target="_blank" rel="noopener">Ajansa yazın</a></span>
+        <a href="/ads-takip/">Ads Takip paneli</a>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script src="/ads-takip/assets/config.js?v=20261205b"></script>
+<script src="assets/sm.js?v=20261222a"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('login'), error = $('error'), submit = $('submit'), toggle = $('toggle');
+  var mode = 'link'; // 'link' = e-postaya bağlantı, 'password' = şifreyle
+
+  function setMode(m) {
+    mode = m;
+    $('pw-field').hidden = m !== 'password';
+    submit.textContent = m === 'password' ? 'Giriş yap' : 'Giriş bağlantısı gönder';
+    toggle.textContent = m === 'password' ? 'Şifresiz giriş (e-postama bağlantı gönder)' : 'Şifreyle giriş yap';
+    $('lead').textContent = m === 'password' ? 'E-postanız ve şifrenizle giriş yapın.' : 'E-postanızı yazın; size tek kullanımlık bir giriş bağlantısı gönderelim.';
+    error.hidden = true;
+  }
+  function fail(msg) { error.textContent = msg; error.hidden = false; }
+  toggle.addEventListener('click', function () { setMode(mode === 'link' ? 'password' : 'link'); });
+
+  // Zaten oturum açıksa (ya da e-postadaki bağlantıdan gelindiyse) doğrudan panele
+  SM.session().then(function (p) {
+    if (p) return location.replace('panel.html');
+    var msg = null;
+    try { msg = sessionStorage.getItem('wpf_login_error'); sessionStorage.removeItem('wpf_login_error'); } catch (x) {}
+    if (msg) fail(msg);
+  }).catch(function () {});
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('email').value.trim(), password = $('password').value;
+    error.hidden = true; $('sent').hidden = true;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Geçerli bir e-posta adresi girin.');
+    if (mode === 'password' && !password) return fail('Şifrenizi girin.');
+    var label = submit.textContent;
+    submit.disabled = true; submit.textContent = 'Lütfen bekleyin…';
+    var job = mode === 'password'
+      ? SM.signIn(email, password).then(function () { location.href = 'panel.html'; })
+      : SM.sendLink(email).then(function () { $('sent-to').textContent = email; $('sent').hidden = false; });
+    job.catch(function (err) { fail(err.message || 'Giriş yapılamadı.'); })
+       .then(function () { submit.disabled = false; submit.textContent = label; });
+  });
+})();
+</script>
+</body>
+</html>
