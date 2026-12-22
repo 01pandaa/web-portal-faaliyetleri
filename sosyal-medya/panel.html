@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genel Bakış | Sosyal Medya Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/ads-takip/assets/panel.css?v=20261205b">
+<link rel="stylesheet" href="assets/sosyal.css?v=20261222a">
+</head>
+<body hidden>
+<header class="app-header" id="app-header"></header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Sosyal medya / Genel bakış</div>
+      <h1>Hesap <em>analizi</em></h1>
+      <p>Bağlı hesaplarınızın erişim, görüntülenme, etkileşim ve takipçi verileri. Ölçümler saat başı güncellenir.</p>
+    </div>
+    <div class="toolbar">
+      <select class="input input-inline" id="f-account" aria-label="Hesap"></select>
+      <div class="seg" id="f-period" role="group" aria-label="Dönem">
+        <button type="button" data-days="7">7 gün</button>
+        <button type="button" data-days="30" aria-pressed="true">30 gün</button>
+        <button type="button" data-days="90">90 gün</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card empty" id="no-accounts" hidden>
+    <b>Henüz bağlı hesap yok</b>
+    Analizleri görmek için önce Instagram ve Facebook hesaplarınızı bağlayın.
+    <div style="margin-top:16px"><a class="btn btn-primary" href="hesaplar.html">Hesap bağla</a></div>
+  </div>
+
+  <div id="content" hidden>
+    <section class="stats" aria-label="Özet">
+      <div class="card stat"><small>Takipçi</small><strong id="s-followers">—</strong><span id="s-followers-sub">Bağlı hesapların toplamı</span></div>
+      <div class="card stat"><small>Erişim<span class="info-dot" tabindex="0" title="İçeriğinizi gören tekil kişi sayısının günlük toplamı. Aynı kişi farklı günlerde yeniden sayılır; bu yüzden dönemin gerçek tekil erişiminden yüksek olabilir.">?</span></small><strong id="s-reach">—</strong><span>Günlük tekil görüntüleyenlerin toplamı</span></div>
+      <div class="card stat"><small>Görüntülenme</small><strong id="s-views">—</strong><span>İçeriklerin toplam görüntülenmesi</span></div>
+      <div class="card stat good"><small>Etkileşim</small><strong id="s-eng">—</strong><span id="s-eng-sub">Beğeni, yorum, paylaşım, kaydetme</span></div>
+    </section>
+
+    <section class="card section" aria-labelledby="h-chart">
+      <div class="section-head">
+        <div><h2 id="h-chart">Günlük değişim</h2><p id="chart-sub">Seçili dönemde gün gün</p></div>
+        <div class="seg" id="f-metric" role="group" aria-label="Ölçüm">
+          <button type="button" data-metric="reach" aria-pressed="true">Erişim</button>
+          <button type="button" data-metric="views">Görüntülenme</button>
+          <button type="button" data-metric="engagement">Etkileşim</button>
+          <button type="button" data-metric="followers">Takipçi</button>
+        </div>
+      </div>
+      <div class="section-body" id="chart"></div>
+    </section>
+
+    <section class="card section" aria-labelledby="h-accounts">
+      <div class="section-head">
+        <div><h2 id="h-accounts">Hesaplar</h2><p>Seçili dönemin hesap bazında toplamları</p></div>
+        <a class="btn btn-secondary" href="hesaplar.html">Hesapları yönet</a>
+      </div>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>Hesap</th><th class="num">Takipçi</th><th class="num">Erişim</th><th class="num">Görüntülenme</th><th class="num">Etkileşim</th><th class="num">Paylaşım</th><th>Son güncelleme</th></tr></thead>
+          <tbody id="accounts"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section" aria-labelledby="h-media">
+      <div class="section-head">
+        <div><h2 id="h-media">En çok etkileşim alan içerikler</h2><p>Seçili dönemde paylaşılanlar, etkileşime göre sıralı</p></div>
+      </div>
+      <div class="section-body"><div class="media-grid" id="media"></div></div>
+    </section>
+  </div>
+</main>
+
+<footer class="app-foot"><span>© Web Portal Faaliyetleri — Sosyal Medya Paneli</span><span><a href="/gizlilik-politikasi/">Gizlilik</a> · <a href="https://wa.me/905451944026" target="_blank" rel="noopener">WhatsApp destek</a></span></footer>
+<script src="/ads-takip/assets/config.js?v=20261205b"></script>
+<script src="assets/sm.js?v=20261222a"></script>
+<script src="assets/panel.js?v=20261222a"></script>
+</body>
+</html>
