@@ -128,6 +128,13 @@ revoke all on function public.sm_can_edit_post(uuid)  from public, anon;
 grant execute on function public.sm_can_see_account(uuid) to authenticated, service_role;
 grant execute on function public.sm_can_edit_post(uuid)  to authenticated, service_role;
 
+-- ---------------------------------------------------------------- tablo yetkileri
+-- Bu projede yeni tablolara API rolleri için yetki kendiliğinden verilmez; açıkça tanımlanır.
+revoke all on public.sm_accounts, public.sm_account_tokens, public.sm_metrics_daily, public.sm_media, public.sm_posts, public.sm_post_targets from anon, authenticated;
+grant all on public.sm_accounts, public.sm_account_tokens, public.sm_metrics_daily, public.sm_media, public.sm_posts, public.sm_post_targets to service_role;
+grant select on public.sm_accounts, public.sm_metrics_daily, public.sm_media to authenticated;
+grant select, insert, update, delete on public.sm_posts, public.sm_post_targets to authenticated;
+
 -- ---------------------------------------------------------------- RLS
 alter table public.sm_accounts       enable row level security;
 alter table public.sm_account_tokens enable row level security;   -- kural yok: tarayıcıdan erişilemez
