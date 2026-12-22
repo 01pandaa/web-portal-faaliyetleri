@@ -189,7 +189,7 @@ function requireAgency(u) { if (!isAgency(u)) throw new HttpError(403, 'Bu işle
 
 // ===================================================================== Meta Graph API
 const META_SCOPES = [
-  'pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights',
+  'pages_show_list', 'pages_read_engagement', 'pages_read_user_content', 'pages_manage_posts', 'read_insights',
   'instagram_basic', 'instagram_content_publish', 'instagram_manage_insights', 'business_management',
 ];
 
