@@ -1,10 +1,10 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **179**
+HTML sayfası: **184**
 
 ## Özet
 - JSON-LD parse hatası: **0**
-- Eksik/şüpheli temel metadata sayfası: **4**
+- Eksik/şüpheli temel metadata sayfası: **9**
 - Canonical kullanılan sayfa: **175**
 - Kasıtlı yönlendirme sayfası: **1**
 
@@ -18,6 +18,11 @@ HTML sayfası: **179**
 | `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
 | `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
 | `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
+| `ads-takip/sosyal.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True |
+| `sosyal-medya/hesaplar.html` | Hesaplar | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
+| `sosyal-medya/index.html` | Giriş | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
+| `sosyal-medya/panel.html` | Genel Bakış | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
+| `sosyal-medya/takvim.html` | Gönderi Takvimi | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
 
 ## Duplicate canonical kontrolü
 - Duplicate canonical bulunamadı
@@ -35,6 +40,7 @@ HTML sayfası: **179**
 | `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True | False |
 | `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
 | `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
+| `ads-takip/sosyal.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True | False |
 | `afyonkarahisar-google-ads/index.html` | Afyonkarahisar Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/afyonkarahisar-google-ads/ | 1 | 1 | 0 | False | False |
 | `agri-google-ads/index.html` | Ağrı Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 149 | https://www.webportalfaaliyetleri.com/agri-google-ads/ | 1 | 1 | 0 | False | False |
 | `aksaray-google-ads/index.html` | Aksaray Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 143 | https://www.webportalfaaliyetleri.com/aksaray-google-ads/ | 1 | 1 | 0 | False | False |
@@ -196,6 +202,10 @@ HTML sayfası: **179**
 | `sinop-google-ads/index.html` | Sinop Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 144 | https://www.webportalfaaliyetleri.com/sinop-google-ads/ | 1 | 1 | 0 | False | False |
 | `sirnak-google-ads/index.html` | Şırnak Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 151 | https://www.webportalfaaliyetleri.com/sirnak-google-ads/ | 1 | 1 | 0 | False | False |
 | `sivas-google-ads/index.html` | Sivas Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 149 | https://www.webportalfaaliyetleri.com/sivas-google-ads/ | 1 | 1 | 0 | False | False |
+| `sosyal-medya/hesaplar.html` | Hesaplar | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
+| `sosyal-medya/index.html` | Giriş | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True | False |
+| `sosyal-medya/panel.html` | Genel Bakış | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
+| `sosyal-medya/takvim.html` | Gönderi Takvimi | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
 | `tekirdag-google-ads/index.html` | Tekirdağ Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 152 | https://www.webportalfaaliyetleri.com/tekirdag-google-ads/ | 1 | 1 | 0 | False | False |
 | `tokat-google-ads/index.html` | Tokat Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 143 | https://www.webportalfaaliyetleri.com/tokat-google-ads/ | 1 | 1 | 0 | False | False |
 | `trabzon-google-ads/index.html` | Trabzon Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 148 | https://www.webportalfaaliyetleri.com/trabzon-google-ads/ | 1 | 1 | 0 | False | False |
