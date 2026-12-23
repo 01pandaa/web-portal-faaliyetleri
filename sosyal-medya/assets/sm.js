@@ -181,8 +181,10 @@
     },
     removeFile: function (path) { return sb.storage.from(BUCKET).remove([path]).catch(function () {}); },
     config: function () { return api('GET', '/api/config'); },
-    saveMeta: function (b) { return api('POST', '/api/config/meta', b); },
-    connectMeta: function () { return api('POST', '/api/connect/meta').then(function (d) { location.href = d.url; return d; }); },
+    /** platform: 'meta' | 'google' | 'tiktok' — uygulama kimliği ve gizli anahtarını kaydeder */
+    saveConfig: function (platform, b) { return api('POST', '/api/config/' + platform, b); },
+    /** platform: 'meta' | 'youtube' | 'tiktok' — platformun giriş sayfasına yönlendirir */
+    connect: function (platform) { return api('POST', '/api/connect/' + platform).then(function (d) { location.href = d.url; return d; }); },
     syncAccount: function (id) { return api('POST', '/api/accounts/' + id + '/sync'); },
     removeAccount: function (id) { return api('DELETE', '/api/accounts/' + id); }
   };

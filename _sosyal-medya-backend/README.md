@@ -7,7 +7,7 @@ Ads Takip paneliyle ortaktır.
 | Dosya | Görev |
 |---|---|
 | `sql/schema.sql` | Tablolar (`sm_*`), RLS kuralları, `sosyal-medya` dosya deposu, dakikalık zamanlanmış iş |
-| `supabase/functions/sosyal-medya/index.ts` | Edge Function: hesap bağlama (OAuth), ölçüm eşitleme, gönderi yayınlama. **Verify JWT kapalı.** |
+| `supabase/functions/sosyal-medya/` | Edge Function (**Verify JWT kapalı**). `index.ts` giriş ve yönlendirme; `meta.ts`, `youtube.ts`, `tiktok.ts` platform bağlantıları; `sync.ts` ölçüm eşitleme; `queue.ts` yayın kuyruğu; `util.ts`, `db.ts`, `env.ts` ortak yardımcılar. Yayınlarken klasördeki tüm dosyalar birlikte gönderilir. |
 
 ## Nasıl çalışır
 
@@ -28,14 +28,21 @@ Ads Takip paneliyle ortaktır.
 
 | Platform | Durum |
 |---|---|
-| Instagram, Facebook | Hazır (Meta uygulaması Geliştirme modunda, uygulamada rolü olan hesaplar için) |
-| YouTube, TikTok, LinkedIn | Sıradaki aşama; tablo yapısı bu platformları şimdiden kabul eder |
+| Instagram, Facebook | Çalışıyor: bağlantı, analiz ve hikâye yayını gerçek hesapla denendi (Meta uygulaması Geliştirme modunda) |
+| YouTube | Kod hazır, gerçek hesapla denenmedi. Google Cloud projesi + OAuth istemcisi gerekir. Kanal istatistikleri, YouTube Analytics günlük raporu, video yükleme |
+| TikTok | Kod hazır, gerçek hesapla denenmedi. TikTok for Developers uygulaması (Sandbox) gerekir. Takipçi sayısı, video bazında sayılar, video paylaşımı (dosya yükleme yoluyla) |
+| LinkedIn | Sıradaki aşama |
+
+YouTube ve TikTok erişim belirteçleri kısa ömürlüdür; `sm_account_tokens.refresh_enc` ile kendiliğinden yenilenir.
+Yenileme başarısız olursa hesap "yeniden bağlanmalı" durumuna geçer.
 
 ## Bilinmesi gerekenler
 
-- **Sınanma durumu:** Arayüz sahte verilerle tarayıcıda sınandı; işlevin sağlık ucu canlıda yanıt
-  veriyor. Meta Graph API çağrıları (bağlantı, ölçüm, yayın) gerçek bir Meta uygulamasıyla ilk kez
-  hesap bağlanırken çalışacak.
+- **Sınanma durumu:** Instagram ve Facebook gerçek hesapla çalışıyor. YouTube ve TikTok kodu sahte servislerle
+  uçtan uca sınandı (belirteç yenileme, eşitleme, yayın kuyruğu); gerçek API çağrıları ilk bağlantıda çalışacak.
+- **YouTube:** Google OAuth uygulaması "Test" durumunda kalırsa yenileme belirteci 7 günde düşer; "Üretimde" olmalı.
+  Denetlenmemiş projeden yüklenen videoları YouTube gizli tutabilir; bu durumda gönderinin sonucunda not görünür.
+- **TikTok:** Sandbox ve denetlenmemiş uygulama yalnızca gizli (yalnızca ben) paylaşabilir. Günlük erişim verisi yoktur.
 - **Graph API sürümü:** Varsayılan `v25.0`. Değiştirmek için `wpf_settings` tablosuna
   `sm_graph_version` anahtarı eklenir (örn. `v27.0`).
 - **Müşteri hesapları:** Başkasına ait hesapları bağlamak için Meta uygulama incelemesi gerekir.

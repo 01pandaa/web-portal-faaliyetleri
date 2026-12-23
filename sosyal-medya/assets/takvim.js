@@ -90,7 +90,7 @@
       return '<label class="pick' + (off ? ' off' : '') + '">' +
         '<input type="checkbox" value="' + a.id + '"' + (t ? ' checked' : '') + (off ? ' disabled' : '') + '>' +
         '<div class="acc-cell">' + SM.avatar(a) + '<div><b>' + esc(a.name) + '</b><small>' + SM.platformTag(a.platform, true) +
-          (a.status === 'expired' ? ' · yeniden bağlanmalı' : done ? ' · yayınlandı' : '') + '</small></div></div>' +
+          (a.status === 'expired' ? ' · yeniden bağlanmalı' : done ? ' · yayınlandı' : a.platform === 'youtube' ? ' · başlık: metnin ilk satırı' : '') + '</small></div></div>' +
         (a.platform === 'instagram' ? '<select class="input" data-format="' + a.id + '" aria-label="Biçim"' + (off ? ' disabled' : '') + '>' +
           '<option value="post">Gönderi / Reels</option><option value="story"' + (t && t.format === 'story' ? ' selected' : '') + '>Hikâye</option></select>' : '') +
         '</label>';
@@ -187,6 +187,9 @@
       if (caption.length > CAPTION_MAX) return fail('Metin ' + CAPTION_MAX + ' karakteri aşıyor.');
       var ig = targets.filter(function (t) { return (accById(t.account_id) || {}).platform === 'instagram'; });
       if (ig.length && !media.length) return fail('Instagram paylaşımı için en az bir görsel ya da video gerekir.');
+      var videoOnly = targets.filter(function (t) { var pf = (accById(t.account_id) || {}).platform; return pf === 'youtube' || pf === 'tiktok'; });
+      if (videoOnly.length && !media.some(function (m) { return m.type === 'video'; })) return fail('YouTube ve TikTok paylaşımı için bir video ekleyin.');
+      if (videoOnly.length && media.length > 1) return fail('YouTube ve TikTok\u2019a tek video paylaşılır. Diğer dosyaları kaldırın ya da bu hesapların işaretini kaldırın.');
       if (media.length > 1 && media.some(function (m) { return m.type === 'video'; }) && targets.some(function (t) { return (accById(t.account_id) || {}).platform === 'facebook'; }))
         return fail('Facebook\u2019ta video, başka dosyalarla aynı gönderide paylaşılamaz. Videoyu tek başına ekleyin.');
       if (mode === 'schedule') {
