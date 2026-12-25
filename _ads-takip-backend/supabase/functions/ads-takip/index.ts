@@ -962,10 +962,32 @@ const __blocker = (() => {
       await db.update(env, 'blocked_ips', { id: `in.(${gone.map((r) => r.id).join(',')})` },
         { status: 'removed', criterion_resource: null });
     }
+    // İlk kurulumda 14 gün, sonrasında 3 günlük tıklama raporu istenir (Google verisi gecikmeli kesinleşir)
+    const known = await db.one(env, 'google_daily', { account_id: `eq.${account.id}`, select: 'day' });
     return {
+      click_days: known ? 3 : 14,
       remove: [...plan.evictResources, ...removing.filter((r) => present.has(r.criterion_resource)).map((r) => r.criterion_resource)],
       add: plan.toAdd.slice(0, 200).map((r) => ({ id: r.id, c: r.campaign_id, ip: r.ip })),
     };
+  }
+
+  /**
+   * Google'ın kendi tıklama raporunu kaydeder.
+   * @param p { daily:[{day,clicks,cost,invalid_clicks}], clicks:[{gclid,click_type,day,campaign_id,city,keyword,device,clicks}] }
+   */
+  async function scriptClicks(env, account, p) {
+    const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+    const n = (v) => Math.max(0, Number(v) || 0);
+    const s = (v, max) => (v ? String(v).slice(0, max) : null);
+    const daily = (Array.isArray(p.daily) ? p.daily : []).filter((d) => isDay(d.day)).slice(0, 31)
+      .map((d) => ({ day: d.day, clicks: Math.round(n(d.clicks)), cost: n(d.cost), invalid_clicks: Math.round(n(d.invalid_clicks)) }));
+    const clicks = (Array.isArray(p.clicks) ? p.clicks : []).filter((c) => c.gclid && isDay(c.day)).slice(0, 20000)
+      .map((c) => ({
+        gclid: s(c.gclid, 255), click_type: s(c.click_type, 60), day: c.day, campaign_id: s(c.campaign_id, 20),
+        city: s(c.city, 120), keyword: s(c.keyword, 120), device: s(c.device, 30), clicks: Math.max(1, Math.round(n(c.clicks))),
+      }));
+    await db.rpc(env, 'wpf_google_ingest', { p_account: account.id, p_daily: daily, p_clicks: clicks });
+    return { ok: true, days: daily.length, clicks: clicks.length };
   }
 
   /** @param p { added:[{id, r?:resource, e?:hata}], removed:[resource] } */
@@ -995,7 +1017,7 @@ const __blocker = (() => {
     }
     return { ok: true };
   }
-  return { loadAccount, syncAccount, blockIp, pushRows, planRows, unblockIp, processQueue, scriptPlan, scriptReport };
+  return { loadAccount, syncAccount, blockIp, pushRows, planRows, unblockIp, processQueue, scriptPlan, scriptClicks, scriptReport };
 })();
 
 // ===== src/index.js =====
@@ -1007,7 +1029,7 @@ const __index = (() => {
   //                 GET  /api/oauth/callback        (Google OAuth dönüşü)
   //                 GET  /api/health | /api/whoami  (kurulum denetimi)
   //                 POST /api/cron                  (pg_cron; x-cron-key ile korunur)
-  //                 POST /api/script/accounts | plan | report   (Google Ads betiği; betik anahtarıyla)
+  //                 POST /api/script/accounts | plan | report | clicks   (Google Ads betiği; betik anahtarıyla)
   //                 GET  /api/script-key            (ajans) betik anahtarı
   //  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
   //                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
@@ -1020,7 +1042,7 @@ const __index = (() => {
   const { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } = __util;
   const { parseUA, botSignals, isDatacenter, evaluate } = __risk;
   const gads = __googleads;
-  const { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport } = __blocker;
+  const { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport, scriptClicks } = __blocker;
 
   const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1444,6 +1466,7 @@ const __index = (() => {
     const account = await loadAccount(env, { customer_id: `eq.${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` });
     if (!account) throw new HttpError(404, 'Bu Google Ads hesabı panelde kayıtlı değil');
     if (action === 'plan') return json(await scriptPlan(env, account, b));
+    if (action === 'clicks') return json(await scriptClicks(env, account, b));
     if (action === 'report') return json(await scriptReport(env, account, b));
     throw new HttpError(404, 'Bulunamadı');
   }

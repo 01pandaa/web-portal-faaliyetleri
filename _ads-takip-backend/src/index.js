@@ -5,7 +5,7 @@
 //                 GET  /api/oauth/callback        (Google OAuth dönüşü)
 //                 GET  /api/health | /api/whoami  (kurulum denetimi)
 //                 POST /api/cron                  (pg_cron; x-cron-key ile korunur)
-//                 POST /api/script/accounts | plan | report   (Google Ads betiği; betik anahtarıyla)
+//                 POST /api/script/accounts | plan | report | clicks   (Google Ads betiği; betik anahtarıyla)
 //                 GET  /api/script-key            (ajans) betik anahtarı
 //  Oturumlu     : POST   /api/customers           (ajans) yeni müşteri + hesap
 //                 POST   /api/accounts            (ajans) mevcut müşteriye hesap
@@ -18,7 +18,7 @@ import { db } from './db.js';
 import { HttpError, json, hashIp, maskIp, encrypt, decrypt, signState, verifyState, isIP, ipInList, digits } from './util.js';
 import { parseUA, botSignals, isDatacenter, evaluate } from './risk.js';
 import * as gads from './googleads.js';
-import { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport } from './blocker.js';
+import { loadAccount, syncAccount, blockIp, unblockIp, processQueue, scriptPlan, scriptReport, scriptClicks } from './blocker.js';
 
 const CUSTOMER_ID = /^\d{3}-\d{3}-\d{4}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -442,6 +442,7 @@ async function scriptApi(request, env, action) {
   const account = await loadAccount(env, { customer_id: `eq.${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` });
   if (!account) throw new HttpError(404, 'Bu Google Ads hesabı panelde kayıtlı değil');
   if (action === 'plan') return json(await scriptPlan(env, account, b));
+  if (action === 'clicks') return json(await scriptClicks(env, account, b));
   if (action === 'report') return json(await scriptReport(env, account, b));
   throw new HttpError(404, 'Bulunamadı');
 }

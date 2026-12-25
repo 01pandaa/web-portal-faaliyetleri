@@ -21,6 +21,7 @@ Panel (GitHub Pages)          │   eşik aşılırsa IP'yi kampanyadan hariç t
 | Dosya | Görev |
 |---|---|
 | `sql/schema.sql` | Tablolar, RLS kuralları, yardımcı fonksiyonlar |
+| `sql/google-tiklama.sql` | Google'ın tıklama raporu ve karşılaştırma (schema.sql'den sonra çalıştırılır) |
 | `sql/cron.sql` | Zamanlanmış işler (dakikalık kuyruk, gecelik log temizliği) |
 | `supabase/functions/ads-takip/index.ts` | **Supabase'e yapıştırılan tek dosya** (otomatik üretilir) |
 | `src/*.js` | İşlevin kaynak kodu; değişiklikten sonra `python3 build.py` ile yeniden üretilir |

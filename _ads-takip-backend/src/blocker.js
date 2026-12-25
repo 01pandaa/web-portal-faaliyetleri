@@ -375,10 +375,32 @@ export async function scriptPlan(env, account, p) {
     await db.update(env, 'blocked_ips', { id: `in.(${gone.map((r) => r.id).join(',')})` },
       { status: 'removed', criterion_resource: null });
   }
+  // İlk kurulumda 14 gün, sonrasında 3 günlük tıklama raporu istenir (Google verisi gecikmeli kesinleşir)
+  const known = await db.one(env, 'google_daily', { account_id: `eq.${account.id}`, select: 'day' });
   return {
+    click_days: known ? 3 : 14,
     remove: [...plan.evictResources, ...removing.filter((r) => present.has(r.criterion_resource)).map((r) => r.criterion_resource)],
     add: plan.toAdd.slice(0, 200).map((r) => ({ id: r.id, c: r.campaign_id, ip: r.ip })),
   };
+}
+
+/**
+ * Google'ın kendi tıklama raporunu kaydeder.
+ * @param p { daily:[{day,clicks,cost,invalid_clicks}], clicks:[{gclid,click_type,day,campaign_id,city,keyword,device,clicks}] }
+ */
+export async function scriptClicks(env, account, p) {
+  const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+  const n = (v) => Math.max(0, Number(v) || 0);
+  const s = (v, max) => (v ? String(v).slice(0, max) : null);
+  const daily = (Array.isArray(p.daily) ? p.daily : []).filter((d) => isDay(d.day)).slice(0, 31)
+    .map((d) => ({ day: d.day, clicks: Math.round(n(d.clicks)), cost: n(d.cost), invalid_clicks: Math.round(n(d.invalid_clicks)) }));
+  const clicks = (Array.isArray(p.clicks) ? p.clicks : []).filter((c) => c.gclid && isDay(c.day)).slice(0, 20000)
+    .map((c) => ({
+      gclid: s(c.gclid, 255), click_type: s(c.click_type, 60), day: c.day, campaign_id: s(c.campaign_id, 20),
+      city: s(c.city, 120), keyword: s(c.keyword, 120), device: s(c.device, 30), clicks: Math.max(1, Math.round(n(c.clicks))),
+    }));
+  await db.rpc(env, 'wpf_google_ingest', { p_account: account.id, p_daily: daily, p_clicks: clicks });
+  return { ok: true, days: daily.length, clicks: clicks.length };
 }
 
 /** @param p { added:[{id, r?:resource, e?:hata}], removed:[resource] } */

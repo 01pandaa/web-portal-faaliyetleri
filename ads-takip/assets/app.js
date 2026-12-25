@@ -112,12 +112,13 @@
   }
 
   var ACCOUNT_COLS = 'id,user_id,name,website,customer_id,login_customer_id,site_key,protection_enabled,api_status,api_status_detail,api_checked_at,oauth_email,campaigns,avg_cpc,currency,last_hit_at,script_synced_at,created_at';
-  var CLICK_COLS = 'id,account_id,created_at,ip,ip_hash,ip_masked,gclid,gclid_status,campaign_id,campaign_name,device,browser,os,user_agent,country,as_org,dwell_ms,is_bounce,click_count,risk_score,risk_reasons,status';
+  var CLICK_COLS = 'id,account_id,created_at,ip,ip_hash,ip_masked,gclid,gclid_status,campaign_id,campaign_name,device,browser,os,user_agent,country,as_org,google_city,keyword,dwell_ms,is_bounce,click_count,risk_score,risk_reasons,status';
 
   var live = {
     accounts: function () { return q(sb.from('ads_accounts').select(ACCOUNT_COLS).order('created_at')); },
     users: function () { return q(sb.from('users').select('id,email,full_name,company,role').order('created_at')); },
     stats: function (accountId, from) { return q(sb.rpc('wpf_dashboard_stats', { p_account: accountId || null, p_from: from })); },
+    compare: function (accountId, from) { return q(sb.rpc('wpf_google_compare', { p_account: accountId || null, p_from: from })); },
     clicks: function (o) {
       var x = sb.from('click_logs').select(CLICK_COLS).order('created_at', { ascending: false }).limit(o.limit || 50);
       if (o.accountId) x = x.eq('account_id', o.accountId);

@@ -107,12 +107,21 @@
     });
   }
 
-  var req = post(payload, false);
-  if (req && req.then) {
-    req.then(function (r) { return r.ok && r.status !== 204 ? r.json() : null; })
-       .then(function (d) { if (d && d.h) hitId = d.h; })
-       .catch(function () {});
+  // Zayıf mobil bağlantıda istek düşerse iki kez daha dene; yine olmazsa
+  // "gönderildi" işaretini kaldır ki sayfa yenilenince tıklama kaybolmasın.
+  function sendHit(attempt) {
+    var req = post(payload, false);
+    if (!req || !req.then) return;
+    req.then(function (r) {
+      if (r.status >= 500) throw new Error('sunucu');
+      return r.ok && r.status !== 204 ? r.json().catch(function () { return null; }) : null;
+    }).then(function (d) { if (d && d.h) hitId = d.h; })
+      .catch(function () {
+        if (attempt < 2) setTimeout(function () { sendHit(attempt + 1); }, attempt ? 4000 : 1200);
+        else store(sentKey, '0');
+      });
   }
+  sendHit(0);
 
   function sendLeave() {
     if (leaveSent || !hitId) return;

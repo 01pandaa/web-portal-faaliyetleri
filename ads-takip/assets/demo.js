@@ -124,6 +124,7 @@
         saved_budget: c.reduce(function (sum, x) { return sum + (b[x.account_id + x.ip_hash] && x.status !== 'clean' && x.gclid_status === 'new' ? cpc[x.account_id] : 0); }, 0)
       });
     },
+    compare: function () { return wait(null); },
     clicks: function (o) {
       var q = (o.q || '').trim();
       var rows = load().clicks.filter(function (x) {

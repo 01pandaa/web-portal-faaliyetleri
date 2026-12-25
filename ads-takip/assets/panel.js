@@ -30,7 +30,8 @@
     var st = W.store, lim = full ? PAGE : Math.max(PAGE, S.clicks.length);
     return Promise.all([
       st.accounts(), st.users(), st.blocked(S.accountId), st.stats(S.accountId, periodStart()),
-      st.clicks({ accountId: S.accountId, status: S.status, q: S.q, limit: lim })
+      st.clicks({ accountId: S.accountId, status: S.status, q: S.q, limit: lim }),
+      st.compare(S.accountId, periodStart()).catch(function () { return null; })
     ]).then(function (r) {
       S.accounts = r[0]; S.users = r[1]; S.blocked = r[2];
       var fresh = null;
@@ -38,7 +39,7 @@
       S.clicks = r[4];
       S.hasMore = r[4].length >= lim;
       S.seen = {}; S.clicks.forEach(function (c) { S.seen[c.id] = 1; });
-      renderFilter(); renderStats(r[3]); renderAccounts(); renderClicks(fresh); renderBlocked();
+      renderFilter(); renderStats(r[3]); renderCompare(r[5]); renderAccounts(); renderClicks(fresh); renderBlocked();
     }).catch(function (e) { W.toast('Veriler yüklenemedi: ' + e.message, 'error'); });
   }
 
@@ -59,10 +60,51 @@
     var total = Number(st.total_clicks) || 0, susp = Number(st.suspicious_clicks) || 0;
     $('s-total').textContent = W.num(total);
     $('s-susp').textContent = W.num(susp);
-    $('s-susp-rate').textContent = total ? 'Kayıtların %' + (susp / Math.max(total, susp) * 100).toFixed(1).replace('.', ',') + '\'i' : 'Henüz kayıt yok';
+    var rule = Number(st.rule_clicks) || 0;
+    $('s-susp-rate').textContent = total ? 'Kural tespiti: ' + W.num(rule) + ' · Elle engellenen: ' + W.num(Math.max(0, susp - rule)) : 'Henüz kayıt yok';
     $('s-blocked').textContent = W.num(st.blocked_ips);
     var cur = (accountById(S.accountId) || S.accounts[0] || {}).currency;
     $('s-saved').textContent = W.money(st.saved_budget, cur);
+  }
+
+  // Google Ads tıklama türleri: hangileri siteyi hiç açmaz?
+  var CLICK_TYPE = {
+    URL_CLICKS: 'Reklam başlığı', SITELINKS: 'Site bağlantısı', CALLS: 'Reklamdan telefon araması', CALL_TRACKING: 'Reklamdan telefon araması',
+    MOBILE_CALL_TRACKING: 'Reklamdan telefon araması', CLICK_TO_CALL: 'Reklamdan telefon araması', GET_DIRECTIONS: 'Yol tarifi', LOCATION_EXPANSION: 'Konum', LOCATION_FORMAT_CALL: 'Konumdan arama',
+    LOCATION_FORMAT_DIRECTIONS: 'Yol tarifi', PRICE_EXTENSION: 'Fiyat öğesi', PROMOTION_EXTENSION: 'Promosyon öğesi', CLICK_ON_ENGAGEMENT_AD: 'Etkileşim'
+  };
+  var OFFSITE = /CALL|DIRECTION|LOCATION/;
+  function typeName(t) { return CLICK_TYPE[t] || t || 'Bilinmiyor'; }
+
+  /** Google'ın saydığı tıklamalar ile siteye ulaşanları karşılaştırır */
+  function renderCompare(d) {
+    var box = $('compare');
+    box.hidden = W.DEMO;
+    if (W.DEMO) return;
+    var body = $('compare-body');
+    if (!d || !d.updated_at) {
+      body.innerHTML = '<div class="empty"><b>Google Ads tıklama raporu henüz gelmedi</b>' +
+        (isAgency ? 'Google Ads\'teki betiği <a href="kurallar.html#google-ads" style="color:var(--brand);font-weight:700">güncel sürümüyle</a> değiştirin; ilk çalışmada son 14 gün yüklenir.' : 'Rapor hazır olduğunda burada görünecek.') + '</div>';
+      return;
+    }
+    var gap = Math.max(0, d.clicks - d.reached);
+    function tbl(head, rows, key, name) {
+      return '<div class="table-wrap"><table class="grid"><thead><tr><th>' + head + '</th><th class="num">Google</th><th class="num">Siteye ulaşan</th></tr></thead><tbody>' +
+        (rows.length ? rows.map(function (r) { return '<tr><td>' + esc(name(r[key])) + '</td><td class="num">' + W.num(r.clicks) + '</td><td class="num">' + W.num(r.reached) + '</td></tr>'; }).join('')
+          : '<tr><td colspan="3" class="cell-sub">Ayrıntı henüz yok</td></tr>') + '</tbody></table></div>';
+    }
+    body.innerHTML =
+      '<div class="compare-nums"><div><strong>' + W.num(d.clicks) + '</strong><span>Google Ads\'in saydığı</span></div>' +
+      '<div><strong>' + W.num(d.reached) + '</strong><span>Siteye ulaşan</span></div>' +
+      '<div><strong>' + W.num(gap) + '</strong><span>Siteye ulaşmayan</span></div>' +
+      '<div><strong>' + W.num(d.invalid) + '</strong><span>Google\'ın geçersiz saydığı (ücretsiz)</span></div></div>' +
+      '<div class="two-col compare-tables">' + tbl('Kullanıcının şehri', d.cities, 'city', String) + tbl('Tıklama türü', d.types, 'click_type', typeName) + '</div>' +
+      (d.missing.length ? '<details class="compare-missing"><summary>Siteye ulaşmayan tıklamalar (' + d.missing.length + (d.missing.length === 60 ? '+' : '') + ')</summary><div class="table-wrap"><table class="grid"><thead><tr><th>Gün</th><th>Müşteri</th><th>Şehir</th><th>Anahtar kelime</th><th>Neden</th></tr></thead><tbody>' +
+        d.missing.map(function (m) {
+          return '<tr><td class="nowrap">' + esc(String(m.day).split('-').reverse().join('.')) + '</td><td>' + esc((accountById(m.account_id) || {}).name || '—') + '</td><td>' + esc(m.city || '—') + '</td><td>' + esc(m.keyword || '—') + '</td><td>' +
+            (OFFSITE.test(m.click_type) ? esc(typeName(m.click_type)) + ': site açılmaz' : esc(typeName(m.click_type)) + ': sayfa yüklenmeden çıkıldı ya da kod engellendi') + '</td></tr>';
+        }).join('') + '</tbody></table></div></details>' : '') +
+      '<p class="hint" style="padding:0 24px 20px">Son rapor ' + esc(W.ago(d.updated_at)) + '. Google\'ın ayrıntılı raporu birkaç saat gecikebilir. Siteye ulaşmayan tıklamanın IP adresi bilinemez, bu yüzden IP ile engellenemez.</p>';
   }
 
   function apiBadge(a) {
@@ -163,7 +205,7 @@
           '<td><div class="cell-main ellipsis">' + esc(a.name || '—') + '</div><div class="cell-sub ellipsis" title="' + esc(c.campaign_name || c.campaign_id || '') + '">' +
             esc(c.campaign_name || (c.campaign_id ? 'Kampanya ' + c.campaign_id : 'Kampanya bilinmiyor')) + '</div></td>' +
           '<td><div class="cell-main mono">' + esc(c.ip) + '</div><div class="cell-sub ellipsis" title="' + esc(c.as_org || '') + '">' +
-            esc([c.country, c.as_org].filter(Boolean).join(' · ')) + '</div></td>' +
+            esc([c.google_city || c.country, c.as_org].filter(Boolean).join(' · ')) + '</div></td>' +
           '<td title="' + esc(c.user_agent || '') + '"><div class="cell-main">' + esc(c.device || '—') + '</div><div class="cell-sub">' +
             esc([c.browser, c.os].filter(Boolean).join(' · ')) + '</div></td>' +
           '<td><span class="badge ' + g[0] + '" title="' + esc(gTitle) + '">' + g[1] + '</span></td>' +

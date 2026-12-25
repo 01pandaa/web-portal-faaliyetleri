@@ -13,7 +13,7 @@ const env = {
 };
 
 // ---------------------------------------------------------------- sahte Supabase
-const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], wpf_settings: [{ key: 'script_key', value: 'betik-anahtari' }, { key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
+const T = { users: [], ads_accounts: [], protection_rules: [], click_logs: [], blocked_ips: [], google_daily: [], wpf_settings: [{ key: 'script_key', value: 'betik-anahtari' }, { key: 'cron_key', value: 'cronkey' }, { key: 'app_secret', value: 'test-secret-test-secret-test-secret' }] };
 let seq = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(seq++).padStart(12, '0')}`;
 const RULE_DEFAULTS = {
@@ -64,6 +64,8 @@ function supabase(url, init) {
       blocked: T.blocked_ips.some((r) => r.account_id === body.p_account && r.ip_hash === body.p_ip_hash && LIVE.includes(r.status)),
     });
   }
+
+  if (u.pathname === '/rest/v1/rpc/wpf_google_ingest') { T.ingest = body; T.google_daily = body.p_daily.map((d) => ({ ...d, account_id: body.p_account })); return ok(null); }
 
   const table = u.pathname.replace('/rest/v1/', '');
   const rows = T[table];
@@ -421,10 +423,14 @@ await test('betik modu: Google Ads betiği IP ekler, engel kaldırılınca çık
   const iter = (arr) => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
   const sandbox = {
     Logger: { log: () => {} },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) },
     AdsApp: {
-      currentAccount: () => ({ getCustomerId: () => '786-085-6850', getCurrencyCode: () => 'TRY' }),
+      currentAccount: () => ({ getCustomerId: () => '786-085-6850', getCurrencyCode: () => 'TRY', getTimeZone: () => 'Europe/Istanbul' }),
       getExecutionInfo: () => ({ isPreview: () => ADS.preview === true }),
       search: (q) => q.includes('FROM campaign_criterion') ? iter(ADS.excl.map((e) => ({ campaign: { id: e.c }, campaignCriterion: { resourceName: e.r, ipBlock: { ipAddress: e.ip } } })))
+        : q.includes('FROM click_view') ? iter([{ clickView: { gclid: 'g1', locationOfPresence: { city: 'geoTargetConstants/1' }, keywordInfo: { text: 'oto çekici' } }, campaign: { id: '900' }, segments: { clickType: 'CALLS', device: 'MOBILE' }, metrics: { clicks: '1' } }])
+        : q.includes('FROM geo_target') ? iter([{ geoTargetConstant: { resourceName: 'geoTargetConstants/1', canonicalName: 'Kadikoy,Istanbul,Turkiye' } }])
+        : q.includes('invalid_clicks') ? iter([{ metrics: { clicks: '8', costMicros: '1490000000', invalidClicks: '2' } }])
         : q.includes('FROM campaign') ? iter([{ campaign: { id: '900', name: 'Arama - Çekici' } }])
         : iter([{ metrics: { averageCpc: '31500000' } }]),
       mutateAll: (ops) => { ADS.mutations++; return ops.map((op) => {
@@ -457,7 +463,7 @@ await test('betik modu: Google Ads betiği IP ekler, engel kaldırılınca çık
         if (idx < replies.length) { const r = replies[idx++]; return { getResponseCode: () => r.status, getContentText: () => r.text }; }
         pendingCall = { url, o }; throw { __pause: true };
       } };
-      try { vm.runInNewContext(source + '\nmain();', sandbox); return; }
+      try { vm.runInNewContext(source + '\nmain();', sandbox); if (!pendingCall) return; throw { __pause: true }; } // betiğin kendi catch'i duraklamayı yutabilir
       catch (e) {
         if (!e || !e.__pause) throw e;
         Object.assign(ADS, snapshot); // yarım kalan koşunun yan etkilerini geri al
@@ -480,6 +486,8 @@ await test('betik modu: Google Ads betiği IP ekler, engel kaldırılınca çık
   // 2) Betik çalışır: kampanyaları bildirir, IP'yi ekler
   await runScript();
   assert.equal(acc.api_status, 'connected'); assert.ok(acc.script_synced_at); assert.equal(acc.avg_cpc, 31.5);
+  assert.equal(T.ingest.p_account, acc.id); assert.equal(T.ingest.p_daily.length, 14); assert.equal(T.ingest.p_daily[0].clicks, 8);
+  assert.deepEqual([T.ingest.p_clicks[0].city, T.ingest.p_clicks[0].click_type, T.ingest.p_clicks[0].keyword], ['Kadikoy / Istanbul', 'CALLS', 'oto çekici']);
   let mine = T.blocked_ips.filter((r) => r.account_id === acc.id);
   assert.deepEqual(mine.map((r) => [r.campaign_id, r.status]), [['900', 'active']]);
   assert.ok(ADS.excl.some((e) => e.ip === '61.1.1.1' && e.r === mine[0].criterion_resource));
