@@ -49,6 +49,18 @@
       },
       note: 'Sandbox modunda ve TikTok denetiminden geçmemiş uygulamada paylaşılan videolar yalnızca size görünür (gizli) yayınlanır. TikTok günlük erişim verisi sunmaz; panelde takipçi sayısı ve video bazında sayılar görünür.'
     }
+    ,{
+      cfg: 'linkedin', connect: 'linkedin', platforms: ['linkedin'], title: 'LinkedIn', button: 'LinkedIn ile bağla',
+      text: 'LinkedIn kişisel profiliniz bağlanır ve takvimden profilinize metin, görsel ya da video paylaşılır.',
+      idLabel: 'İstemci Kimliği (Client ID)', secretLabel: 'İstemci Gizli Anahtarı (Client Secret)',
+      steps: function (c) {
+        return '<li><b>linkedin.com/developers/apps</b> adresinde <b>Create app</b> ile bir uygulama oluşturun. Uygulamayı bir LinkedIn sayfasıyla ilişkilendirmeniz istenir; kendi şirket sayfanızı seçin.</li>' +
+          '<li><b>Products</b> sekmesinde <b>Sign In with LinkedIn using OpenID Connect</b> ve <b>Share on LinkedIn</b> ürünlerinde <b>Request access</b>’e basın; ikisi de hemen açılır.</li>' +
+          '<li><b>Auth</b> sekmesinde “Authorized redirect URLs for your app” bölümüne şu adresi ekleyin:' + copyRow('redirect-linkedin', c.redirect_uri) + '</li>' +
+          '<li>Aynı sekmedeki Client ID ve Primary Client Secret değerlerini aşağıya yazın.</li>';
+      },
+      note: 'LinkedIn kişisel profiller için analiz verisi vermez; panelde yalnızca paylaşım yapılır. Bağlantı 60 günde bir sona erer ve “Yeniden bağlanmalı” olarak görünür; o zaman bu düğmeyle yenilenir.'
+    }
   ];
 
   function flash(text, type) {
@@ -95,9 +107,7 @@
   }
 
   function renderPlatforms() {
-    $('platforms').innerHTML = CARDS.map(function (d) { return '<div class="card platform">' + card(d) + '</div>'; }).join('') +
-      '<div class="card platform"><div class="platform-head"><h3>' + SM.platformTag('linkedin') + ' LinkedIn</h3><span class="badge plain">Sıradaki aşama</span></div>' +
-      '<p>Şirket sayfası analizleri ve paylaşım. LinkedIn’in sayfa yönetimi erişim başvurusu gerekir.</p></div>';
+    $('platforms').innerHTML = CARDS.map(function (d) { return '<div class="card platform">' + card(d) + '</div>'; }).join('');
   }
 
   function reload() {

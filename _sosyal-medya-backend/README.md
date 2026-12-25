@@ -7,7 +7,7 @@ Ads Takip paneliyle ortaktır.
 | Dosya | Görev |
 |---|---|
 | `sql/schema.sql` | Tablolar (`sm_*`), RLS kuralları, `sosyal-medya` dosya deposu, dakikalık zamanlanmış iş |
-| `supabase/functions/sosyal-medya/` | Edge Function (**Verify JWT kapalı**). `index.ts` giriş ve yönlendirme; `meta.ts`, `youtube.ts`, `tiktok.ts` platform bağlantıları; `sync.ts` ölçüm eşitleme; `queue.ts` yayın kuyruğu; `util.ts`, `db.ts`, `env.ts` ortak yardımcılar. Yayınlarken klasördeki tüm dosyalar birlikte gönderilir. |
+| `supabase/functions/sosyal-medya/` | Edge Function (**Verify JWT kapalı**). `index.ts` giriş ve yönlendirme; `meta.ts`, `youtube.ts`, `tiktok.ts`, `linkedin.ts` platform bağlantıları; `sync.ts` ölçüm eşitleme; `queue.ts` yayın kuyruğu; `util.ts`, `db.ts`, `env.ts` ortak yardımcılar. Yayınlarken klasördeki tüm dosyalar birlikte gönderilir. |
 
 ## Nasıl çalışır
 
@@ -31,7 +31,7 @@ Ads Takip paneliyle ortaktır.
 | Instagram, Facebook | Çalışıyor: bağlantı, analiz ve hikâye yayını gerçek hesapla denendi (Meta uygulaması Geliştirme modunda) |
 | YouTube | Kod hazır, gerçek hesapla denenmedi. Google Cloud projesi + OAuth istemcisi gerekir. Kanal istatistikleri, YouTube Analytics günlük raporu, video yükleme |
 | TikTok | Kod hazır, gerçek hesapla denenmedi. TikTok for Developers uygulaması (Sandbox) gerekir. Takipçi sayısı, video bazında sayılar, video paylaşımı (dosya yükleme yoluyla) |
-| LinkedIn | Sıradaki aşama |
+| LinkedIn | Kod hazır, gerçek hesapla denenmedi. Kişisel profil: yalnızca paylaşım (Sign In with LinkedIn + Share on LinkedIn ürünleri). Analiz yok; erişim belirteci 60 günde sona erer ve yenilenemez, hesap yeniden bağlanır. Şirket sayfası için Community Management API başvurusu ve ayrı bir uygulama gerekir |
 
 YouTube ve TikTok erişim belirteçleri kısa ömürlüdür; `sm_account_tokens.refresh_enc` ile kendiliğinden yenilenir.
 Yenileme başarısız olursa hesap "yeniden bağlanmalı" durumuna geçer.

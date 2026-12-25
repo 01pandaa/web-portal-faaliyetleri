@@ -6,6 +6,7 @@ import { graph, graphSoft, isAuthError, accountToken } from './meta.ts';
 import { isVideo } from './queue.ts';
 import { syncYoutube } from './youtube.ts';
 import { syncTiktok } from './tiktok.ts';
+import { syncLinkedin } from './linkedin.ts';
 
 // --------------------------------------------------------------------- ölçümleri eşitle
 /** Insights "values" dizisini gün → değer eşlemesine çevirir (end_time günün bitişidir) */
@@ -120,7 +121,7 @@ export async function syncInstagram(env, acc, token, days, warnings) {
 export async function syncAccount(env, acc, days = 3) {
   const warnings = [];
   try {
-    const SYNC = { facebook: syncFacebook, instagram: syncInstagram, youtube: syncYoutube, tiktok: syncTiktok };
+    const SYNC = { facebook: syncFacebook, instagram: syncInstagram, youtube: syncYoutube, tiktok: syncTiktok, linkedin: syncLinkedin };
     if (!SYNC[acc.platform]) throw new HttpError(400, 'Bu platform henüz desteklenmiyor');
     const token = await accountToken(env, acc.id, acc.platform);
     const r = await SYNC[acc.platform](env, acc, token, days, warnings);

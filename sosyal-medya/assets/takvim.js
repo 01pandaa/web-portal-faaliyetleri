@@ -192,6 +192,10 @@
       if (videoOnly.length && media.length > 1) return fail('YouTube ve TikTok\u2019a tek video paylaşılır. Diğer dosyaları kaldırın ya da bu hesapların işaretini kaldırın.');
       if (media.length > 1 && media.some(function (m) { return m.type === 'video'; }) && targets.some(function (t) { return (accById(t.account_id) || {}).platform === 'facebook'; }))
         return fail('Facebook\u2019ta video, başka dosyalarla aynı gönderide paylaşılamaz. Videoyu tek başına ekleyin.');
+      var li = targets.some(function (t) { return (accById(t.account_id) || {}).platform === 'linkedin'; });
+      if (li && media.length > 1 && media.some(function (m) { return m.type === 'video'; })) return fail('LinkedIn\u2019de video, başka dosyalarla aynı gönderide paylaşılamaz.');
+      if (li && media.length > 9) return fail('LinkedIn\u2019e en çok 9 görsel paylaşılabilir.');
+      if (li && caption.length > 3000) return fail('LinkedIn metni 3000 karakteri aşamaz.');
       if (mode === 'schedule') {
         if (!when || isNaN(when)) return fail('Tarih ve saat seçin.');
         if (when.getTime() < Date.now() + 60000) return fail('Planlanan zaman en az birkaç dakika sonrası olmalı. Hemen paylaşmak için “Şimdi paylaş” düğmesini kullanın.');
