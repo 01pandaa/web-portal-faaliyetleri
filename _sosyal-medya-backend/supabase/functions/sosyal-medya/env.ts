@@ -25,7 +25,7 @@ export function resolveEnv(e) {
 /** Ayarlar wpf_settings tablosundan okunur: şifreleme anahtarı, cron anahtarı, Meta uygulama bilgileri */
 export async function loadSettings(env) {
   const rows = await db.select(env, 'wpf_settings', {
-    key: 'in.(app_secret,cron_key,sm_meta_app_id,sm_meta_app_secret_enc,sm_graph_version,sm_google_client_id,sm_google_client_secret_enc,sm_tiktok_client_key,sm_tiktok_client_secret_enc)', select: 'key,value' });
+    key: 'in.(app_secret,cron_key,sm_meta_app_id,sm_meta_app_secret_enc,sm_graph_version,sm_google_client_id,sm_google_client_secret_enc,sm_tiktok_client_key,sm_tiktok_client_secret_enc,sm_linkedin_client_id,sm_linkedin_client_secret_enc)', select: 'key,value' });
   const s = {};
   for (const r of rows || []) s[r.key] = r.value;
   env.APP_SECRET = s.app_secret || null;
@@ -36,6 +36,8 @@ export async function loadSettings(env) {
   env.GOOGLE_CLIENT_SECRET_ENC = s.sm_google_client_secret_enc || null;
   env.TIKTOK_CLIENT_KEY = s.sm_tiktok_client_key || null;
   env.TIKTOK_CLIENT_SECRET_ENC = s.sm_tiktok_client_secret_enc || null;
+  env.LINKEDIN_CLIENT_ID = s.sm_linkedin_client_id || null;
+  env.LINKEDIN_CLIENT_SECRET_ENC = s.sm_linkedin_client_secret_enc || null;
   if (/^v\d+\.\d+$/.test(s.sm_graph_version || '')) env.GRAPH_VERSION = s.sm_graph_version;
 }
 export async function metaSecret(env) {

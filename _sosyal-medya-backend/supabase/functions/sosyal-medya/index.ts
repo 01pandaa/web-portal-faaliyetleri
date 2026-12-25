@@ -3,11 +3,11 @@
 // "Verify JWT" KAPALI olmalıdır: OAuth dönüşü ve cron oturumsuz gelir; diğer uçlar oturumu kod içinde doğrular.
 //
 //  Herkese açık : GET  /api/health
-//                 GET  /api/oauth/{meta|google|tiktok}/callback   (platform girişinden dönüş)
+//                 GET  /api/oauth/{meta|google|tiktok|linkedin}/callback   (platform girişinden dönüş)
 //                 POST /api/cron                     (pg_cron; x-cron-key ile korunur)
 //  Oturumlu     : GET  /api/config                   (ajans) platform kurulum durumu
-//                 POST /api/config/{meta|google|tiktok}   (ajans) platform uygulama kimliği + gizli anahtarı
-//                 POST /api/connect/{meta|youtube|tiktok} (ajans) platform giriş adresi
+//                 POST /api/config/{meta|google|tiktok|linkedin} (ajans) platform uygulama kimliği + gizli anahtarı
+//                 POST /api/connect/{meta|youtube|tiktok|linkedin} (ajans) platform giriş adresi
 //                 POST /api/accounts/:id/sync        hesabın ölçümlerini şimdi güncelle
 //                 DELETE /api/accounts/:id           hesabın bağlantısını kaldır
 //                 POST /api/posts/:id/publish        gönderiyi şimdi yayınla
@@ -20,6 +20,7 @@ import { syncAccount } from './sync.ts';
 import { processQueue, cron } from './queue.ts';
 import { GOOGLE_SCOPES, googleRedirect, googleCallback } from './youtube.ts';
 import { TIKTOK_SCOPES, tiktokRedirect, tiktokToken, tiktokCallback } from './tiktok.ts';
+import { LINKEDIN_SCOPES, linkedinRedirect, linkedinCallback } from './linkedin.ts';
 
 // ===================================================================== yönlendirme
 async function ownedAccount(env, user, id) {
@@ -38,6 +39,7 @@ async function route(request, env, url, path) {
   if (path === '/api/oauth/meta/callback' && m === 'GET') return metaCallback(url, env);
   if (path === '/api/oauth/google/callback' && m === 'GET') return googleCallback(url, env);
   if (path === '/api/oauth/tiktok/callback' && m === 'GET') return tiktokCallback(url, env);
+  if (path === '/api/oauth/linkedin/callback' && m === 'GET') return linkedinCallback(url, env);
 
   const user = await requireUser(request, env);
   const body = m === 'GET' || m === 'DELETE' ? {} : await request.json().catch(() => ({}));
@@ -66,6 +68,7 @@ async function route(request, env, url, path) {
       meta: { configured: !!(env.META_APP_ID && env.META_APP_SECRET_ENC), app_id: env.META_APP_ID, redirect_uri: metaRedirect(env), scopes: META_SCOPES },
       google: { configured: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET_ENC), app_id: env.GOOGLE_CLIENT_ID, redirect_uri: googleRedirect(env), scopes: GOOGLE_SCOPES },
       tiktok: { configured: !!(env.TIKTOK_CLIENT_KEY && env.TIKTOK_CLIENT_SECRET_ENC), app_id: env.TIKTOK_CLIENT_KEY, redirect_uri: tiktokRedirect(env), scopes: TIKTOK_SCOPES },
+      linkedin: { configured: !!(env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET_ENC), app_id: env.LINKEDIN_CLIENT_ID, redirect_uri: linkedinRedirect(env), scopes: LINKEDIN_SCOPES },
     });
   }
   if (path === '/api/config/meta' && m === 'POST') {
@@ -103,6 +106,23 @@ async function route(request, env, url, path) {
       { key: 'sm_tiktok_client_secret_enc', value: await encrypt(env.APP_SECRET, secret) },
     ], 'key');
     return json({ ok: true });
+  }
+  if (path === '/api/config/linkedin' && m === 'POST') {
+    const id = String(body.app_id || '').trim(), secret = String(body.app_secret || '').trim();
+    if (!/^[A-Za-z0-9]{8,30}$/.test(id)) throw new HttpError(400, 'İstemci kimliği (Client ID) hatalı görünüyor');
+    if (secret.length < 10 || /\s/.test(secret)) throw new HttpError(400, 'İstemci gizli anahtarı hatalı görünüyor');
+    await db.upsert(env, 'wpf_settings', [
+      { key: 'sm_linkedin_client_id', value: id },
+      { key: 'sm_linkedin_client_secret_enc', value: await encrypt(env.APP_SECRET, secret) },
+    ], 'key');
+    return json({ ok: true });
+  }
+  if (path === '/api/connect/linkedin' && m === 'POST') {
+    if (!env.LINKEDIN_CLIENT_ID || !env.LINKEDIN_CLIENT_SECRET_ENC) throw new HttpError(409, 'LinkedIn uygulama bilgileri henüz girilmedi.');
+    const u = new URL('https://www.linkedin.com/oauth/v2/authorization');
+    u.search = new URLSearchParams({ response_type: 'code', client_id: env.LINKEDIN_CLIENT_ID, redirect_uri: linkedinRedirect(env), scope: LINKEDIN_SCOPES.join(' '),
+      state: await signState(env.APP_SECRET, { u: user.id }) }).toString();
+    return json({ url: u.toString() });
   }
   if (path === '/api/connect/youtube' && m === 'POST') {
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET_ENC) throw new HttpError(409, 'Google uygulama bilgileri henüz girilmedi.');

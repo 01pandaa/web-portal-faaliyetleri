@@ -6,6 +6,7 @@ import { graph, graphSoft, isAuthError, accountToken } from './meta.ts';
 import { syncAccount } from './sync.ts';
 import { publishYoutube } from './youtube.ts';
 import { publishTiktok } from './tiktok.ts';
+import { publishLinkedin } from './linkedin.ts';
 
 // --------------------------------------------------------------------- yayınlama
 export const isVideo = (m) => m && m.type === 'video';
@@ -80,7 +81,7 @@ export async function processTarget(env, t) {
   if (!claimed.length) return;
   try {
     if (!t.account || t.account.status === 'expired') throw new HttpError(409, 'Hesap bağlantısı geçersiz; hesabı yeniden bağlayın');
-    const PUBLISH = { facebook: publishFacebook, instagram: publishInstagram, youtube: publishYoutube, tiktok: publishTiktok };
+    const PUBLISH = { facebook: publishFacebook, instagram: publishInstagram, youtube: publishYoutube, tiktok: publishTiktok, linkedin: publishLinkedin };
     if (!PUBLISH[t.account.platform]) throw new HttpError(400, 'Bu platformda yayınlama henüz açık değil');
     const token = await accountToken(env, t.account_id, t.account.platform);
     const r = await PUBLISH[t.account.platform](env, t, t.post, token);
