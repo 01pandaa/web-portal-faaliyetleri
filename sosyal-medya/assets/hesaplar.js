@@ -75,6 +75,21 @@
     return '<span class="badge bad">' + (a.status === 'expired' ? 'Yeniden bağlanmalı' : 'Hata') + '</span>' + detail;
   }
 
+  /* Facebook her girişte yalnızca o an işaretli sayfalara izin verir. Son girişte yenilenmeyen
+     Instagram/Facebook hesaplarının izni kalkmış olabilir; adlarıyla gösterilir. */
+  function missingMeta(list) {
+    var meta = list.filter(function (a) { return (a.platform === 'facebook' || a.platform === 'instagram') && a.connected_at; });
+    var last = Math.max.apply(null, meta.map(function (a) { return Date.parse(a.connected_at); }));
+    return meta.filter(function (a) { return last - Date.parse(a.connected_at) > 60000; });
+  }
+  function renderMissing() {
+    var miss = missingMeta(accounts);
+    $('missing').hidden = !miss.length;
+    $('missing-text').innerHTML = miss.length ? '<b>Son Facebook girişinde yenilenmeyen hesaplar var:</b> ' +
+      miss.map(function (a) { return esc(a.name.trim()) + ' (' + (a.platform === 'facebook' ? 'Facebook' : 'Instagram') + ')'; }).join(', ') +
+      '. Bu hesapların izni kalkmış olabilir ve planlı gönderileri yayınlanmayabilir. “Yeniden bağla / başka hesap bağla” düğmesine basın, <b>Ayarları düzenle</b> adımında bütün Sayfaları ve Instagram hesaplarını birlikte işaretleyin.' : '';
+  }
+
   function renderAccounts() {
     $('accounts').innerHTML = accounts.length ? accounts.map(function (a) {
       return '<tr><td><div class="acc-cell">' + SM.avatar(a) + '<div><b>' + esc(a.name) + '</b>' + (a.username ? '<small>@' + esc(a.username) + '</small>' : '') + '</div></div></td>' +
@@ -113,7 +128,7 @@
   function reload() {
     return Promise.all([SM.store.accounts(), ctx.isAgency ? SM.store.config().catch(function () { return null; }) : null]).then(function (r) {
       accounts = r[0]; config = r[1];
-      renderAccounts(); renderPlatforms();
+      renderAccounts(); renderMissing(); renderPlatforms();
     });
   }
 
