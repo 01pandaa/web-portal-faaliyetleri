@@ -69,7 +69,7 @@ returns jsonb language sql stable security invoker set search_path = public as $
     select * from google_daily
     where day >= (p_from at time zone 'Europe/Istanbul')::date and (p_account is null or account_id = p_account)
   ), t as (
-    select count(distinct (l.account_id, l.gclid)) n
+    select count(*) n, count(*) filter (where l.click_id_type in ('gbraid','wbraid')) ios
     from click_logs l join d on d.account_id = l.account_id and d.day = (l.created_at at time zone 'Europe/Istanbul')::date
     where l.gclid_status = 'new'
   ), g as (
@@ -82,6 +82,7 @@ returns jsonb language sql stable security invoker set search_path = public as $
     'invalid', coalesce((select sum(invalid_clicks) from d), 0),
     'updated_at', (select max(updated_at) from d),
     'reached', (select n from t),
+    'ios_unmatched', (select ios from t),
     'types', coalesce((select jsonb_agg(x order by x.clicks desc) from (
        select click_type, sum(clicks)::int clicks, coalesce(sum(clicks) filter (where reached), 0)::int reached from g group by 1) x), '[]'),
     'cities', coalesce((select jsonb_agg(x order by x.clicks desc) from (

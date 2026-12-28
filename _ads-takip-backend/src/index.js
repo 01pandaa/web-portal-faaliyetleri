@@ -317,7 +317,17 @@ async function track(request, env, ctx) {
   });
 
   const net = await netInfo(request, env, ip);
-  const gclidStatus = !clickId ? 'none' : history.dup_gclid ? 'duplicate' : 'new';
+  // gbraid / wbraid (iPhone) tıklamaya özel değildir: aynı kimlik farklı tıklamalarda gelebilir.
+  // Bu yüzden yalnızca aynı IP'den 30 dk içinde gelirse sayfa yenilemesi (tekrar) sayılır.
+  let repeated = !!(clickId && history.dup_gclid);
+  if (repeated && (b.ct === 'gbraid' || b.ct === 'wbraid')) {
+    const recent = await db.select(env, 'click_logs', {
+      account_id: `eq.${account.id}`, gclid: `eq.${clickId}`, ip_hash: `eq.${ipHash}`,
+      created_at: `gte.${new Date(Date.now() - 30 * 60_000).toISOString()}`, select: 'id', limit: 1,
+    });
+    repeated = recent.length > 0;
+  }
+  const gclidStatus = !clickId ? 'none' : repeated ? 'duplicate' : 'new';
   // Aynı gclid'in tekrarı yeni bir ücretli tıklama değildir; sayıma katılmaz
   const clicksInWindow = history.clicks_in_window + (gclidStatus === 'new' ? 1 : 0);
   const whitelisted = ipInList(ip, rules.ip_whitelist);

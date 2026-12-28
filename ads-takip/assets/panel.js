@@ -99,12 +99,12 @@
       '<div><strong>' + W.num(gap) + '</strong><span>Siteye ulaşmayan</span></div>' +
       '<div><strong>' + W.num(d.invalid) + '</strong><span>Google\'ın geçersiz saydığı (ücretsiz)</span></div></div>' +
       '<div class="two-col compare-tables">' + tbl('Kullanıcının şehri', d.cities, 'city', String) + tbl('Tıklama türü', d.types, 'click_type', typeName) + '</div>' +
-      (d.missing.length ? '<details class="compare-missing"><summary>Siteye ulaşmayan tıklamalar (' + d.missing.length + (d.missing.length === 60 ? '+' : '') + ')</summary><div class="table-wrap"><table class="grid"><thead><tr><th>Gün</th><th>Müşteri</th><th>Şehir</th><th>Anahtar kelime</th><th>Neden</th></tr></thead><tbody>' +
+      (d.missing.length ? '<details class="compare-missing"><summary>Ziyaretle eşleşmeyen tıklamalar (' + d.missing.length + (d.missing.length === 60 ? '+' : '') + ')</summary><div class="table-wrap"><table class="grid"><thead><tr><th>Gün</th><th>Müşteri</th><th>Şehir</th><th>Anahtar kelime</th><th>Neden</th></tr></thead><tbody>' +
         d.missing.map(function (m) {
           return '<tr><td class="nowrap">' + esc(String(m.day).split('-').reverse().join('.')) + '</td><td>' + esc((accountById(m.account_id) || {}).name || '—') + '</td><td>' + esc(m.city || '—') + '</td><td>' + esc(m.keyword || '—') + '</td><td>' +
             (OFFSITE.test(m.click_type) ? esc(typeName(m.click_type)) + ': site açılmaz' : esc(typeName(m.click_type)) + ': sayfa yüklenmeden çıkıldı ya da kod engellendi') + '</td></tr>';
         }).join('') + '</tbody></table></div></details>' : '') +
-      '<p class="hint" style="padding:0 24px 20px">Son rapor ' + esc(W.ago(d.updated_at)) + '. Google\'ın ayrıntılı raporu birkaç saat gecikebilir. Siteye ulaşmayan tıklamanın IP adresi bilinemez, bu yüzden IP ile engellenemez.</p>';
+      '<p class="hint" style="padding:0 24px 20px">Son rapor ' + esc(W.ago(d.updated_at)) + '. Google\'ın ayrıntılı raporu birkaç saat gecikebilir. Siteye ulaşmayan tıklamanın IP adresi bilinemez, bu yüzden IP ile engellenemez.' + (Number(d.ios_unmatched) ? ' Bazı iPhone tıklamaları (' + W.num(d.ios_unmatched) + ' ziyaret) Google raporuyla tek tek eşleştirilemez; siteye ulaşmış olsalar da eşleşmeyenler listesinde görünebilir.' : '') + '</p>';
   }
 
   function apiBadge(a) {

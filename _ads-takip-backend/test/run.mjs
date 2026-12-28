@@ -36,7 +36,7 @@ function match(row, params) {
     if (op === 'is' && val === 'null' && cell != null) return false;
     if (op === 'not' && val === 'is.null' && cell == null) return false;
     if (op === 'lt' && !(cell != null && (isNaN(cell) ? cell < val : Number(cell) < Number(val)))) return false;
-    if (op === 'gte' && !(Number(cell) >= Number(val))) return false;
+    if (op === 'gte' && !(isNaN(val) ? String(cell) >= val : Number(cell) >= Number(val))) return false;
   }
   return true;
 }
@@ -514,6 +514,12 @@ await test('betik modu: Google Ads betiği IP ekler, engel kaldırılınca çık
   const m = ADS.mutations; await runScript(); assert.equal(ADS.mutations, m);
   const key2 = await api('GET', '/api/script-key', ADMIN); assert.equal(key2.data.key, 'betik-anahtari');
   assert.equal((await api('GET', '/api/script-key', clientUser.id)).status, 403);
+});
+await test('gbraid: farklı IP yeni tıklama, aynı IP yenileme sayılır', async () => {
+  await hit(account.site_key, '71.1.1.1', { cid: 'gb1', ct: 'gbraid' });
+  await hit(account.site_key, '71.1.1.2', { cid: 'gb1', ct: 'gbraid' });
+  await hit(account.site_key, '71.1.1.2', { cid: 'gb1', ct: 'gbraid' });
+  assert.deepEqual(T.click_logs.filter((l) => l.gclid === 'gb1').map((l) => l.gclid_status), ['new', 'new', 'duplicate']);
 });
 await test('koruma kapalı hesapta kayıt alınmaz', async () => {
   await api('PATCH', `/api/accounts/${account.id}`, ADMIN, { protection_enabled: false });
