@@ -242,10 +242,13 @@
       [...$('a-mod').options].forEach((o) => { o.disabled = o.value !== 'wa_link' && !st.ozet.hazir[o.value]; });
       document.querySelectorAll('[data-k]').forEach((i) => { i.textContent = st.ozet.kayitli.includes(i.dataset.k) ? '✓ kayıtlı' : ''; });
     };
-    $('ayar-ac').onclick = () => { ayarDoldur(); $('d-ayar').showModal(); };
+    $('ayar-ac').onclick = () => { ayarDoldur(); kilitle(); $('d-ayar').showModal(); };
     $('ayar-form').onsubmit = (e) => { e.preventDefault(); SM.busy(e.target.querySelector('[type=submit]'), async () => {
       await api('POST', '/ayarlar', { gunluk_kota: $('a-kota').value, gonderim_modu: $('a-mod').value, mesaj_sablonu: $('a-sablon').value }); SM.toast('Ayarlar kaydedildi', 'ok'); $('d-ayar').close(); await ozetGetir();
     }); };
+    // Tarayıcının kayıtlı e-posta/şifreyi bu kutulara doldurmasını önler: kutu ancak dokununca yazılabilir olur
+    const anahtarlar = [...$('anahtar-form').querySelectorAll('input')], kilitle = () => anahtarlar.forEach((i) => { i.value = ''; i.readOnly = true; });
+    anahtarlar.forEach((i) => { i.onfocus = () => { i.readOnly = false; }; });
     $('anahtar-form').onsubmit = (e) => { e.preventDefault(); SM.busy(e.target.querySelector('[type=submit]'), async () => {
       await api('POST', '/anahtarlar', Object.fromEntries(new FormData(e.target))); e.target.reset(); SM.toast('Bağlantı bilgileri kaydedildi', 'ok'); await ozetGetir(); ayarDoldur();
     }); };

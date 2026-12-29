@@ -144,14 +144,15 @@
     </form>
     <form id="anahtar-form" class="form-grid anahtar" autocomplete="off">
       <h3 class="full">Bağlantı bilgileri</h3>
-      <label class="field full"><span>Google Places API anahtarı <i data-k="google_key"></i></span><input class="input" type="password" name="google_key" autocomplete="off"></label>
-      <label class="field"><span>WhatsApp erişim belirteci <i data-k="wa_token"></i></span><input class="input" type="password" name="wa_token" autocomplete="off"></label>
-      <label class="field"><span>Telefon numarası kimliği <i data-k="wa_phone_id"></i></span><input class="input" name="wa_phone_id" inputmode="numeric" autocomplete="off"></label>
-      <label class="field"><span>Şablon adı <i data-k="wa_template"></i></span><input class="input" name="wa_template" autocomplete="off"></label>
-      <label class="field"><span>Şablon dili <i data-k="wa_lang"></i></span><input class="input" name="wa_lang" placeholder="tr" autocomplete="off"></label>
-      <label class="field"><span>n8n arama webhook'u <i data-k="n8n_lead_url"></i></span><input class="input" type="url" name="n8n_lead_url" autocomplete="off"></label>
-      <label class="field"><span>n8n gönderim webhook'u <i data-k="n8n_send_url"></i></span><input class="input" type="url" name="n8n_send_url" autocomplete="off"></label>
-      <label class="field full"><span>n8n gizli başlığı (x-webhook-secret) <i data-k="n8n_secret"></i></span><input class="input" type="password" name="n8n_secret" autocomplete="off"></label>
+      <p class="hint full">Yalnızca elinizdeki bilgiyi yazın, diğer kutuları boş bırakın. Google araması için ilk kutu yeterlidir.</p>
+      <label class="field full"><span>Google Places API anahtarı <i data-k="google_key"></i></span><input class="input" type="password" name="google_key" autocomplete="new-password" readonly></label>
+      <label class="field"><span>WhatsApp erişim belirteci <i data-k="wa_token"></i></span><input class="input" type="password" name="wa_token" autocomplete="new-password" readonly></label>
+      <label class="field"><span>Telefon numarası kimliği <i data-k="wa_phone_id"></i></span><input class="input" name="wa_phone_id" inputmode="numeric" autocomplete="new-password" readonly></label>
+      <label class="field"><span>Şablon adı <i data-k="wa_template"></i></span><input class="input" name="wa_template" autocomplete="new-password" readonly></label>
+      <label class="field"><span>Şablon dili <i data-k="wa_lang"></i></span><input class="input" name="wa_lang" placeholder="tr" autocomplete="new-password" readonly></label>
+      <label class="field"><span>n8n arama webhook'u <i data-k="n8n_lead_url"></i></span><input class="input" type="url" name="n8n_lead_url" autocomplete="new-password" readonly></label>
+      <label class="field"><span>n8n gönderim webhook'u <i data-k="n8n_send_url"></i></span><input class="input" type="url" name="n8n_send_url" autocomplete="new-password" readonly></label>
+      <label class="field full"><span>n8n gizli başlığı (x-webhook-secret) <i data-k="n8n_secret"></i></span><input class="input" type="password" name="n8n_secret" autocomplete="new-password" readonly></label>
       <button class="btn btn-secondary full" type="submit">Bağlantı bilgilerini kaydet</button>
     </form>
   </div>
@@ -159,6 +160,6 @@
 
 <script src="/ads-takip/assets/config.js?v=20261205b"></script>
 <script src="/sosyal-medya/assets/sm.js?v=20261229a"></script>
-<script src="assets/outreach.js?v=20261229a"></script>
+<script src="assets/outreach.js?v=20261229b"></script>
 </body>
 </html>
