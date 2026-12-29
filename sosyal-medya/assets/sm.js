@@ -208,9 +208,9 @@
       });
   }
   /** Şifresiz giriş. Bağlantı, izinli adres olan /ads-takip/ altındaki ara sayfaya döner; o da bu panele yönlendirir. */
-  function sendLink(email) {
+  function sendLink(email, donus) {
     return client().then(function () {
-      return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/ads-takip/sosyal.html' } });
+      return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + (donus || '/ads-takip/sosyal.html') } });
     }).then(function (r) {
       if (!r.error) return;
       if (/signups? not allowed|not found|otp_disabled/i.test(r.error.message + ' ' + (r.error.code || ''))) throw new Error('Bu e-posta ile kayıtlı bir panel hesabı bulunamadı.');
@@ -323,6 +323,8 @@
     esc: esc, num: num, compact: compact, dateTime: dateTime, ago: ago, ymd: ymd,
     toast: toast, copy: copy, busy: busy, platformTag: platformTag, avatar: avatar, lineChart: lineChart,
     signIn: signIn, sendLink: sendLink, signOut: signOut, session: session, boot: boot,
+    /** Geçerli oturumun erişim belirteci (Lead Outreach paneli kendi işlevini çağırırken kullanır) */
+    token: function () { return client().then(function () { return sb.auth.getSession(); }).then(function (r) { return r.data.session ? r.data.session.access_token : null; }); },
     get profile() { return profile; }
   };
 })();
