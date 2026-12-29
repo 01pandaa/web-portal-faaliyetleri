@@ -1,10 +1,10 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **184**
+HTML sayfası: **186**
 
 ## Özet
 - JSON-LD parse hatası: **0**
-- Eksik/şüpheli temel metadata sayfası: **9**
+- Eksik/şüpheli temel metadata sayfası: **11**
 - Canonical kullanılan sayfa: **175**
 - Kasıtlı yönlendirme sayfası: **1**
 
@@ -15,8 +15,10 @@ HTML sayfası: **184**
 | Sayfa | Title | Desc karakter | Canonical | H1 | IMG | Alt eksik | Noindex |
 |---|---|---:|---|---:|---:|---:|---|
 | `404.html` | Sayfa Bulunamadı | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
+| `admin/outreach/index.html` | Lead Outreach Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 2 | 0 | True |
 | `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True |
 | `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
+| `ads-takip/outreach.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True |
 | `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
 | `ads-takip/sosyal.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True |
 | `sosyal-medya/hesaplar.html` | Hesaplar | Sosyal Medya Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True |
@@ -37,8 +39,10 @@ HTML sayfası: **184**
 | `adana-google-ads/index.html` | Adana Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 191 | https://www.webportalfaaliyetleri.com/adana-google-ads/ | 1 | 1 | 0 | False | False |
 | `adana-seo-ajansi/index.html` | Adana SEO Ajansı 2026 | Yerel SEO ve Google Görünürlüğü | Web Portal Faaliyetleri | 176 | https://www.webportalfaaliyetleri.com/adana-seo-ajansi/ | 1 | 2 | 0 | False | False |
 | `adiyaman-google-ads/index.html` | Adıyaman Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 145 | https://www.webportalfaaliyetleri.com/adiyaman-google-ads/ | 1 | 1 | 0 | False | False |
+| `admin/outreach/index.html` | Lead Outreach Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 2 | 0 | True | False |
 | `ads-takip/index.html` | Giriş | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 1 | 0 | True | False |
 | `ads-takip/kurallar.html` | Kurallar ve Takip Kodu | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
+| `ads-takip/outreach.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True | False |
 | `ads-takip/panel.html` | Kontrol Paneli | Ads Takip Paneli | Web Portal Faaliyetleri | 0 | YOK | 1 | 0 | 0 | True | False |
 | `ads-takip/sosyal.html` | Yönlendiriliyor… | Web Portal Faaliyetleri | 0 | YOK | 0 | 0 | 0 | True | False |
 | `afyonkarahisar-google-ads/index.html` | Afyonkarahisar Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 160 | https://www.webportalfaaliyetleri.com/afyonkarahisar-google-ads/ | 1 | 1 | 0 | False | False |
