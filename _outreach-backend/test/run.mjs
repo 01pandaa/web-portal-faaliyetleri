@@ -53,7 +53,7 @@ await test('CSV: tekrar ve eksik ayıklanır, metin düzelir', async () => {
     { isletme_adi: 'A Tesisat', telefon: '+90 (542) 111 22 33', puan: '4,7', yorum_sayisi: '1.250' }, { isletme_adi: 'A kopya', telefon: '0542 111 22 33' },
     { telefon: '05421112234' }, ...Array.from({ length: 12 }, (_, i) => ({ isletme_adi: `Çok ${i}`, telefon: `0555 000 00 ${10 + i}` }))] });
   assert.deepEqual(r, { eklenen: 13, tekrar: 1, eksik: 1 });
-  const l = (await ok('GET', '/leads?sehir=Isparta')).rows.find((x) => x.isletme_adi === 'A Tesisat');
+  const l = (await ok('GET', '/disa-aktar?sehir=Isparta')).rows.find((x) => x.isletme_adi === 'A Tesisat');
   assert.equal(l.telefon, '5421112233'); assert.equal(Number(l.puan), 4.7); assert.equal(l.yorum_sayisi, 1250); assert.equal(l.sektor, 'su tesisatçısı');
 });
 await test('anahtarlar şifreli saklanır, yanıtta görünmez', async () => {
