@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Outreach Paneli | Web Portal Faaliyetleri</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="/ads-takip/assets/panel.css?v=20261205b">
+<link rel="stylesheet" href="assets/outreach.css?v=20261229a">
+</head>
+<body>
+<div class="empty" id="yukleniyor" style="padding-top:20vh"><b>Yükleniyor…</b></div>
+
+<!-- ======================= giriş ======================= -->
+<div class="login-page" id="giris" hidden>
+  <section class="login-hero">
+    <a class="logo" href="/" aria-label="Web Portal Faaliyetleri ana sayfa">
+      <img src="/assets/webportal-logo.png" alt="" width="44" height="44">
+      <span class="brand-wordmark">WEB PORTAL<span>FAALİYETLERİ</span></span>
+    </a>
+    <div>
+      <div class="eyebrow">Lead outreach / Ajans yönetimi</div>
+      <h1>İşletmeyi bul,<br><em>doğru notla yaz.</em></h1>
+      <p>Şehir ve sektöre göre işletme bulun, eksiğini görün, mesajı onaylayıp WhatsApp'tan gönderin.</p>
+    </div>
+    <ul class="feature-list">
+      <li><i>01</i><span><b>Her mesaj onaylı.</b> Siz basmadan hiçbir işletmeye mesaj gitmez.</span></li>
+      <li><i>02</i><span><b>Günde en fazla 10.</b> Kota sunucuda sayılır, aşılamaz.</span></li>
+      <li><i>03</i><span><b>Tek giriş.</b> Diğer panellerle aynı hesap.</span></li>
+    </ul>
+  </section>
+  <section class="login-side">
+    <form class="login-card" id="login" novalidate>
+      <h2>Panele giriş</h2>
+      <p>Yalnızca ajans yöneticisi hesabı girebilir.</p>
+      <div class="notice" id="sent" role="status" hidden><div><b>Bağlantı gönderildi.</b> E-postanızdaki bağlantıyı bu cihazda açın.</div></div>
+      <label class="field"><span>E-posta</span><input class="input" type="email" id="email" autocomplete="username" required placeholder="ad@firma.com"></label>
+      <label class="field" id="pw-field"><span>Şifre</span><input class="input" type="password" id="password" autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-block" type="submit" id="submit">Giriş yap</button>
+      <button class="btn btn-ghost btn-block" type="button" id="link" style="margin-top:8px">Şifrem yok, e-postama bağlantı gönder</button>
+      <p class="form-error" id="error" role="alert" hidden></p>
+    </form>
+  </section>
+</div>
+
+<!-- ======================= panel ======================= -->
+<div id="panel" hidden>
+<header class="app-header">
+  <a class="logo" href="/admin/outreach/" aria-label="Lead Outreach Paneli">
+    <img src="/assets/webportal-logo.png" alt="" width="44" height="44">
+    <span class="brand-wordmark">WEB PORTAL<span>LEAD OUTREACH</span></span></a>
+  <nav class="app-nav" aria-label="Paneller"><a href="/admin/outreach/" aria-current="page">Lead Outreach</a><a href="/ads-takip/panel.html">Ads Takip</a><a href="/sosyal-medya/panel.html">Sosyal Medya</a></nav>
+  <div class="user-box"><button class="btn btn-secondary btn-sm" id="ayar-ac" type="button">Ayarlar</button><button class="btn btn-ghost btn-sm" id="cikis" type="button">Çıkış</button></div>
+</header>
+
+<main class="wrap">
+  <section class="card kota" id="kota" aria-live="polite">
+    <div><small>Bugün gönderilen</small><strong><span id="kota-n">0</span> / <span id="kota-k">10</span></strong></div>
+    <div class="kota-sag"><div class="meter"><i id="kota-bar"></i></div><p id="kota-not"></p></div>
+  </section>
+
+  <section class="card section" aria-labelledby="h-ara">
+    <div class="section-head"><div><h2 id="h-ara">İşletme bul</h2><p>Şehir ve sektör yazın; tekrar eden numaralar kendiliğinden elenir.</p></div></div>
+    <form class="section-body ara" id="ara">
+      <label class="field"><span>Şehir</span><input class="input" name="sehir" list="iller" required placeholder="Adana" autocomplete="off"></label>
+      <label class="field"><span>Sektör / anahtar kelime</span><input class="input" name="sektor" required placeholder="özel sağlık kabini" autocomplete="off"></label>
+      <label class="field"><span>Hedef adet</span><input class="input" name="adet" type="number" min="1" max="200" value="50" inputmode="numeric"></label>
+      <label class="field" id="kaynak-alan" hidden><span>Kaynak</span><select class="input" name="kaynak"><option value="google">Google Haritalar</option><option value="n8n">n8n</option></select></label>
+      <button class="btn btn-primary" type="submit">İşletmeleri bul</button>
+      <div class="ara-diger">
+        <button class="btn btn-secondary btn-sm" type="button" id="csv-ac">CSV / TSV içe aktar</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="ornek">Örnek veri yükle</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="ornek-sil" hidden>Örnekleri sil</button>
+      </div>
+      <p class="hint ara-not" id="google-not" hidden></p>
+    </form>
+  </section>
+  <datalist id="iller"></datalist>
+
+  <section class="section" aria-labelledby="h-liste">
+    <div class="liste-bas"><h2 id="h-liste">İşletmeler</h2>
+      <div class="toolbar"><button class="btn btn-secondary btn-sm" type="button" id="toplu">Yenileri analiz et</button><button class="btn btn-secondary btn-sm" type="button" id="disa">CSV indir</button></div></div>
+    <div class="durumlar" id="durumlar" role="group" aria-label="Durum"></div>
+    <div class="filtre">
+      <select class="input" id="f-sehir" aria-label="Şehir"></select>
+      <select class="input" id="f-sektor" aria-label="Sektör"></select>
+      <select class="input" id="f-etiket" aria-label="Fırsat etiketi"></select>
+    </div>
+    <div class="notice warn" id="canli-hata" hidden><div></div></div>
+    <div class="kartlar" id="liste"></div>
+    <div class="sayfalar" id="sayfalar" hidden><button class="btn btn-secondary btn-sm" id="onceki" type="button">Önceki</button><span id="sayfa-no"></span><button class="btn btn-secondary btn-sm" id="sonraki" type="button">Sonraki</button></div>
+  </section>
+</main>
+<footer class="app-foot"><span>© Web Portal Faaliyetleri — Lead Outreach Paneli</span><span><a href="/kullanim-sartlari/">Kullanım şartları</a> · <a href="/gizlilik-politikasi/">Gizlilik</a></span></footer>
+</div>
+
+<!-- ======================= işletme penceresi ======================= -->
+<dialog class="modal" id="d-lead" aria-labelledby="l-ad">
+  <div class="modal-head"><div><h2 id="l-ad"></h2><p id="l-alt"></p></div><button class="x-btn" type="button" data-kapat aria-label="Kapat">×</button></div>
+  <div class="modal-body">
+    <div id="l-bilgi"></div>
+    <div id="l-mesaj-alan">
+      <label class="field"><span>Mesaj <span class="sayac" id="l-sayac"></span></span><textarea class="input mesaj" id="l-mesaj" rows="9" maxlength="1000"></textarea></label>
+      <label class="onay"><input type="checkbox" id="l-iys"><span>İYS'de bu numaranın ret kaydı olmadığını kontrol ettim</span></label>
+    </div>
+    <details class="more" id="l-kayit"><summary>Not ve iletişim bilgileri</summary>
+      <div class="form-grid" style="margin-top:14px">
+        <label class="field"><span>İşletme adı</span><input class="input" id="l-isim"></label>
+        <label class="field"><span>Telefon</span><input class="input" id="l-tel" inputmode="tel"></label>
+        <label class="field"><span>E-posta</span><input class="input" id="l-email" type="email"></label>
+        <label class="field"><span>İletişim kanalı</span><select class="input" id="l-kanal"><option value="whatsapp">WhatsApp</option><option value="telefon">Telefon</option><option value="email">E-posta</option></select></label>
+        <label class="field full"><span>Not</span><textarea class="input mesaj" id="l-not" rows="3"></textarea></label>
+        <label class="onay full"><input type="checkbox" id="l-izin"><span>İşletme WhatsApp'tan yazmama izin verdi</span></label>
+        <button class="btn btn-secondary btn-sm" type="button" id="l-kaydet">Bilgileri kaydet</button>
+      </div>
+      <p class="hint" id="l-google-not" hidden>Google'dan gelen bilgiler saklanmaz, her açılışta canlı gelir. Kalıcı kayıt için işletmeden öğrendiğiniz bilgiyi kendiniz yazın.</p>
+    </details>
+  </div>
+  <div class="modal-foot" id="l-dugme"></div>
+</dialog>
+
+<!-- ======================= CSV ======================= -->
+<dialog class="modal" id="d-csv" aria-labelledby="h-csv">
+  <div class="modal-head"><div><h2 id="h-csv">CSV / TSV içe aktar</h2><p>İlk satır başlık olmalı: isletme_adi, telefon, sehir, sektor, ilce, adres, web_sitesi, puan, yorum_sayisi, email</p></div><button class="x-btn" type="button" data-kapat aria-label="Kapat">×</button></div>
+  <form id="csv-form"><div class="modal-body form-grid">
+    <label class="field full"><span>Dosya (en çok 1000 satır)</span><input class="input" type="file" id="csv-dosya" accept=".csv,.tsv,.txt,text/csv" required></label>
+    <label class="field"><span>Şehir</span><input class="input" id="csv-sehir" list="iller"><small>Dosyada şehir sütunu yoksa</small></label>
+    <label class="field"><span>Sektör</span><input class="input" id="csv-sektor"><small>Dosyada sektör sütunu yoksa</small></label>
+  </div><div class="modal-foot"><button class="btn btn-primary" type="submit">İçe aktar</button></div></form>
+</dialog>
+
+<!-- ======================= ayarlar ======================= -->
+<dialog class="modal" id="d-ayar" aria-labelledby="h-ayar">
+  <div class="modal-head"><div><h2 id="h-ayar">Ayarlar</h2><p>Anahtarlar sunucuda şifreli saklanır, bir daha gösterilmez.</p></div><button class="x-btn" type="button" data-kapat aria-label="Kapat">×</button></div>
+  <div class="modal-body">
+    <form id="ayar-form" class="form-grid">
+      <label class="field"><span>Günlük kota (en çok 10)</span><input class="input" type="number" min="1" max="10" id="a-kota" inputmode="numeric"></label>
+      <label class="field"><span>Gönderim modu</span><select class="input" id="a-mod"><option value="wa_link">Elle: WhatsApp'ı aç</option><option value="cloud_api">WhatsApp Cloud API</option><option value="n8n">n8n webhook</option></select></label>
+      <p class="hint full">API ve n8n modları yalnızca izin vermiş işletmelere gönderir; Meta kuralı böyledir. Cloud API düzenlediğiniz metni değil, Meta'nın onayladığı şablonu gönderir.</p>
+      <label class="field full"><span>Mesaj şablonu</span><textarea class="input mesaj" id="a-sablon" rows="8"></textarea><small>Alanlar: {isletme_adi} {sehir} {tespit_edilen_eksik}</small></label>
+      <button class="btn btn-primary full" type="submit">Ayarları kaydet</button>
+    </form>
+    <form id="anahtar-form" class="form-grid anahtar" autocomplete="off">
+      <h3 class="full">Bağlantı bilgileri</h3>
+      <label class="field full"><span>Google Places API anahtarı <i data-k="google_key"></i></span><input class="input" type="password" name="google_key" autocomplete="off"></label>
+      <label class="field"><span>WhatsApp erişim belirteci <i data-k="wa_token"></i></span><input class="input" type="password" name="wa_token" autocomplete="off"></label>
+      <label class="field"><span>Telefon numarası kimliği <i data-k="wa_phone_id"></i></span><input class="input" name="wa_phone_id" inputmode="numeric" autocomplete="off"></label>
+      <label class="field"><span>Şablon adı <i data-k="wa_template"></i></span><input class="input" name="wa_template" autocomplete="off"></label>
+      <label class="field"><span>Şablon dili <i data-k="wa_lang"></i></span><input class="input" name="wa_lang" placeholder="tr" autocomplete="off"></label>
+      <label class="field"><span>n8n arama webhook'u <i data-k="n8n_lead_url"></i></span><input class="input" type="url" name="n8n_lead_url" autocomplete="off"></label>
+      <label class="field"><span>n8n gönderim webhook'u <i data-k="n8n_send_url"></i></span><input class="input" type="url" name="n8n_send_url" autocomplete="off"></label>
+      <label class="field full"><span>n8n gizli başlığı (x-webhook-secret) <i data-k="n8n_secret"></i></span><input class="input" type="password" name="n8n_secret" autocomplete="off"></label>
+      <button class="btn btn-secondary full" type="submit">Bağlantı bilgilerini kaydet</button>
+    </form>
+  </div>
+</dialog>
+
+<script src="/ads-takip/assets/config.js?v=20261205b"></script>
+<script src="/sosyal-medya/assets/sm.js?v=20261229a"></script>
+<script src="assets/outreach.js?v=20261229a"></script>
+</body>
+</html>
