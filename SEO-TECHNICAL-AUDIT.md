@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **186**
+HTML sayfası: **187**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **11**
-- Canonical kullanılan sayfa: **175**
+- Canonical kullanılan sayfa: **176**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -81,6 +81,7 @@ HTML sayfası: **186**
 | `blog/google-ads-fiyatlari/index.html` | Google Ads Fiyatları 2026: Reklam Bütçesi ve Ajans Ücreti Rehberi | 166 | https://www.webportalfaaliyetleri.com/blog/google-ads-fiyatlari/ | 1 | 1 | 0 | False | False |
 | `blog/google-ads-fiyatlari-2026/index.html` | Google Ads Fiyatları Rehberine Yönlendiriliyorsunuz | 69 | https://www.webportalfaaliyetleri.com/blog/google-ads-fiyatlari/ | 1 | 0 | 0 | True | True |
 | `blog/google-ads-gecersiz-tiklama-2026/index.html` | Google Ads Geçersiz Tıklama ve Bot Trafiği 2026 | Reklam Bütçesi Koruma Rehberi | 205 | https://www.webportalfaaliyetleri.com/blog/google-ads-gecersiz-tiklama-2026/ | 1 | 2 | 0 | False | False |
+| `blog/google-ads-gunluk-butce-asimi/index.html` | Google Ads Günlük Bütçeyi Neden Aşar? 500 TL Yazıp 900 TL Ödemek | 152 | https://www.webportalfaaliyetleri.com/blog/google-ads-gunluk-butce-asimi/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-haritalar-web-tasarim-musteri/index.html` | Google’da Bulunuyorsunuz, Peki Müşteri Neden Aramıyor? | Web Portal | 161 | https://www.webportalfaaliyetleri.com/blog/google-ads-haritalar-web-tasarim-musteri/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-ne-zaman-sonuc-verir/index.html` | Google Ads Ne Zaman Sonuç Verir? Aç-Kapa Yapmanın Bedeli | 160 | https://www.webportalfaaliyetleri.com/blog/google-ads-ne-zaman-sonuc-verir/ | 1 | 2 | 0 | False | False |
 | `blog/google-ads-nedir/index.html` | Google Ads Nedir? 2026 Google Reklam Rehberi | Web Portal Faaliyetleri | 129 | https://www.webportalfaaliyetleri.com/blog/google-ads-nedir/ | 1 | 2 | 0 | False | False |
