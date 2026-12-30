@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Yeni blog yazılarını üretir (depo kökünden: python3 tools/build_blog_posts.py).
 
-Yazı eklemek için YAZILAR listesine kayıt ekleyin. Betik sayfayı üretir, blog
+Yazı eklemek için _makale/yazilar/ altına YAZI sözlüğü içeren bir dosya koyun
+(kurallar: _makale/REHBER.md). Betik sayfayı üretir, blog
 dizinine kart ekler ve sitemap.xml dosyasını günceller; tekrar çalıştırılabilir.
 """
 import html, json, os, re, sys
@@ -437,6 +438,18 @@ YAZILAR = [
 ]
 
 
+def ek_yazilar():
+    """_makale/yazilar/*.py dosyalarındaki YAZI sözlüklerini tarih sırasıyla yükler."""
+    kl = os.path.join(KOK, "_makale", "yazilar")
+    liste = []
+    for ad in sorted(os.listdir(kl)) if os.path.isdir(kl) else []:
+        if ad.endswith(".py"):
+            alan = {"kutu": kutu, "tablo": tablo, "adimlar": adimlar}
+            exec(compile(open(os.path.join(kl, ad), encoding="utf-8").read(), ad, "exec"), alan)
+            liste.append(alan["YAZI"])
+    return liste
+
+
 def main():
     idx = oku("index.html")
     header = re.search(r'(<header class="site-header">.*?</header>)', idx, re.S).group(1)
@@ -445,7 +458,7 @@ def main():
     yuzen = re.search(r'(<a class="float-instagram".*?</div>)\s*(?:<script|</body>)', idx, re.S).group(1)
     sm = oku("sitemap.xml")
     blog = oku("blog/index.html")
-    for y in YAZILAR:
+    for y in YAZILAR + ek_yazilar():
         url = "%s/blog/%s/" % (ALAN, y["slug"])
         g, galt, gw, gh = y["gorsel"]
         ld = [
@@ -479,8 +492,8 @@ def main():
             '<aside class="cta-inline"><div><strong>Hesabınıza ücretsiz bakalım</strong><span>Kısa bir ön görüşmede durumunuzu inceleyip size uygun adımı söyleyelim.</span></div><div class="actions"><a class="btn whatsapp-cta" href="%s" target="_blank" rel="noopener noreferrer">WhatsApp\'tan yazın</a><a class="btn btn-primary" href="tel:+905451944026">Hemen arayın</a></div></aside>' % wa,
             '<h2 id="sss">Sıkça sorulan sorular</h2><div class="sector-faq">%s</div>' % "".join(
                 "<details%s><summary><h3>%s</h3></summary><p>%s</p></details>" % (" open" if i == 0 else "", e(q), e(a)) for i, (q, a) in enumerate(y["sss"])),
-            ('<h2 id="kaynaklar">Resmî Google kaynakları</h2><p>Bu yazıdaki teknik bilgiler Google\'ın kendi yardım belgelerine dayanır:</p><ul class="post-sources">%s</ul>'
-             % "".join('<li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>' % (u, e(t)) for t, u in y["kaynaklar"])) if y.get("kaynaklar") else "",
+            ('<h2 id="kaynaklar">%s</h2><p>%s</p><ul class="post-sources">%s</ul>'
+             % (e(y.get("kaynak_baslik", "Resmî Google kaynakları")), html.escape(y.get("kaynak_notu", "Bu yazıdaki teknik bilgiler Google'ın kendi yardım belgelerine dayanır:"), quote=False), "".join('<li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>' % (u, e(t)) for t, u in y["kaynaklar"]))) if y.get("kaynaklar") else "",
             '<p style="margin-top:28px"><a href="/blog/">← Tüm blog yazıları</a></p></article></main>', footer, yuzen, "</body></html>\n"])
         yaz("blog/%s/index.html" % y["slug"], sayfa)
         loc = "<loc>%s</loc>" % url
