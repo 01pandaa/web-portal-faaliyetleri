@@ -35,3 +35,4 @@ Kaynak Google dışındaysa `"kaynak_baslik": "Kaynaklar"` ve `"kaynak_notu": ".
 | Tarih | Slug | Küme | Cevapladığı soru |
 |---|---|---|---|
 | 2026-12-30 | google-ads-gunluk-butce-asimi | Google Ads | Google Ads günlük bütçemi neden aştı? |
+| 2026-12-31 | google-isletme-profili-calisma-saatleri | Haritalar ve İşletme Profili | Haritada 7/24 açık yazmak sıralamayı yükseltir mi? |
