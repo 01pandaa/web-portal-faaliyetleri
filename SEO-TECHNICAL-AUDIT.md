@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **188**
+HTML sayfası: **189**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **11**
-- Canonical kullanılan sayfa: **177**
+- Canonical kullanılan sayfa: **178**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -107,6 +107,7 @@ HTML sayfası: **188**
 | `blog/seo-stratejisi-2026/index.html` | SEO Stratejisi 2026: Google'da Görünürlük İçin Kapsamlı Yol Haritası | Web Portal Faaliyetleri | 175 | https://www.webportalfaaliyetleri.com/blog/seo-stratejisi-2026/ | 1 | 1 | 0 | False | False |
 | `blog/teknik-seo-nedir/index.html` | Teknik SEO Nedir? 2026 Tarama, İndeksleme ve Site Sağlığı Rehberi | Web Portal Faaliyetleri | 170 | https://www.webportalfaaliyetleri.com/blog/teknik-seo-nedir/ | 1 | 2 | 0 | False | False |
 | `blog/video-seo-rehberi/index.html` | Video SEO: Videonuz Google Tarafından Nasıl Bulunur? | Web Portal | 124 | https://www.webportalfaaliyetleri.com/blog/video-seo-rehberi/ | 1 | 2 | 0 | False | False |
+| `blog/web-sitesi-yenilenince-google-siralamasi/index.html` | Web Sitemi Yenilersem Google Sıralamam Düşer mi? | 152 | https://www.webportalfaaliyetleri.com/blog/web-sitesi-yenilenince-google-siralamasi/ | 1 | 2 | 0 | False | False |
 | `blog/yerel-seo-google-reklam-ajansi/index.html` | Yerel SEO Nedir? Google Reklam Ajansı ile Bölgesel Görünürlük | Web Portal Faaliyetleri | 154 | https://www.webportalfaaliyetleri.com/blog/yerel-seo-google-reklam-ajansi/ | 1 | 0 | 0 | False | False |
 | `bolu-google-ads/index.html` | Bolu Google Reklam Ajansı | Google Ads Yönetimi 2026 | Web Portal Faaliyetleri | 143 | https://www.webportalfaaliyetleri.com/bolu-google-ads/ | 1 | 1 | 0 | False | False |
 | `bot-tiklama-onleme/index.html` | Bot Tıklama Önleme | Google Ads Tıklama Koruma | Web Portal Faaliyetleri | 139 | https://www.webportalfaaliyetleri.com/bot-tiklama-onleme/ | 1 | 1 | 0 | False | False |
