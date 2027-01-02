@@ -1,11 +1,11 @@
 # Teknik SEO Denetimi
 
-HTML sayfası: **189**
+HTML sayfası: **190**
 
 ## Özet
 - JSON-LD parse hatası: **0**
 - Eksik/şüpheli temel metadata sayfası: **11**
-- Canonical kullanılan sayfa: **178**
+- Canonical kullanılan sayfa: **179**
 - Kasıtlı yönlendirme sayfası: **1**
 
 ## JSON-LD Hataları
@@ -100,6 +100,7 @@ HTML sayfası: **189**
 | `blog/google-reklami-verdim-telefon-gelmiyor/index.html` | Google Reklamı Verdim Ama Telefon Gelmiyor: 7 Neden ve Çözümü | 155 | https://www.webportalfaaliyetleri.com/blog/google-reklami-verdim-telefon-gelmiyor/ | 1 | 2 | 0 | False | False |
 | `blog/gorsel-seo-rehberi/index.html` | Görsel SEO: Alt Metin, Boyut ve Site Haritası | Web Portal | 126 | https://www.webportalfaaliyetleri.com/blog/gorsel-seo-rehberi/ | 1 | 2 | 0 | False | False |
 | `blog/index.html` | Google Ads, SEO ve Dijital Reklam Blogu | Web Portal Faaliyetleri | 141 | https://www.webportalfaaliyetleri.com/blog/ | 1 | 5 | 0 | False | False |
+| `blog/instagram-reklami-neden-butceden-pahali/index.html` | Instagram Reklamı Neden Yazdığınız Bütçeden Pahalıya Geliyor? | 141 | https://www.webportalfaaliyetleri.com/blog/instagram-reklami-neden-butceden-pahali/ | 1 | 2 | 0 | False | False |
 | `blog/programatik-seo-2026/index.html` | Programatik SEO 2026: Çok Sayfalı SEO Mimarisi Nasıl Kurulur? | Web Portal Faaliyetleri | 165 | https://www.webportalfaaliyetleri.com/blog/programatik-seo-2026/ | 1 | 1 | 0 | False | False |
 | `blog/reklam-ajansi-secim-rehberi-2026/index.html` | Reklam Ajansı Seçerken Nelere Bakmalı? 2026 Kontrol Listesi | Web Portal Faaliyetleri | 161 | https://www.webportalfaaliyetleri.com/blog/reklam-ajansi-secim-rehberi-2026/ | 1 | 2 | 0 | False | False |
 | `blog/search-console-gosterim-dususu/index.html` | Search Console Gösterimleri Neden Düşer? | Web Portal | 147 | https://www.webportalfaaliyetleri.com/blog/search-console-gosterim-dususu/ | 1 | 2 | 0 | False | False |
